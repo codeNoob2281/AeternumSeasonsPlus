@@ -1,0 +1,92 @@
+# 主线分支 CI：构建 + 自动发版 + 版本降级检测
+#
+# 触发：所有往 master 的 push（包括合并 PR）。
+# 行为：
+#   1. 始终构建一次（Maven + JDK 21），产物上传为 workflow artifact。
+#   2. 读取 pom.xml 版本号：若不存在 {版本号}-release 的 release/tag，
+#      则创建 Release 并附上 jar（tag 形如 v4.7.1-release）。
+#      版本号没变或 release 已存在 → 只构建，不重复发版。
+#   3. 版本降级检测：若 pom.xml 版本低于远端最新的 *-release tag，构建直接失败。
+#      （GitHub.com 不支持 pre-receive hook，无法在 push 时真正拒绝降级提交，
+#      只能在 CI 阶段拦截并报错。）
+name: Build & Release
+
+on:
+  push:
+    branches: [ master ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-master
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - name: Read project version
+        id: version
+        run: |
+          VERSION="$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}-release" >> "$GITHUB_OUTPUT"
+          echo "Project version: $VERSION"
+
+      - name: Guard against version downgrade
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          latest="$(git ls-remote --tags origin 'v*-release' \
+            | awk -F/ '{print $NF}' \
+            | sed 's/^v//; s/-release$//' \
+            | sort -V | tail -n 1)"
+          if [ -z "$latest" ]; then
+            echo "No existing release tag; skipping downgrade check."
+            exit 0
+          fi
+          to_parts() { IFS='.' read -r a b c <<< "$1"; echo "$((10#${a:-0})) $((10#${b:-0})) $((10#${c:-0}))"; }
+          read -r la lb lc <<< "$(to_parts "$latest")"
+          read -r ca cb cc <<< "$(to_parts "$VERSION")"
+          if [ "$ca" -lt "$la" ] \
+             || { [ "$ca" -eq "$la" ] && [ "$cb" -lt "$lb" ]; } \
+             || { [ "$ca" -eq "$la" ] && [ "$cb" -eq "$lb" ] && [ "$cc" -lt "$lc" ]; }; then
+            echo "::error::Version downgrade detected: master version '$VERSION' is lower than latest release '$latest'. Downgrades on master are not allowed."
+            exit 1
+          fi
+          echo "Version OK: $VERSION >= $latest"
+
+      - name: Build
+        run: mvn -B clean package
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AeternumSeasons-${{ steps.version.outputs.version }}
+          path: target/AeternumSeasons-*.jar
+          if-no-files-found: error
+
+      - name: Create release if version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping."
+            exit 0
+          fi
+          gh release create "$TAG" target/AeternumSeasons-*.jar \
+            --title "AeternumSeasons $VERSION" \
+            --notes "Automated release for version $VERSION (commit ${GITHUB_SHA::7})."
+          echo "Created release $TAG"

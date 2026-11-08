@@ -57,7 +57,7 @@ Aeternum Seasons 为原版 Minecraft 带来温馨的、星露谷物语式的年�
 $env:JAVA_HOME = 'C:\Program Files\Zulu\zulu-21'   # 按你的 JDK 21 路径调整
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 mvn clean package
-# 产物: target/AeternumSeasons-4.7.jar
+# 产物: target/AeternumSeasons-<版本号>.jar
 ```
 
 依赖版本约束（JDK 21 无法读取 Java 25 字节码的依赖）：

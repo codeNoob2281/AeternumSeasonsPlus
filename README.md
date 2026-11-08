@@ -62,7 +62,7 @@ still feeling vanilla-friendly.
 $env:JAVA_HOME = 'C:\Program Files\Zulu\zulu-21'   # adapt to your JDK 21
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 mvn clean package
-# output: target/AeternumSeasons-4.7.jar
+# output: target/AeternumSeasons-<version>.jar
 ```
 
 Dependency version constraints (JDK 21 cannot read Java-25 bytecode):
