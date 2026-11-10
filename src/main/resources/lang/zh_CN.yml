@@ -57,6 +57,7 @@ cmd:
 
     info:
       line: "&b季节: {season}&7 | 第 {day}/{max} 天&3 | 第 {year} 年"
+      line_month: "&b季节: {season}&7 | {month} &7| 第 {day}/{max} 天&3 | 第 {year} 年"
 
     set:
       usage: "&e用法: /{label} set <春季|夏季|秋季|冬季>"
@@ -76,6 +77,12 @@ cmd:
       invalid_number: "&c无效的年份数字。"
       success: "&a日历年份已设置为 &f{year}&a。"
 
+    month:
+      usage: "&e用法: /{label} month <月份ID>（可选: {months}）"
+      invalid: "&c无效的月份。可选: {months}"
+      disabled: "&c当前未启用月份模式，无法设置月份。"
+      success: "&6月份已设置为 {month}。"
+
     reload:
       done: "&a配置已重载。"
 
@@ -93,7 +100,7 @@ cmd:
         variable: "&a已开启动态HUD模式。"
         "off": "&cHUD已禁用。"
 
-    help: "&e用法: /{label} <info|set|skipday|day|reload|hud>"
+    help: "&e用法: /{label} <info|set|skipday|day|month|reload|hud>"
 
 event:
   blood_moon:
@@ -1039,3 +1046,17 @@ temperature:
   actionbar:
     celsius: "&e[ {temp} °C ]"
     fahrenheit: "&e[ {temp} °F ]"
+
+month:
+  january: "1月"
+  february: "2月"
+  march: "3月"
+  april: "4月"
+  may: "5月"
+  june: "6月"
+  july: "7月"
+  august: "8月"
+  september: "9月"
+  october: "10月"
+  november: "11月"
+  december: "12月"

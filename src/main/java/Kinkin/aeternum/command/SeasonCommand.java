@@ -1,11 +1,13 @@
 package kinkin.aeternum.command;
 
 import kinkin.aeternum.AeternumSeasonsPlugin;
+import kinkin.aeternum.calendar.CalendarChannel;
 import kinkin.aeternum.calendar.CalendarState;
 import kinkin.aeternum.calendar.Season;
 import kinkin.aeternum.calendar.SeasonService;
 import kinkin.aeternum.hud.HudService;
 import kinkin.aeternum.world.BiomeSpoofAdapter;
+import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -20,8 +22,8 @@ import java.util.logging.Level;
  * /season 命令执行器。
  *
  * <p>管理员用于控制季节时钟与生物群系伪装的综合命令，子命令包括：
- * {@code info}（查看当前季节/天数/年份）、{@code set}（设置季节）、
- * {@code skipday}、{@code day|setday}、{@code year}、{@code reload}、
+ * {@code info}（查看当前季节/月份/天数/年份）、{@code set}（设置季节）、
+ * {@code skipday}、{@code day|setday}、{@code year}、{@code month}（手动修正月份）、{@code reload}、
  * {@code hud}（切换玩家 HUD 显示模式）以及 {@code biomes}（开关/备份/恢复生物群系伪装）。</p>
  *
  * <p>各子命令按权限节点分别鉴权；发送者可能是玩家或控制台，因此本地化文本在
@@ -63,6 +65,25 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
         String key = "season." + season.name();
         String val = this.plugin.lang.tr(player, key);
         return val != null && !val.isBlank() && !val.equalsIgnoreCase(key) ? val : season.display();
+    }
+
+    /**
+     * 返回月份的本地化显示名：优先取语言包中的 {@code month.<id>}，缺失时回退到
+     * 配置的月份 display_name（并转换其中的 {@code &} 颜色码）。
+     */
+    private String monthName(CommandSender sender, CalendarState state) {
+        Player player = sender instanceof Player ? (Player) sender : null;
+        String id = state.monthId;
+        if (id != null && !id.isBlank()) {
+            String key = "month." + id.toLowerCase(Locale.ROOT);
+            String val = this.plugin.lang.tr(player, key);
+            if (val != null && !val.isBlank() && !val.equalsIgnoreCase(key)) {
+                return val;
+            }
+        }
+
+        String display = state.monthDisplayName != null && !state.monthDisplayName.isBlank() ? state.monthDisplayName : id;
+        return display != null ? ChatColor.translateAlternateColorCodes('&', display) : "";
     }
 
     /**
@@ -160,6 +181,58 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
                         this.seasons.setYear(year);
                         Map<String, Object> vars = Collections.singletonMap("year", year);
                         sender.sendMessage(this.trf(sender, "cmd.season.year.success", vars));
+                        return true;
+                    }
+                case "month":
+                    if (!sender.hasPermission("aeternum.command.month") && !sender.hasPermission("aeternum.command.base")) {
+                        return this.deny(sender);
+                    } else if (!this.seasons.isMonthsEnabled(CalendarChannel.OVERWORLD)) {
+                        sender.sendMessage(this.tr(sender, "cmd.season.month.disabled"));
+                        return true;
+                    } else {
+                        List<String> ids = this.seasons.getMonthIds();
+                        StringBuilder numbered = new StringBuilder();
+                        for (int i = 0; i < ids.size(); ++i) {
+                            if (i > 0) {
+                                numbered.append(", ");
+                            }
+
+                            numbered.append(i + 1).append('=').append(ids.get(i));
+                        }
+
+                        String monthList = numbered.toString();
+                        if (args.length < 2) {
+                            Map<String, Object> vars = new HashMap();
+                            vars.put("label", label);
+                            vars.put("months", monthList);
+                            sender.sendMessage(this.trf(sender, "cmd.season.month.usage", vars));
+                            return true;
+                        }
+
+                        String arg = args[1].trim();
+                        String monthId = null;
+                        if (!arg.isEmpty() && arg.chars().allMatch(Character::isDigit)) {
+                            try {
+                                int number = Integer.parseInt(arg);
+                                if (number >= 1 && number <= ids.size()) {
+                                    monthId = (String) ids.get(number - 1);
+                                }
+                            } catch (NumberFormatException exception) {
+                                monthId = null;
+                            }
+                        } else if (!arg.isEmpty()) {
+                            monthId = arg;
+                        }
+
+                        if (monthId == null || !this.seasons.setMonth(monthId)) {
+                            Map<String, Object> vars = Collections.singletonMap("months", monthList);
+                            sender.sendMessage(this.trf(sender, "cmd.season.month.invalid", vars));
+                            return true;
+                        }
+
+                        String monthName = this.monthName(sender, this.seasons.getStateCopy());
+                        Map<String, Object> vars = Collections.singletonMap("month", monthName);
+                        sender.sendMessage(this.trf(sender, "cmd.season.month.success", vars));
                         return true;
                     }
                 case "reload":
@@ -330,7 +403,20 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
             vars.put("day", st.day);
             vars.put("max", this.seasons.getDaysPerSeason());
             vars.put("year", st.year);
-            sender.sendMessage(this.trf(sender, "cmd.season.info.line", vars));
+            String month = null;
+            if (st.monthsEnabled) {
+                String localized = this.monthName(sender, st);
+                if (localized != null && !localized.isBlank()) {
+                    month = localized;
+                }
+            }
+
+            if (month != null) {
+                vars.put("month", month);
+                sender.sendMessage(this.trf(sender, "cmd.season.info.line_month", vars));
+            } else {
+                sender.sendMessage(this.trf(sender, "cmd.season.info.line", vars));
+            }
             return true;
         }
     }
@@ -357,6 +443,23 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
                 return !sender.hasPermission("aeternum.command.biomes") && !sender.hasPermission("aeternum.command.base") ? Collections.emptyList() : Arrays.asList("on", "off", "restore", "backup");
             } else if (args.length == 3 && "biomes".equalsIgnoreCase(args[0]) && "backup".equalsIgnoreCase(args[1])) {
                 return !sender.hasPermission("aeternum.command.biomes") && !sender.hasPermission("aeternum.command.base") ? Collections.emptyList() : Arrays.asList("on", "off");
+            } else if (args.length == 2 && "month".equalsIgnoreCase(args[0])) {
+                if (!sender.hasPermission("aeternum.command.month") && !sender.hasPermission("aeternum.command.base")) {
+                    return Collections.emptyList();
+                }
+
+                int size = this.seasons.getMonthIds().size();
+                List<String> numbers = new ArrayList(size);
+                for (int i = 1; i <= size; ++i) {
+                    numbers.add(String.valueOf(i));
+                }
+
+                String typed = args[1];
+                if (!typed.isEmpty()) {
+                    numbers.removeIf((num) -> !num.startsWith(typed));
+                }
+
+                return numbers;
             } else {
                 return Collections.emptyList();
             }
@@ -393,6 +496,10 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
 
             if (sender.hasPermission("aeternum.command.year") || sender.hasPermission("aeternum.command.base")) {
                 out.add("year");
+            }
+
+            if (sender.hasPermission("aeternum.command.month") || sender.hasPermission("aeternum.command.base")) {
+                out.add("month");
             }
 
             out.removeIf((sub) -> !sub.startsWith(prefix));

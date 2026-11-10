@@ -57,6 +57,7 @@ cmd:
 
     info:
       line: "&bMùa: {season}&7 | Ngày {day}/{max}&3 | Năm {year}"
+      line_month: "&bMùa: {season}&7 | {month} &7| Ngày {day}/{max}&3 | Năm {year}"
 
     set:
       usage: "&eCách dùng: /{label} set <SPRING|SUMMER|AUTUMN|WINTER>"
@@ -76,6 +77,12 @@ cmd:
       invalid_number: "&cSố năm không hợp lệ."
       success: "&aNăm lịch đã được đặt thành &f{year}&a."
 
+    month:
+      usage: "&eCách dùng: /{label} month <idTháng> (tùy chọn: {months})"
+      invalid: "&cTháng không hợp lệ. Tùy chọn: {months}"
+      disabled: "&cChế độ tháng chưa bật; không thể đặt tháng."
+      success: "&6Đã đặt tháng thành {month}."
+
     reload:
       done: "&aCấu hình đã được tải lại."
 
@@ -93,7 +100,7 @@ cmd:
         variable: "&aChế độ HUD biến đổi đã được bật."
         "off": "&cHUD đã bị tắt."
 
-    help: "&eCách dùng: /{label} <info|set|skipday|day|reload|hud>"
+    help: "&eCách dùng: /{label} <info|set|skipday|day|month|reload|hud>"
 
 event:
   blood_moon:
@@ -1013,3 +1020,17 @@ temperature:
   actionbar:
     celsius: "&e[ {temp} °C ]"
     fahrenheit: "&e[ {temp} °F ]"
+
+month:
+  january: "Tháng 1"
+  february: "Tháng 2"
+  march: "Tháng 3"
+  april: "Tháng 4"
+  may: "Tháng 5"
+  june: "Tháng 6"
+  july: "Tháng 7"
+  august: "Tháng 8"
+  september: "Tháng 9"
+  october: "Tháng 10"
+  november: "Tháng 11"
+  december: "Tháng 12"

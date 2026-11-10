@@ -57,6 +57,7 @@ cmd:
 
     info:
       line: "&bСезон: {season}&7 | День {day}/{max}&3 | Год {year}"
+      line_month: "&bСезон: {season}&7 | {month} &7| День {day}/{max}&3 | Год {year}"
 
     set:
       usage: "&eИспользование: /{label} set <SPRING|SUMMER|AUTUMN|WINTER>"
@@ -76,6 +77,12 @@ cmd:
       invalid_number: "&cНеверный номер года."
       success: "&aКалендарный год установлен на &f{year}&a."
 
+    month:
+      usage: "&eИспользование: /{label} month <idМесяца> (варианты: {months})"
+      invalid: "&cНеверный месяц. Варианты: {months}"
+      disabled: "&cРежим месяцев не включён; нельзя задать месяц."
+      success: "&6Месяц установлен: {month}."
+
     reload:
       done: "&aКонфигурации перезагружены."
 
@@ -93,7 +100,7 @@ cmd:
         variable: "&aПеременный HUD-режим включен."
         "off": "&cHUD выключен."
 
-    help: "&eИспользование: /{label} <info|set|skipday|day|reload|hud>"
+    help: "&eИспользование: /{label} <info|set|skipday|day|month|reload|hud>"
 
 event:
   blood_moon:
@@ -1053,3 +1060,17 @@ temperature:
   actionbar:
     celsius: "&e[ {temp} °C ]"
     fahrenheit: "&e[ {temp} °F ]"
+
+month:
+  january: "Январь"
+  february: "Февраль"
+  march: "Март"
+  april: "Апрель"
+  may: "Май"
+  june: "Июнь"
+  july: "Июль"
+  august: "Август"
+  september: "Сентябрь"
+  october: "Октябрь"
+  november: "Ноябрь"
+  december: "Декабрь"

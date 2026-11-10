@@ -627,6 +627,52 @@ public final class SeasonService implements Listener {
     }
 
     /**
+     * 设置主世界频道当前月份（仅月份模式可用）。
+     *
+     * @param monthId 月份标识（忽略大小写）
+     * @return 月份存在且设置成功时返回 true
+     */
+    public synchronized boolean setMonth(String monthId) {
+        return this.setMonth(CalendarChannel.OVERWORLD, monthId);
+    }
+
+    /**
+     * 设置指定频道当前月份（仅月份模式可用）。
+     *
+     * @param channel 日历频道
+     * @param monthId 月份标识（忽略大小写）
+     * @return 月份存在且设置成功时返回 true
+     */
+    public synchronized boolean setMonth(CalendarChannel channel, String monthId) {
+        ChannelRuntime rt = (ChannelRuntime) this.runtimes.get(channel);
+        return rt != null && rt.setMonth(monthId);
+    }
+
+    /**
+     * 返回主世界频道可用的月份标识列表（未启用月份模式时为空）。
+     */
+    public synchronized List<String> getMonthIds() {
+        return this.getMonthIds(CalendarChannel.OVERWORLD);
+    }
+
+    /**
+     * 返回指定频道可用的月份标识列表（未启用月份模式时为空）。
+     */
+    public synchronized List<String> getMonthIds(CalendarChannel channel) {
+        ChannelRuntime rt = (ChannelRuntime) this.runtimes.get(channel);
+        if (rt == null || rt.mode != CalendarMode.MONTHS) {
+            return List.of();
+        }
+
+        List<String> ids = new ArrayList(rt.months.size());
+        for (CalendarMonthDefinition def : rt.months) {
+            ids.add(def.getId());
+        }
+
+        return ids;
+    }
+
+    /**
      * 判断当前是否有任意玩家在线。
      */
     private boolean hasAnyOnlinePlayer() {
@@ -1863,6 +1909,39 @@ public final class SeasonService implements Listener {
             this.realignCustomClockToCurrentWorldTime();
             this.persistNow();
             Bukkit.getPluginManager().callEvent(new SeasonUpdateEvent(SeasonService.this, this.channel, this.state.copy(), false));
+        }
+
+        /**
+         * 设置当前月份（仅月份模式可用），并同步季节、当月天数等派生字段。
+         *
+         * @param monthId 月份标识（忽略大小写）
+         * @return 月份存在且设置成功时返回 true
+         */
+        private synchronized boolean setMonth(String monthId) {
+            if (this.mode != CalendarMode.MONTHS || this.months.isEmpty()) {
+                return false;
+            }
+
+            int monthIndex = SeasonService.this.findMonthIndex(this.months, monthId);
+            if (monthIndex < 0) {
+                return false;
+            }
+
+            CalendarMonthDefinition monthDef = (CalendarMonthDefinition) this.months.get(monthIndex);
+            this.state.monthsEnabled = true;
+            this.state.monthId = monthDef.getId();
+            this.state.monthDisplayName = monthDef.getDisplayName();
+            this.state.monthIndex = monthIndex;
+            this.state.daysInMonth = monthDef.getDays();
+            this.state.season = monthDef.getSeason();
+            if (this.state.day > monthDef.getDays()) {
+                this.state.day = monthDef.getDays();
+            }
+
+            this.realignCustomClockToCurrentWorldTime();
+            this.persistNow();
+            Bukkit.getPluginManager().callEvent(new SeasonUpdateEvent(SeasonService.this, this.channel, this.state.copy(), false));
+            return true;
         }
 
         /**

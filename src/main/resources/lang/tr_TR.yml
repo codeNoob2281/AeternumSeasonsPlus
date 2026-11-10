@@ -57,6 +57,7 @@ cmd:
 
     info:
       line: "&bMevsim: {season}&7 | Gün {day}/{max}&3 | Yıl {year}"
+      line_month: "&bMevsim: {season}&7 | {month} &7| Gün {day}/{max}&3 | Yıl {year}"
 
     set:
       usage: "&eKullanım: /{label} set <SPRING|SUMMER|AUTUMN|WINTER>"
@@ -76,6 +77,12 @@ cmd:
       invalid_number: "&cGeçersiz yıl numarası."
       success: "&aTakvim yılı &f{year}&a olarak ayarlandı."
 
+    month:
+      usage: "&eKullanım: /{label} month <ayKimliği> (seçenekler: {months})"
+      invalid: "&cGeçersiz ay. Seçenekler: {months}"
+      disabled: "&cAy modu etkin değil; ay ayarlanamıyor."
+      success: "&6Ay {month} olarak ayarlandı."
+
     reload:
       done: "&aYapılandırmalar yeniden yüklendi."
 
@@ -93,7 +100,7 @@ cmd:
         variable: "&aDeğişken HUD modu etkinleştirildi."
         "off": "&cHUD devre dışı bırakıldı."
 
-    help: "&eKullanım: /{label} <info|set|skipday|day|reload|hud>"
+    help: "&eKullanım: /{label} <info|set|skipday|day|month|reload|hud>"
 
 event:
   blood_moon:
@@ -1012,3 +1019,17 @@ temperature:
   actionbar:
     celsius: "&e[ {temp} °C ]"
     fahrenheit: "&e[ {temp} °F ]"
+
+month:
+  january: "Ocak"
+  february: "Şubat"
+  march: "Mart"
+  april: "Nisan"
+  may: "Mayıs"
+  june: "Haziran"
+  july: "Temmuz"
+  august: "Ağustos"
+  september: "Eylül"
+  october: "Ekim"
+  november: "Kasım"
+  december: "Aralık"

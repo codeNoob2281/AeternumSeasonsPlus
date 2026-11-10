@@ -57,6 +57,7 @@ cmd:
 
     info:
       line: "&bMusim: {season}&7 | Hari {day}/{max}&3 | Tahun {year}"
+      line_month: "&bMusim: {season}&7 | {month} &7| Hari {day}/{max}&3 | Tahun {year}"
 
     set:
       usage: "&ePenggunaan: /{label} set <SPRING|SUMMER|AUTUMN|WINTER>"
@@ -76,6 +77,12 @@ cmd:
       invalid_number: "&cNomor tahun tidak valid."
       success: "&aTahun kalender diatur ke &f{year}&a."
 
+    month:
+      usage: "&ePenggunaan: /{label} month <idBulan> (opsi: {months})"
+      invalid: "&cBulan tidak valid. Opsi: {months}"
+      disabled: "&cMode bulan tidak aktif; tidak dapat mengatur bulan."
+      success: "&6Bulan diatur ke {month}."
+
     reload:
       done: "&aKonfigurasi dimuat ulang."
 
@@ -93,7 +100,7 @@ cmd:
         variable: "&aMode HUD variabel diaktifkan."
         "off": "&cHUD dinonaktifkan."
 
-    help: "&ePenggunaan: /{label} <info|set|skipday|day|reload|hud>"
+    help: "&ePenggunaan: /{label} <info|set|skipday|day|month|reload|hud>"
 
 event:
   blood_moon:
@@ -1013,3 +1020,17 @@ temperature:
   actionbar:
     celsius: "&e[ {temp} °C ]"
     fahrenheit: "&e[ {temp} °F ]"
+
+month:
+  january: "Januari"
+  february: "Februari"
+  march: "Maret"
+  april: "April"
+  may: "Mei"
+  june: "Juni"
+  july: "Juli"
+  august: "Agustus"
+  september: "September"
+  october: "Oktober"
+  november: "November"
+  december: "Desember"

@@ -18,7 +18,7 @@ softdepend:
 commands:
   season:
     description: Season admin & info
-    usage: /season <info|set|skipday|day|year|reload|hud>
+    usage: /season <info|set|skipday|day|year|month|reload|hud>
 
   asevent:
     description: Control y pruebas de eventos estacionales
@@ -50,6 +50,7 @@ permissions:
   aeternum.command.skip: { default: op }
   aeternum.command.day: { default: op }
   aeternum.command.year: { default: op }
+  aeternum.command.month: { default: op }
   aeternum.command.reload: { default: op }
   aeternum.command.biomefix: { default: false }
   aeternum.command.biomes: { default: op }

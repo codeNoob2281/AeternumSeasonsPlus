@@ -57,6 +57,7 @@ cmd:
 
     info:
       line: "&bStagione: {season}&7 | Giorno {day}/{max}&3 | Anno {year}"
+      line_month: "&bStagione: {season}&7 | {month} &7| Giorno {day}/{max}&3 | Anno {year}"
 
     set:
       usage: "&eUtilizzo: /{label} set <SPRING|SUMMER|AUTUMN|WINTER>"
@@ -76,6 +77,12 @@ cmd:
       invalid_number: "&cNumero dell'anno non valido."
       success: "&aAnno del calendario impostato a &f{year}&a."
 
+    month:
+      usage: "&eUso: /{label} month <idMese> (opzioni: {months})"
+      invalid: "&cMese non valido. Opzioni: {months}"
+      disabled: "&cLa modalità mesi non è attiva; impossibile impostare il mese."
+      success: "&6Mese impostato su {month}."
+
     reload:
       done: "&aConfigurazioni ricaricate."
 
@@ -93,7 +100,7 @@ cmd:
         variable: "&aModalità HUD variabile abilitata."
         "off": "&cHUD disabilitato."
 
-    help: "&eUtilizzo: /{label} <info|set|skipday|day|reload|hud>"
+    help: "&eUtilizzo: /{label} <info|set|skipday|day|month|reload|hud>"
 
 event:
   blood_moon:
@@ -1054,3 +1061,17 @@ temperature:
   actionbar:
     celsius: "&e[ {temp} °C ]"
     fahrenheit: "&e[ {temp} °F ]"
+
+month:
+  january: "gennaio"
+  february: "febbraio"
+  march: "marzo"
+  april: "aprile"
+  may: "maggio"
+  june: "giugno"
+  july: "luglio"
+  august: "agosto"
+  september: "settembre"
+  october: "ottobre"
+  november: "novembre"
+  december: "dicembre"
