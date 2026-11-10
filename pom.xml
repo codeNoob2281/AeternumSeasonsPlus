@@ -6,7 +6,7 @@
 
     <groupId>Kinkin</groupId>
     <artifactId>aeternum-seasons</artifactId>
-    <version>4.7.1</version>
+    <version>4.7.2</version>
     <packaging>jar</packaging>
 
     <name>AeternumSeasons</name>
