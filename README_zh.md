@@ -43,7 +43,7 @@ Aeternum Seasons 为原版 Minecraft 带来温馨的、星露谷物语式的年�
 - **高度优化**：地形变化分散到多天完成，避免卡顿
 - **两个可选维度**：霜寒与炽热，带主题地形与变异生物
 - **完全可配置**：功能开关、维度、天气规则等均可配置
-- **开箱即用**：支持 Paper / Spigot 1.21.x
+- **开箱即用**：支持 Paper / Spigot 26.4+
 - **支持 PlaceholderAPI**：可用于 HUD、计分板、菜单等
 - **内置 15 种语言**（`lang/`）：en_US、zh_CN、zh_TW、de_DE、es_ES、es_MX、fr_FR、id_ID、it_IT、pl_PL、pt_BR、ru_RU、tr_TR、vi_VN
 
@@ -51,24 +51,26 @@ Aeternum Seasons 为原版 Minecraft 带来温馨的、星露谷物语式的年�
 
 ## 🛠 构建本重建版
 
-- **JDK 21**（`--release 21`）、Maven，目标服务器 **Paper/Spigot >= 1.21.11**
+- **JDK 25**（`--release 25`）、Maven，目标服务器 **Paper/Spigot >= 26.4**（26.x 起最低 Java 25）
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Zulu\zulu-21'   # 按你的 JDK 21 路径调整
+$env:JAVA_HOME = 'C:\Program Files\Zulu\zulu-25'   # 按你的 JDK 25 路径调整
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 mvn clean package
 # 产物: target/AeternumSeasons-<版本号>.jar
 ```
 
-依赖版本约束（JDK 21 无法读取 Java 25 字节码的依赖）：
+依赖版本：
 
-| 依赖              | 版本                  | 说明                                  |
-|-------------------|-----------------------|---------------------------------------|
-| paper-api         | 1.21.11-R0.1-SNAPSHOT | provided                              |
-| worldguard-bukkit | **7.0.17**            | 7.0.18+ 是 Java 25 字节码（class 69） |
-| worldedit-bukkit  | **7.4.2**             | 7.4.3+ 是 Java 25 字节码              |
-| placeholderapi    | 2.11.7                | provided                              |
-| custom-crops      | 3.6.40                | provided                              |
+| 依赖              | 版本                  | 说明                                    |
+|-------------------|-----------------------|-----------------------------------------|
+| paper-api         | 26.4.build.57-alpha   | provided；冻尸（Frostbite）自 26.4 才有 |
+| worldguard-bukkit | 7.0.17                | provided（未升级，见下）                |
+| worldedit-bukkit  | 7.4.2                 | provided（未升级，见下）                |
+| placeholderapi    | 2.11.7                | provided                                |
+| custom-crops      | 3.6.40                | provided                                |
+
+> WorldGuard / WorldEdit 仍固定在 7.0.17 / 7.4.2：这两个版本按 Java 21 字节码发布，编译期无碍。升级到 JDK 25 后 7.0.18+ / 7.4.3+（Java 25 字节码）已可读，但未做兼容性验证，故暂不跟进。
 
 ---
 

@@ -47,7 +47,7 @@ still feeling vanilla-friendly.
 - **Highly optimized**: changes are spread across days to avoid lag spikes
 - **Two optional dimensions**: Frost & Heat, with themed terrain and mob variants
 - **Fully configurable**: toggle features, dimensions, weather rules, and more
-- **Plug & Play**: for Paper / Spigot 1.21.x
+- **Plug & Play**: for Paper / Spigot 26.4+
 - **PlaceholderAPI support**: for HUDs, scoreboards, menus, etc.
 - **15 languages included** (`lang/`): en_US, zh_CN, zh_TW, de_DE, es_ES, es_MX, fr_FR, id_ID, it_IT, pl_PL, pt_BR,
   ru_RU, tr_TR, vi_VN
@@ -56,24 +56,26 @@ still feeling vanilla-friendly.
 
 ## 🛠 Building this rebuild
 
-- **JDK 21** (`--release 21`), Maven, target server **Paper/Spigot >= 1.21.11**
+- **JDK 25** (`--release 25`), Maven, target server **Paper/Spigot >= 26.4** (every 26.x needs Java 25)
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Zulu\zulu-21'   # adapt to your JDK 21
+$env:JAVA_HOME = 'C:\Program Files\Zulu\zulu-25'   # adapt to your JDK 25
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 mvn clean package
 # output: target/AeternumSeasons-<version>.jar
 ```
 
-Dependency version constraints (JDK 21 cannot read Java-25 bytecode):
+Dependency versions:
 
-| Dependency        | Version               | Note                                      |
-|-------------------|-----------------------|-------------------------------------------|
-| paper-api         | 1.21.11-R0.1-SNAPSHOT | provided                                  |
-| worldguard-bukkit | **7.0.17**            | 7.0.18+ ships Java 25 bytecode (class 69) |
-| worldedit-bukkit  | **7.4.2**             | 7.4.3+ ships Java 25 bytecode             |
-| placeholderapi    | 2.11.7                | provided                                  |
-| custom-crops      | 3.6.40                | provided                                  |
+| Dependency        | Version               | Note                                          |
+|-------------------|-----------------------|-----------------------------------------------|
+| paper-api         | 26.4.build.57-alpha   | provided; Frostbite mob only exists in 26.4+  |
+| worldguard-bukkit | 7.0.17                | provided (not bumped, see below)              |
+| worldedit-bukkit  | 7.4.2                 | provided (not bumped, see below)              |
+| placeholderapi    | 2.11.7                | provided                                      |
+| custom-crops      | 3.6.40                | provided                                      |
+
+> WorldGuard / WorldEdit stay pinned at 7.0.17 / 7.4.2: those ship Java 21 bytecode, which compiles fine. On JDK 25 the 7.0.18+ / 7.4.3+ builds (Java 25 bytecode) are readable again, but they have not been compatibility-tested here, so they are not bumped.
 
 ---
 

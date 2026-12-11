@@ -29,8 +29,9 @@ import java.util.Random;
  * 永霜世界怪物强化监听器。
  *
  * <p>仅在 {@code aeternum_frost} 世界生效：自然生成的怪物会被标记为“永霜变体”并强化
- * 属性（生命、攻击、移速），僵尸替换为戴冰盔的溺尸、骷髅替换为流浪者；同时为不同怪物
- * 的攻击附加冰冻与减速等效果（蜘蛛结网、末影人传送、掠夺者/卫道士、溺尸冰霜打击、骷髅
+ * 属性（生命、攻击、移速），僵尸系一律替换为冻尸、骷髅替换为流浪者，并给这两类怪戴上
+ * 脆冰方块头盔（方块无护甲属性，纯外观）；同时为不同怪物
+ * 的攻击附加冻结药水与减速等效果（蜘蛛结网、末影人传送、掠夺者/卫道士、骷髅
  * 冰箭），并让永霜怪物免疫燃烧、被强化苦力怕爆炸时以细雪代替破坏。依赖
  * {@link AeternumSeasonsPlugin} 完成事件注册与延迟任务调度。</p>
  */
@@ -82,6 +83,10 @@ public final class FrostMobListener implements Listener {
 
     /**
      * 处理永霜世界的怪物生成：强化并标记怪物，并按类型替换为对应的永霜变体。
+     *
+     * <p>僵尸系（含尸壳、溺尸、僵尸村民）一律替换为冻尸 {@link Frostbite}：它本身近战即附带冻结、
+     * 并有概率持冰球远程投掷，因此不再额外配发冰盔。冻尸本身也是 {@link Zombie} 的子类，
+     * 必须显式排除，否则自然生成的冻尸会被再次替换。僵尸系与骷髅系统一戴上脆冰方块头盔。</p>
      */
     @EventHandler(
             ignoreCancelled = true,
@@ -91,19 +96,13 @@ public final class FrostMobListener implements Listener {
         LivingEntity entity = event.getEntity();
         if (this.inFrostWorld(entity)) {
             if (entity instanceof Monster) {
-                if (entity instanceof Zombie && !(entity instanceof Drowned)) {
+                if (entity instanceof Zombie && !(entity instanceof Frostbite)) {
                     World world = entity.getWorld();
                     Location loc = entity.getLocation();
                     event.setCancelled(true);
-                    world.spawn(loc, Drowned.class, (drowned) -> {
-                        this.markFrost(drowned);
-                        this.buffMonster(drowned);
-                        EntityEquipment equipment = drowned.getEquipment();
-                        if (equipment != null) {
-                            equipment.setHelmet(new ItemStack(Material.ICE));
-                            equipment.setHelmetDropChance(0.0F);
-                        }
-
+                    world.spawn(loc, Frostbite.class, (frostbite) -> {
+                        this.markFrost(frostbite);
+                        this.buffMonster(frostbite);
                     });
                 } else {
                     if (!this.isFrost(entity)) {
@@ -111,12 +110,12 @@ public final class FrostMobListener implements Listener {
                         this.buffMonster(entity);
                     }
 
+                    if (entity instanceof Zombie || entity instanceof AbstractSkeleton) {
+                        this.equipBrittleIceHelmet(entity);
+                    }
+
                     if (entity instanceof Skeleton) {
                         Skeleton skeleton = (Skeleton) entity;
-                        if (skeleton instanceof Stray) {
-                            return;
-                        }
-
                         World world = skeleton.getWorld();
                         Location loc = skeleton.getLocation();
                         skeleton.remove();
@@ -171,7 +170,25 @@ public final class FrostMobListener implements Listener {
     }
 
     /**
-     * 永霜蜘蛛命中目标时，在目标周围铺设蛛网（短暂后自动清除）并施加冻结。
+     * 对目标施加“冻结”药水效果，时长按秒给出（替代直接改写 freezeTicks）。
+     */
+    private void applyFreezing(LivingEntity victim, int seconds) {
+        victim.addPotionEffect(new PotionEffect(PotionEffectType.FREEZING, seconds * 20, 0, true, true, true));
+    }
+
+    /**
+     * 给僵尸/骷髅系戴上脆冰方块作为头盔：方块没有护甲属性，纯外观，且死亡不掉落。
+     */
+    private void equipBrittleIceHelmet(LivingEntity entity) {
+        EntityEquipment equipment = entity.getEquipment();
+        if (equipment != null) {
+            equipment.setHelmet(new ItemStack(Material.BRITTLE_ICE));
+            equipment.setHelmetDropChance(0.0F);
+        }
+    }
+
+    /**
+     * 永霜蜘蛛命中目标时，在目标周围铺设蛛网（短暂后自动清除）并施加 2 秒冻结药水效果。
      */
     @EventHandler(
             ignoreCancelled = true,
@@ -212,7 +229,7 @@ public final class FrostMobListener implements Listener {
 
                     if (victim instanceof Player) {
                         Player player = (Player) victim;
-                        player.setFreezeTicks(Math.min(player.getFreezeTicks() + 40, 200));
+                        this.applyFreezing(player, 2);
                     }
 
                 }
@@ -259,7 +276,8 @@ public final class FrostMobListener implements Listener {
     }
 
     /**
-     * 永霜骷髅射出的箭命中目标时施加冻结，若目标是玩家则额外减速。
+     * 永霜骷髅（流浪者）射出的箭命中目标时施加 3 秒冻结药水效果，并清掉箭矢自带的缓慢，
+     * 使这次攻击的效果只剩冻结。
      */
     @EventHandler(
             ignoreCancelled = true,
@@ -270,18 +288,14 @@ public final class FrostMobListener implements Listener {
         if (damager instanceof Projectile projectile) {
             if (projectile instanceof Arrow) {
                 ProjectileSource shooter = projectile.getShooter();
-                if (shooter instanceof Skeleton) {
-                    Skeleton skeleton = (Skeleton) shooter;
+                if (shooter instanceof AbstractSkeleton skeleton) {
                     if (this.inFrostWorld(skeleton) && this.isFrost(skeleton)) {
                         Entity hitEntity = event.getEntity();
-                        if (hitEntity instanceof LivingEntity) {
-                            LivingEntity victim = (LivingEntity) hitEntity;
-                            victim.setFreezeTicks(Math.min(victim.getFreezeTicks() + 60, 200));
-                            if (victim instanceof Player) {
-                                Player player = (Player) victim;
-                                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1, true, true, true));
-                            }
-
+                        if (hitEntity instanceof LivingEntity victim) {
+                            this.applyFreezing(victim, 3);
+                            // 流浪者箭矢的原版缓慢在伤害结算之后才写入，延后 1 tick 再清，避免被它盖回去
+                            Bukkit.getScheduler().runTaskLater(this.plugin,
+                                    () -> victim.removePotionEffect(PotionEffectType.SLOWNESS), 1L);
                         }
                     }
                 }
@@ -290,7 +304,7 @@ public final class FrostMobListener implements Listener {
     }
 
     /**
-     * 永霜末影人命中玩家时，尝试将其传送到附近开阔地面并施加冻结。
+     * 永霜末影人命中玩家时，尝试将其传送到附近开阔地面并施加 2 秒冻结药水效果。
      */
     @EventHandler(
             ignoreCancelled = true,
@@ -313,7 +327,7 @@ public final class FrostMobListener implements Listener {
                             candidate.setY((double) (world.getHighestBlockYAt(candidate) + 1));
                             if (candidate.getBlock().getType().isAir() && candidate.clone().add((double) 0.0F, (double) 1.0F, (double) 0.0F).getBlock().getType().isAir()) {
                                 player.teleport(candidate);
-                                player.setFreezeTicks(Math.min(player.getFreezeTicks() + 40, 200));
+                                this.applyFreezing(player, 2);
                                 world.playSound(candidate, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0F, 0.6F);
                                 break;
                             }
@@ -326,7 +340,7 @@ public final class FrostMobListener implements Listener {
     }
 
     /**
-     * 永霜卫道士/掠夺者命中目标时施加冻结，玩家额外获得减速与缓降。
+     * 永霜卫道士/掠夺者命中目标时施加 4 秒冻结药水效果，玩家额外获得减速与缓降。
      */
     @EventHandler(
             ignoreCancelled = true,
@@ -339,40 +353,11 @@ public final class FrostMobListener implements Listener {
                 Entity hitEntity = event.getEntity();
                 if (hitEntity instanceof LivingEntity) {
                     LivingEntity victim = (LivingEntity) hitEntity;
-                    victim.setFreezeTicks(Math.min(victim.getFreezeTicks() + 80, 200));
+                    this.applyFreezing(victim, 4);
                     if (victim instanceof Player) {
                         Player player = (Player) victim;
                         player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 1, true, true, true));
                         player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 80, 1, true, true, true));
-                    }
-
-                }
-            }
-        }
-    }
-
-    /**
-     * 永霜溺尸命中目标时施加冻结，玩家额外获得减速、挖掘疲劳与冰霜特效。
-     */
-    @EventHandler(
-            ignoreCancelled = true,
-            priority = EventPriority.NORMAL
-    )
-    public void onDrownedHit(EntityDamageByEntityEvent event) {
-        Entity damager = event.getDamager();
-        if (damager instanceof Drowned drowned) {
-            if (this.inFrostWorld(drowned) && this.isFrost(drowned)) {
-                Entity hitEntity = event.getEntity();
-                if (hitEntity instanceof LivingEntity) {
-                    LivingEntity victim = (LivingEntity) hitEntity;
-                    victim.setFreezeTicks(Math.min(victim.getFreezeTicks() + 80, 200));
-                    if (victim instanceof Player) {
-                        Player player = (Player) victim;
-                        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 1, true, true, true));
-                        player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 80, 0, true, true, true));
-                        World world = player.getWorld();
-                        world.playSound(player.getLocation(), Sound.BLOCK_POWDER_SNOW_STEP, 1.0F, 0.7F);
-                        world.spawnParticle(Particle.SNOWFLAKE, player.getLocation().add((double) 0.0F, (double) 1.0F, (double) 0.0F), 20, 0.3, 0.6, 0.3, 0.05);
                     }
 
                 }

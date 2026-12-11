@@ -1,7 +1,7 @@
 name: AeternumSeasons
 main: kinkin.aeternum.AeternumSeasonsPlugin
-version: "4.7.2"
-api-version: '1.21'
+version: "4.8.0"
+api-version: '26.4'
 author: [ Kinkin, MD (salvador) ]
 description: "A completely independent seasons plugin! For more information, visit: https://github.com/KinkinxD12/Aeternum-Seasons"
 

@@ -24,6 +24,8 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
@@ -209,7 +211,7 @@ public final class FrostBossManager implements Listener {
     }
 
     /**
-     * 首领（或其发射的凋灵头颅）爆炸时：取消方块破坏，在落点铺撒细雪、冻结附近玩家并播放特效。
+     * 首领（或其发射的凋灵头颅）爆炸时：取消方块破坏，在落点铺撒细雪、对附近玩家施加 5 秒冻结药水效果并播放特效。
      */
     @EventHandler(
             ignoreCancelled = true,
@@ -253,7 +255,7 @@ public final class FrostBossManager implements Listener {
                 for (Entity nearby : world.getNearbyEntities(center, (double) 5.0F, (double) 5.0F, (double) 5.0F)) {
                     if (nearby instanceof Player) {
                         Player player = (Player) nearby;
-                        player.setFreezeTicks(Math.min(player.getFreezeTicks() + 100, 200));
+                        player.addPotionEffect(new PotionEffect(PotionEffectType.FREEZING, 5 * 20, 0, true, true, true));
                     }
                 }
 

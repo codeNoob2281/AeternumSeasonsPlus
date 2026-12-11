@@ -853,6 +853,7 @@ public final class SeasonFoods implements Listener {
      */
     private void drinkCoffee(Player player) {
         player.setFreezeTicks(0);
+        player.removePotionEffect(PotionEffectType.FREEZING);
         player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 900, 0, false, true, true));
         player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 1200, 0, false, true, true));
     }
@@ -862,6 +863,7 @@ public final class SeasonFoods implements Listener {
      */
     private void drinkHerbalTea(Player player) {
         player.setFreezeTicks(0);
+        player.removePotionEffect(PotionEffectType.FREEZING);
         player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 160, 0, false, true, true));
         player.addPotionEffect(new PotionEffect(PotionEffectType.HEALTH_BOOST, 600, 0, false, true, true));
     }
@@ -879,6 +881,7 @@ public final class SeasonFoods implements Listener {
      */
     private void drinkHotChocolate(Player player) {
         player.setFreezeTicks(0);
+        player.removePotionEffect(PotionEffectType.FREEZING);
         player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 400, 0, false, true, true));
         player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 600, 1, false, true, true));
     }

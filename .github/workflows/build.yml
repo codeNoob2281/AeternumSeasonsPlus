@@ -6,7 +6,7 @@
 #     构建并创建对应的 Release，Release 正文列出「上一个 tag .. 当前 tag」之间的所有提交。
 #
 # 行为：
-#   1. build 作业：Maven + JDK 21 构建，产物上传为 workflow artifact。
+#   1. build 作业：Maven + JDK 25 构建，产物上传为 workflow artifact。
 #   2. release 作业（仅 tag push）：下载产物，生成两个 tag 之间的提交清单，创建 Release 并附 jar。
 #   3. 版本降级检测（仅 master 分支 push）：pom 版本低于远端最新的 *-release tag 时构建失败。
 #      （GitHub.com 不支持 pre-receive hook，无法在 push 时真正拒绝降级提交，只能在 CI 阶段拦截。）
@@ -33,11 +33,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: zulu
-          java-version: '21'
+          java-version: '25'
 
       - name: Read project version
         id: version

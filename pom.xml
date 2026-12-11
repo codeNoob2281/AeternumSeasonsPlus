@@ -6,7 +6,7 @@
 
     <groupId>Kinkin</groupId>
     <artifactId>aeternum-seasons</artifactId>
-    <version>4.7.2</version>
+    <version>4.8.0</version>
     <packaging>jar</packaging>
 
     <name>AeternumSeasons</name>
@@ -15,8 +15,8 @@
     </description>
 
     <properties>
-        <java.version>21</java.version>
-        <maven.compiler.release>21</maven.compiler.release>
+        <java.version>25</java.version>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -40,11 +40,11 @@
     </repositories>
 
     <dependencies>
-        <!-- 服务器版本 >= 1.21.11 -->
+        <!-- 服务器版本 >= 26.4（冻尸 Frostbite 自 26.4 起才有；26.x 起版本号形如 26.4.build.N-alpha，无 -R0.1-SNAPSHOT） -->
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.21.11-R0.1-SNAPSHOT</version>
+            <version>26.4.build.57-alpha</version>
             <scope>provided</scope>
         </dependency>
         <!-- softdepend: WorldGuard / WorldEdit -->

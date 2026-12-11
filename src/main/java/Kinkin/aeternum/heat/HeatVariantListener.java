@@ -120,7 +120,7 @@ public final class HeatVariantListener implements Listener {
     )
     public void onShoot(EntityShootBowEvent e) {
         LivingEntity entity = e.getEntity();
-        if (entity instanceof Skeleton sk) {
+        if (entity instanceof AbstractSkeleton sk) {
             if (this.inHeatWorld(sk) && this.isVariant(sk)) {
                 Entity projectile = e.getProjectile();
                 if (projectile instanceof Arrow) {
