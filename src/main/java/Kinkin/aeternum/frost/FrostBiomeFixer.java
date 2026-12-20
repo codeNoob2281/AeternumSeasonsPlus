@@ -1,6 +1,9 @@
 package kinkin.aeternum.frost;
 
 import kinkin.aeternum.AeternumSeasonsPlugin;
+import kinkin.aeternum.world.BiomeSectionBridge;
+import kinkin.aeternum.world.BiomeSectionData;
+import kinkin.aeternum.world.ChunkBiomeBackup;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
@@ -13,7 +16,8 @@ import org.bukkit.event.world.ChunkLoadEvent;
  * 永霜世界生物群系修正器。
  *
  * <p>监听区块加载事件，仅在 {@code aeternum_frost} 世界中生效：若某列（以世界最低点为准）
- * 的生物群系不是寒冷类群系，则将该列按 8 格间隔重新写入为 {@link Biome#SNOWY_PLAINS}，
+ * 的生物群系不是寒冷类群系，则把该列整列重写为 {@link Biome#SNOWY_PLAINS}（26.4 起群系按方块存储，
+ * 通过 {@link BiomeSectionBridge} 按 16×16×16 区块段整段写入），
  * 以保证永霜世界整体呈现一致的雪原环境。依赖插件实例完成事件注册。</p>
  */
 public final class FrostBiomeFixer implements Listener {
@@ -39,25 +43,53 @@ public final class FrostBiomeFixer implements Listener {
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
         World world = event.getWorld();
-        if ("aeternum_frost".equalsIgnoreCase(world.getName())) {
-            Chunk chunk = event.getChunk();
-            int worldMinY = world.getMinHeight();
-            int worldMaxY = world.getMaxHeight();
-
-            for (int cx = 0; cx < 16; ++cx) {
-                for (int cz = 0; cz < 16; ++cz) {
-                    int x = chunk.getX() * 16 + cx;
-                    int z = chunk.getZ() * 16 + cz;
-                    Biome current = world.getBiome(x, worldMinY, z);
-                    if (!this.isColdBiome(current)) {
-                        for (int y = worldMinY; y < worldMaxY; y += 8) {
-                            world.setBiome(x, y, z, Biome.SNOWY_PLAINS);
-                        }
-                    }
+        if (!"aeternum_frost".equalsIgnoreCase(world.getName())) {
+            return;
+        }
+        Chunk chunk = event.getChunk();
+        ChunkBiomeBackup current = BiomeSectionBridge.captureChunk(world, chunk.getX(), chunk.getZ());
+        if (current == null) {
+            return;
+        }
+        int baseX = chunk.getX() << 4;
+        int baseZ = chunk.getZ() << 4;
+        int minY = current.minY();
+        boolean[] replaceColumn = new boolean[256];
+        boolean anyReplace = false;
+        for (int lx = 0; lx < 16; ++lx) {
+            for (int lz = 0; lz < 16; ++lz) {
+                Biome lowest = current.biomeAt(baseX + lx, minY, baseZ + lz);
+                if (lowest != null && !this.isColdBiome(lowest)) {
+                    replaceColumn[(lz << 4) | lx] = true;
+                    anyReplace = true;
                 }
             }
-
         }
+        if (!anyReplace) {
+            return;
+        }
+        BiomeSectionData[] target = new BiomeSectionData[current.sectionCount()];
+        Biome[] cells = new Biome[BiomeSectionData.CELL_COUNT];
+        for (int i = 0; i < current.sectionCount(); ++i) {
+            BiomeSectionData section = current.section(i);
+            if (section == null || (section.isUniform() && section.paletteEntry(0) == Biome.SNOWY_PLAINS)) {
+                continue;
+            }
+            section.fillBiomes(cells);
+            boolean changed = false;
+            for (int index = 0; index < cells.length; ++index) {
+                int lx = index & 15;
+                int lz = (index >> 4) & 15;
+                if (replaceColumn[(lz << 4) | lx] && cells[index] != Biome.SNOWY_PLAINS) {
+                    cells[index] = Biome.SNOWY_PLAINS;
+                    changed = true;
+                }
+            }
+            if (changed) {
+                target[i] = BiomeSectionData.ofCells(cells);
+            }
+        }
+        BiomeSectionBridge.writeSections(world, chunk.getX(), chunk.getZ(), target);
     }
 
     /**

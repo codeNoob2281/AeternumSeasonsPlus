@@ -25,7 +25,6 @@ import org.bukkit.util.Vector;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Logger;
 
 /**
  * 生物群系伪装适配器（BiomeSpoofAdapter）。
@@ -34,7 +33,7 @@ import java.util.logging.Logger;
  * （春季花林、夏季平原、秋季白杨/热带草原、冬季雪原，海洋另有季节配色），并在季节切换或停用时
  * 还原为原始群系。为避免破坏生态与生成，它还包含：</p>
  * <ul>
- *     <li><b>原始备份</b>：应用前用 {@link BiomeBackupStore} 记录原始群系网格，供还原使用；</li>
+ *     <li><b>原始备份</b>：应用前用 {@link BiomeBackupStore} 记录按区块段的原始群系快照（26.4 起按方块存储），供还原使用；</li>
  *     <li><b>生态保护</b>：跳过被排除/受保护群系（河流、沼泽水色等），并据原始冷/暖属性决定是否跳过；</li>
  *     <li><b>生成守卫</b>：拦截依赖水或受群系限制的自然生物生成；</li>
  *     <li><b>客户端刷新</b>：通过 {@link BiomePacketSender} 发送群系数据包或降级 {@code refreshChunk}，
@@ -97,8 +96,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     private boolean clientRefreshNudge;
     private static final long SPOOF_WORK_BUDGET_NANOS = 2000000L;
     private static final int LEGACY_SCHEDULE_PERIOD_TICKS = 10;
-    private final Map<Long, Biome[]> backups;
-    private final Map<Long, BitSet> modifiedBiomeCells;
+    private final Map<Long, ChunkBiomeBackup> backups;
     private final Set<Long> spoofed;
     private static final Set<Long> COLD_CHUNKS;
     private final Set<Long> warmChunks;
@@ -187,8 +185,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         this.clientRefreshChunksPerInterval = 12;
         this.clientFullRefreshChunksPerInterval = 2;
         this.clientUseBiomePackets = true;
-        this.backups = new ConcurrentHashMap();
-        this.modifiedBiomeCells = new ConcurrentHashMap();
+        this.backups = new ConcurrentHashMap<>();
         this.spoofed = ConcurrentHashMap.newKeySet();
         this.warmChunks = new HashSet();
         this.nudgeQueue = new HashMap();
@@ -554,7 +551,6 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         this.backupLookupsCompleted.remove(work);
         long key = this.key(event.getChunk());
         this.spoofed.remove(key);
-        this.modifiedBiomeCells.remove(key);
         this.lastApplied.remove(key);
         this.familyCache.remove(key);
         this.warmChunks.remove(key);
@@ -583,7 +579,6 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         }
 
         this.backups.remove(key);
-        this.modifiedBiomeCells.remove(key);
         this.warmChunks.remove(key);
         COLD_CHUNKS.remove(key);
         NudgeTarget unloaded = new NudgeTarget(chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
@@ -880,72 +875,77 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
      */
     private void processQueuedChunk(ChunkWork work) {
         World world = Bukkit.getWorld(work.worldId());
-        if (world != null && world.getEnvironment() == Environment.NORMAL && !this.isWorldDisabled(world) && world.isChunkLoaded(work.chunkX(), work.chunkZ())) {
-            CalendarChannel channel = this.seasons.resolveChannel(world);
-            if (channel != null && this.seasons.isChannelEnabled(channel)) {
-                boolean permanentWinter = this.seasons.isPermanentWinterWorld(world);
-                CalendarState state = this.seasons.getStateCopy(world);
-                Season season = state.season;
-                int dayInPeriod = this.computeDayInPeriod(channel, state);
-                double preTransitionFactor = this.preTransitionEnabled && !permanentWinter ? this.computePreTransitionFactor(channel, state, dayInPeriod) : (double) 0.0F;
-                Season nextSeason = permanentWinter ? Season.WINTER : this.resolveNextVisualSeason(channel, state);
-                Biome currentTarget = (Biome) this.seasonTarget.getOrDefault(season, Biome.PLAINS);
-                Biome nextTarget = (Biome) this.seasonTarget.getOrDefault(nextSeason, currentTarget);
-                Biome currentOceanTarget = (Biome) this.oceanTarget.getOrDefault(season, Biome.OCEAN);
-                Biome nextOceanTarget = (Biome) this.oceanTarget.getOrDefault(nextSeason, currentOceanTarget);
-                Chunk chunk = world.getChunkAt(work.chunkX(), work.chunkZ());
-                long chunkKey = this.key(chunk);
-                if (this.ensureOriginalBackupLoaded(work, world, chunkKey)) {
-                    if (this.isChunkExcludedByConfig(chunk)) {
-                        if (this.spoofed.remove(chunkKey)) {
-                            this.revertChunk(chunk, false);
-                            this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
-                        }
-
-                        this.lastApplied.remove(chunkKey);
-                        this.familyCache.remove(chunkKey);
-                    } else {
-                        Family family = (Family) this.familyCache.computeIfAbsent(chunkKey, (ignoredKey) -> this.classifyOriginalFamily(chunk));
-                        Biome target = this.chooseTargetBiomeForChunk(chunkKey, family, currentTarget, nextTarget, currentOceanTarget, nextOceanTarget, preTransitionFactor, chunk, season, nextSeason);
-                        if (!this.shouldSkipSpoofForChunk(chunk, season)) {
-                            AppliedBiomeState last = (AppliedBiomeState) this.lastApplied.get(chunkKey);
-                            if (last == null || !last.matches(target, season)) {
-                                BiomeApplyResult result = this.captureAndApply(chunk, target, season);
-                                if (!result.successful()) {
-                                    this.lastApplied.remove(chunkKey);
-                                } else {
-                                    if (result.original() != null && !this.backups.containsKey(chunkKey)) {
-                                        this.backups.put(chunkKey, result.original());
-                                    }
-
-                                    this.rememberModifiedCells(chunkKey, result);
-                                    this.spoofed.add(chunkKey);
-                                    this.lastApplied.put(chunkKey, new AppliedBiomeState(target, season));
-                                    if (result.changed()) {
-                                        this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
-                                    }
-
-                                }
-                            }
-                        } else {
-                            AppliedBiomeState last = (AppliedBiomeState) this.lastApplied.get(chunkKey);
-                            boolean alreadyValidated = last != null && last.matches(target, season);
-                            boolean wasSpoofed = this.spoofed.remove(chunkKey);
-                            if (!alreadyValidated) {
-                                boolean restored = this.revertChunk(chunk, false);
-                                this.lastApplied.put(chunkKey, new AppliedBiomeState(target, season));
-                                if (restored || wasSpoofed) {
-                                    this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
-                                }
-                            } else if (wasSpoofed) {
-                                this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
-                            }
-
-                            this.familyCache.remove(chunkKey);
-                        }
-                    }
+        if (world == null || world.getEnvironment() != Environment.NORMAL || this.isWorldDisabled(world) || !world.isChunkLoaded(work.chunkX(), work.chunkZ())) {
+            return;
+        }
+        CalendarChannel channel = this.seasons.resolveChannel(world);
+        if (channel == null || !this.seasons.isChannelEnabled(channel)) {
+            return;
+        }
+        boolean permanentWinter = this.seasons.isPermanentWinterWorld(world);
+        CalendarState state = this.seasons.getStateCopy(world);
+        Season season = state.season;
+        int dayInPeriod = this.computeDayInPeriod(channel, state);
+        double preTransitionFactor = this.preTransitionEnabled && !permanentWinter ? this.computePreTransitionFactor(channel, state, dayInPeriod) : 0.0;
+        Season nextSeason = permanentWinter ? Season.WINTER : this.resolveNextVisualSeason(channel, state);
+        Biome currentTarget = this.seasonTarget.getOrDefault(season, Biome.PLAINS);
+        Biome nextTarget = this.seasonTarget.getOrDefault(nextSeason, currentTarget);
+        Biome currentOceanTarget = this.oceanTarget.getOrDefault(season, Biome.OCEAN);
+        Biome nextOceanTarget = this.oceanTarget.getOrDefault(nextSeason, currentOceanTarget);
+        Chunk chunk = world.getChunkAt(work.chunkX(), work.chunkZ());
+        long chunkKey = this.key(chunk);
+        if (!this.ensureOriginalBackupLoaded(work, world, chunkKey)) {
+            return;
+        }
+        ChunkBiomeBackup existing = this.backups.get(chunkKey);
+        ChunkBiomeBackup backup;
+        if (existing != null) {
+            backup = existing;
+        } else {
+            backup = BiomeSectionBridge.captureChunk(world, work.chunkX(), work.chunkZ());
+            if (backup == null) {
+                return;
+            }
+            this.backups.put(chunkKey, backup);
+            if (this.diskBackupEnabled) {
+                this.diskBackups.saveFirstTouch(chunk, backup);
+            }
+        }
+        if (this.isChunkExcludedByConfig(chunk, backup)) {
+            if (this.spoofed.remove(chunkKey)) {
+                this.revertChunk(chunk, false);
+                this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
+            }
+            this.lastApplied.remove(chunkKey);
+            this.familyCache.remove(chunkKey);
+            return;
+        }
+        Family family = this.familyCache.computeIfAbsent(chunkKey, (ignoredKey) -> this.classifyOriginalFamily(chunkKey, backup));
+        Biome target = this.chooseTargetBiomeForChunk(chunkKey, family, currentTarget, nextTarget, currentOceanTarget, nextOceanTarget, preTransitionFactor, season, nextSeason, backup);
+        if (!this.shouldSkipSpoofForChunk(chunk, season, backup)) {
+            AppliedBiomeState last = this.lastApplied.get(chunkKey);
+            if (last == null || !last.matches(target, season)) {
+                boolean changed = this.applySpoof(chunk, backup, target, season);
+                this.spoofed.add(chunkKey);
+                this.lastApplied.put(chunkKey, new AppliedBiomeState(target, season));
+                if (changed) {
+                    this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
                 }
             }
+        } else {
+            AppliedBiomeState last = this.lastApplied.get(chunkKey);
+            boolean alreadyValidated = last != null && last.matches(target, season);
+            boolean wasSpoofed = this.spoofed.remove(chunkKey);
+            if (!alreadyValidated) {
+                boolean restored = this.revertChunk(chunk, false);
+                this.lastApplied.put(chunkKey, new AppliedBiomeState(target, season));
+                if (restored || wasSpoofed) {
+                    this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
+                }
+            } else if (wasSpoofed) {
+                this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
+            }
+            this.familyCache.remove(chunkKey);
         }
     }
 
@@ -957,11 +957,11 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
             if (!this.backupLookupsPending.add(work)) {
                 return false;
             } else {
-                this.diskBackups.loadOriginalGridAsync(world, work.chunkX(), work.chunkZ(), 4, 4, (original) -> {
+                this.diskBackups.loadBackupAsync(world, work.chunkX(), work.chunkZ(), (original) -> {
                     if (this.backupLookupsPending.remove(work)) {
                         World loadedWorld = Bukkit.getWorld(work.worldId());
                         if (loadedWorld != null && loadedWorld.isChunkLoaded(work.chunkX(), work.chunkZ())) {
-                            if (original != null && original.length > 0) {
+                            if (original != null) {
                                 this.backups.putIfAbsent(chunkKey, original);
                             }
 
@@ -985,258 +985,39 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         this.runOptimized();
     }
 
-    /** 旧版主循环（逐玩家逐区块直接应用），保留作为备用/参考实现。 */
     /**
-     * 旧版主循环（逐玩家逐区块直接应用），保留作为备用/参考实现。
+     * 判断某区块是否因备份中出现的全部群系都受保护/被排除而应整体跳过伪装（带缓存）。
      */
-    private void runLegacy() {
-        if (this.mode != BiomeSpoofAdapter.Mode.OFF) {
-            long now = System.currentTimeMillis();
-            int baseBudget = this.budgetPerTick;
-            int budget = baseBudget;
-            if (baseBudget > 0) {
-                for (Player player : Bukkit.getOnlinePlayers()) {
-                    if (budget <= 0) {
-                        break;
-                    }
-
-                    World world = player.getWorld();
-                    if (world.getEnvironment() == Environment.NORMAL) {
-                        List<String> disabled = this.plugin.getConfig().getStringList("worlds.disabled_season_fx");
-                        if (disabled == null || !disabled.stream().anyMatch((worldName) -> worldName != null && worldName.equalsIgnoreCase(world.getName()))) {
-                            CalendarChannel channel = this.seasons.resolveChannel(world);
-                            if (channel != null && this.seasons.isChannelEnabled(channel)) {
-                                boolean permanentWinter = this.seasons.isPermanentWinterWorld(world);
-                                CalendarState state = this.seasons.getStateCopy(world);
-                                Season season = state.season;
-                                int dayInPeriod = this.computeDayInPeriod(channel, state);
-                                double preTransitionFactor = this.preTransitionEnabled && !permanentWinter ? this.computePreTransitionFactor(channel, state, dayInPeriod) : (double) 0.0F;
-                                Season nextVisualSeason = permanentWinter ? Season.WINTER : this.resolveNextVisualSeason(channel, state);
-                                Biome currentTarget = (Biome) this.seasonTarget.getOrDefault(season, Biome.PLAINS);
-                                Biome nextTarget = (Biome) this.seasonTarget.getOrDefault(nextVisualSeason, currentTarget);
-                                Biome currentOceanTarget = (Biome) this.oceanTarget.getOrDefault(season, Biome.OCEAN);
-                                Biome nextOceanTarget = (Biome) this.oceanTarget.getOrDefault(nextVisualSeason, currentOceanTarget);
-                                int effectiveBudget = baseBudget;
-                                if (now < this.seasonTransitionUntil) {
-                                    effectiveBudget = Math.max(1, baseBudget * 3);
-                                } else if (preTransitionFactor > (double) 0.0F) {
-                                    double extra = (double) 1.0F + preTransitionFactor * (double) 2.0F;
-                                    effectiveBudget = (int) Math.max(1L, Math.round((double) baseBudget * extra));
-                                }
-
-                                budget = Math.min(budget, effectiveBudget);
-                                int view = Bukkit.getViewDistance();
-                                int radius = Math.max(this.radiusChunksCfg, view + 1);
-                                Location loc = player.getLocation();
-                                int pcx = loc.getBlockX() >> 4;
-                                int pcz = loc.getBlockZ() >> 4;
-                                Vector look = loc.getDirection().clone();
-                                look.setY(0);
-                                if (look.lengthSquared() < 1.0E-4) {
-                                    look = new Vector(0, 0, 1);
-                                } else {
-                                    look.normalize();
-                                }
-
-                                if (world.isChunkLoaded(pcx, pcz) && budget > 0) {
-                                    Chunk center = world.getChunkAt(pcx, pcz);
-                                    long ck = this.key(center);
-                                    boolean centerExcluded = this.isChunkExcludedByConfig(center);
-                                    if (centerExcluded) {
-                                        if (this.spoofed.remove(ck)) {
-                                            this.revertChunk(center);
-                                        }
-
-                                        this.lastApplied.remove(ck);
-                                        this.familyCache.remove(ck);
-                                    } else {
-                                        Family fam = (Family) this.familyCache.computeIfAbsent(ck, (ignoredKey) -> this.classifyOriginalFamily(center));
-                                        Biome chunkTarget = this.chooseTargetBiomeForChunk(ck, fam, currentTarget, nextTarget, currentOceanTarget, nextOceanTarget, preTransitionFactor, center, season, nextVisualSeason);
-                                        if (this.shouldSkipSpoofForChunk(center, season)) {
-                                            AppliedBiomeState last = (AppliedBiomeState) this.lastApplied.get(ck);
-                                            boolean alreadyValidated = last != null && last.matches(chunkTarget, season);
-                                            this.spoofed.remove(ck);
-                                            if (!alreadyValidated) {
-                                                this.revertChunk(center);
-                                                this.lastApplied.put(ck, new AppliedBiomeState(chunkTarget, season));
-                                            }
-
-                                            this.familyCache.remove(ck);
-                                        } else {
-                                            AppliedBiomeState last = (AppliedBiomeState) this.lastApplied.get(ck);
-                                            if (last == null || !last.matches(chunkTarget, season)) {
-                                                if (last == null && this.isChunkAtTarget(center, chunkTarget)) {
-                                                    this.lastApplied.put(ck, new AppliedBiomeState(chunkTarget, season));
-                                                } else {
-                                                    BiomeApplyResult apply = this.captureAndApply(center, chunkTarget, season);
-                                                    if (!apply.successful()) {
-                                                        this.lastApplied.remove(ck);
-                                                        continue;
-                                                    }
-
-                                                    if (apply.original() != null && !this.backups.containsKey(ck)) {
-                                                        this.backups.put(ck, apply.original());
-                                                    }
-
-                                                    this.rememberModifiedCells(ck, apply);
-                                                    this.spoofed.add(ck);
-                                                    this.lastApplied.put(ck, new AppliedBiomeState(chunkTarget, season));
-                                                    this.nudgeViewers(world, pcx, pcz);
-                                                    --budget;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                if (budget <= 0) {
-                                    break;
-                                }
-
-                                List<Offset> offsets = new ArrayList();
-
-                                for (int dx = -radius; dx <= radius; ++dx) {
-                                    for (int dz = -radius; dz <= radius; ++dz) {
-                                        if (dx != 0 || dz != 0) {
-                                            int dist = Math.max(Math.abs(dx), Math.abs(dz));
-                                            Vector dir = new Vector(dx, 0, dz);
-                                            double forwardScore;
-                                            if (dir.lengthSquared() < 1.0E-4) {
-                                                forwardScore = (double) 0.0F;
-                                            } else {
-                                                dir.normalize();
-                                                forwardScore = look.dot(dir);
-                                            }
-
-                                            offsets.add(new Offset(dx, dz, dist, forwardScore));
-                                        }
-                                    }
-                                }
-
-                                offsets.sort(Comparator.comparingInt((Offset offset) -> offset.dist).thenComparingDouble((Offset offset) -> -offset.forwardScore));
-
-                                for (Offset off : offsets) {
-                                    if (budget <= 0) {
-                                        break;
-                                    }
-
-                                    int cx = pcx + off.dx;
-                                    int cz = pcz + off.dz;
-                                    if (world.isChunkLoaded(cx, cz)) {
-                                        Chunk ch = world.getChunkAt(cx, cz);
-                                        long k = this.key(ch);
-                                        if (this.isChunkExcludedByConfig(ch)) {
-                                            if (this.spoofed.remove(k)) {
-                                                this.revertChunk(ch);
-                                            }
-
-                                            this.lastApplied.remove(k);
-                                            this.familyCache.remove(k);
-                                        } else {
-                                            Family fam = (Family) this.familyCache.computeIfAbsent(k, (ignoredKey) -> this.classifyOriginalFamily(ch));
-                                            Biome chunkTarget = this.chooseTargetBiomeForChunk(k, fam, currentTarget, nextTarget, currentOceanTarget, nextOceanTarget, preTransitionFactor, ch, season, nextVisualSeason);
-                                            if (!this.shouldSkipSpoofForChunk(ch, season)) {
-                                                AppliedBiomeState last = (AppliedBiomeState) this.lastApplied.get(k);
-                                                if (last == null || !last.matches(chunkTarget, season)) {
-                                                    if (last == null && this.isChunkAtTarget(ch, chunkTarget)) {
-                                                        this.lastApplied.put(k, new AppliedBiomeState(chunkTarget, season));
-                                                    } else {
-                                                        BiomeApplyResult apply = this.captureAndApply(ch, chunkTarget, season);
-                                                        if (!apply.successful()) {
-                                                            this.lastApplied.remove(k);
-                                                        } else {
-                                                            if (apply.original() != null && !this.backups.containsKey(k)) {
-                                                                this.backups.put(k, apply.original());
-                                                            }
-
-                                                            this.rememberModifiedCells(k, apply);
-                                                            this.spoofed.add(k);
-                                                            this.lastApplied.put(k, new AppliedBiomeState(chunkTarget, season));
-                                                            this.nudgeViewers(world, cx, cz);
-                                                            --budget;
-                                                        }
-                                                    }
-                                                }
-                                            } else {
-                                                AppliedBiomeState last = (AppliedBiomeState) this.lastApplied.get(k);
-                                                boolean alreadyValidated = last != null && last.matches(chunkTarget, season);
-                                                this.spoofed.remove(k);
-                                                if (!alreadyValidated) {
-                                                    this.revertChunk(ch);
-                                                    this.lastApplied.put(k, new AppliedBiomeState(chunkTarget, season));
-                                                }
-
-                                                this.familyCache.remove(k);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                this.flushNudges();
-            }
-        }
-    }
-
-    /**
-     * 判断某区块是否因全部采样群系都受保护/被排除而应整体跳过伪装（带缓存）。
-     */
-    private boolean isChunkExcludedByConfig(Chunk chunk) {
+    private boolean isChunkExcludedByConfig(Chunk chunk, ChunkBiomeBackup backup) {
         if (this.excludedBiomes.isEmpty()) {
             return false;
-        } else {
-            long key = this.key(chunk);
-            Boolean cached = (Boolean) this.excludedCache.get(key);
-            if (cached != null) {
-                return cached;
-            } else {
-                boolean result = true;
-                boolean foundBiome = false;
-                Biome[] old = (Biome[]) this.backups.get(key);
-                if (old != null && old.length > 0) {
-                    for (Biome biome : old) {
-                        if (biome != null) {
-                            foundBiome = true;
-                            if (!this.shouldProtectBiomeFromSpoof(biome)) {
-                                result = false;
-                                break;
-                            }
-                        }
+        }
+        long key = this.key(chunk);
+        Boolean cached = this.excludedCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        boolean result = true;
+        boolean foundBiome = false;
+        for (int i = 0; i < backup.sectionCount() && result; i++) {
+            BiomeSectionData section = backup.section(i);
+            if (section == null) {
+                continue;
+            }
+            for (int j = 0; j < section.paletteSize(); j++) {
+                Biome biome = section.paletteEntry(j);
+                if (biome != null) {
+                    foundBiome = true;
+                    if (!this.shouldProtectBiomeFromSpoof(biome)) {
+                        result = false;
+                        break;
                     }
-
-                    result = foundBiome && result;
-                    this.excludedCache.put(key, result);
-                    return result;
-                } else {
-                    World world = chunk.getWorld();
-                    int baseX = chunk.getX() << 4;
-                    int baseZ = chunk.getZ() << 4;
-                    int minY = world.getMinHeight();
-                    int maxY = world.getMaxHeight();
-
-                    for (int x = 0; x < 16; x += 8) {
-                        for (int z = 0; z < 16; z += 8) {
-                            for (int y = minY; y < maxY; y += 32) {
-                                Biome biome = world.getBiome(baseX + x, y, baseZ + z);
-                                if (biome != null) {
-                                    foundBiome = true;
-                                    if (!this.shouldProtectBiomeFromSpoof(biome)) {
-                                        result = false;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    result = foundBiome && result;
-                    this.excludedCache.put(key, result);
-                    return result;
                 }
             }
         }
+        result = foundBiome && result;
+        this.excludedCache.put(key, result);
+        return result;
     }
 
     private boolean shouldProtectBiomeFromSpoof(Biome biome) {
@@ -1264,51 +1045,20 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 读取原始海洋群系的代表值（优先取备份中的海洋群系，否则回退第一个/代表群系）。
      */
-    private Biome getRepresentativeOriginalOceanBiome(Chunk ch) {
-        long key = this.key(ch);
-        Biome[] old = (Biome[]) this.backups.get(key);
-        if (old != null && old.length > 0) {
-            for (Biome biome : old) {
-                if (this.isOceanBiome(biome)) {
+    private Biome getRepresentativeOriginalOceanBiome(ChunkBiomeBackup backup) {
+        for (int i = 0; i < backup.sectionCount(); i++) {
+            BiomeSectionData section = backup.section(i);
+            if (section == null) {
+                continue;
+            }
+            for (int j = 0; j < section.paletteSize(); j++) {
+                Biome biome = section.paletteEntry(j);
+                if (biome != null && this.isOceanBiome(biome)) {
                     return biome;
                 }
             }
-
-            return old[0];
-        } else {
-            return this.getRepresentativeOriginalBiome(ch);
         }
-    }
-
-    /**
-     * 选择给定季节的目标群系（无配置时保留原始群系）。
-     */
-    private Biome chooseTargetFor(Season season, Biome original) {
-        Biome global = (Biome) this.seasonTarget.get(season);
-        return global == null ? original : global;
-    }
-
-    /**
-     * 判断指定区块当前所有采样点是否都已是目标群系。
-     */
-    private boolean isChunkAtTarget(Chunk ch, Biome target) {
-        World world = ch.getWorld();
-        int baseX = ch.getX() << 4;
-        int baseZ = ch.getZ() << 4;
-        int minY = world.getMinHeight();
-        int maxY = world.getMaxHeight();
-
-        for (int x = 0; x < 16; x += 8) {
-            for (int z = 0; z < 16; z += 8) {
-                for (int y = minY; y < maxY; y += 32) {
-                    if (world.getBiome(baseX + x, y, baseZ + z) != target) {
-                        return false;
-                    }
-                }
-            }
-        }
-
-        return true;
+        return backup.representativeBiome();
     }
 
     /**
@@ -1348,65 +1098,42 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 判断区块原始群系家族（陆地/海洋），并顺带缓存其冷暖属性。
      */
-    private Family classifyOriginalFamily(Chunk ch) {
-        long key = this.key(ch);
-        Biome[] old = (Biome[]) this.backups.get(key);
-        if (old != null && old.length > 0) {
-            this.cacheOriginalTemperature(key, Arrays.asList(old));
-            return this.classifyFamilyFromSamples(Arrays.asList(old));
-        } else {
-            World world = ch.getWorld();
-            int baseX = ch.getX() << 4;
-            int baseZ = ch.getZ() << 4;
-            int minY = world.getMinHeight();
-            int maxY = world.getMaxHeight();
-            List<Biome> samples = new ArrayList(32);
-
-            for (int x = 0; x < 16; x += 8) {
-                for (int z = 0; z < 16; z += 8) {
-                    for (int y = minY; y < maxY; y += 32) {
-                        samples.add(world.getBiome(baseX + x, y, baseZ + z));
-                    }
-                }
-            }
-
-            this.cacheOriginalTemperature(key, samples);
-            return this.classifyFamilyFromSamples(samples);
-        }
-    }
-
-    private void cacheOriginalTemperature(long chunkKey, Iterable<Biome> samples) {
-        for (Biome biome : samples) {
-            if (this.isColdBiome(biome)) {
-                COLD_CHUNKS.add(chunkKey);
-                this.warmChunks.remove(chunkKey);
-                return;
-            }
-        }
-
-        this.warmChunks.add(chunkKey);
-    }
-
-    /**
-     * 根据采样群系统计海洋/海岸/陆地比例，判定该区块的家族。
-     */
-    private Family classifyFamilyFromSamples(Iterable<Biome> samples) {
+    private Family classifyOriginalFamily(long chunkKey, ChunkBiomeBackup backup) {
         int oceanCount = 0;
         int shoreCount = 0;
         int landCount = 0;
-
-        for (Biome biome : samples) {
-            if (biome != null) {
+        boolean cold = false;
+        for (int i = 0; i < backup.sectionCount(); i++) {
+            BiomeSectionData section = backup.section(i);
+            if (section == null) {
+                continue;
+            }
+            int[] counts = section.countsByPaletteIndex();
+            for (int j = 0; j < section.paletteSize(); j++) {
+                Biome biome = section.paletteEntry(j);
+                int count = counts[j];
+                if (biome == null || count == 0) {
+                    continue;
+                }
+                if (this.isColdBiome(biome)) {
+                    cold = true;
+                }
                 if (this.oceansEnabled && this.isOceanBiome(biome)) {
-                    ++oceanCount;
+                    oceanCount += count;
                 } else if (this.oceansEnabled && this.oceansAffectShores && this.isShoreBiome(biome)) {
-                    ++shoreCount;
+                    shoreCount += count;
                 } else {
-                    ++landCount;
+                    landCount += count;
                 }
             }
         }
-
+        if (cold) {
+            COLD_CHUNKS.add(chunkKey);
+            this.warmChunks.remove(chunkKey);
+        } else {
+            this.warmChunks.add(chunkKey);
+            COLD_CHUNKS.remove(chunkKey);
+        }
         int oceanish = oceanCount + shoreCount;
         if (this.oceansEnabled && oceanish > 0) {
             if (oceanCount > 0 && oceanish > landCount) {
@@ -1419,33 +1146,6 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         }
 
         return BiomeSpoofAdapter.Family.LAND;
-    }
-
-    /**
-     * 读取区块原始群系的代表值（备份第一个，或首次采样的最低层群系）。
-     */
-    private Biome getRepresentativeOriginalBiome(Chunk ch) {
-        long key = this.key(ch);
-        Biome[] old = (Biome[]) this.backups.get(key);
-        if (old != null && old.length > 0) {
-            return old[0];
-        } else {
-            World world = ch.getWorld();
-            int baseX = ch.getX() << 4;
-            int baseZ = ch.getZ() << 4;
-            int minY = world.getMinHeight();
-            int maxY = world.getMaxHeight();
-
-            for (int x = 0; x < 16; x += 8) {
-                for (int z = 0; z < 16; z += 8) {
-                    if (minY < maxY) {
-                        return world.getBiome(baseX + x, minY, baseZ + z);
-                    }
-                }
-            }
-
-            return Biome.OCEAN;
-        }
     }
 
     /**
@@ -1484,9 +1184,9 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 综合家族、季节目标与过渡因子，为区块选出最终要伪装成的目标群系。
      */
-    private Biome chooseTargetBiomeForChunk(long chunkKey, Family family, Biome currentLandTarget, Biome nextLandTarget, Biome currentOceanTarget, Biome nextOceanTarget, double preTransitionFactor, Chunk ch, Season currentSeason, Season nextSeason) {
+    private Biome chooseTargetBiomeForChunk(long chunkKey, Family family, Biome currentLandTarget, Biome nextLandTarget, Biome currentOceanTarget, Biome nextOceanTarget, double preTransitionFactor, Season currentSeason, Season nextSeason, ChunkBiomeBackup backup) {
         if (family == BiomeSpoofAdapter.Family.OCEAN && this.oceansEnabled) {
-            Biome origOcean = this.getRepresentativeOriginalOceanBiome(ch);
+            Biome origOcean = this.getRepresentativeOriginalOceanBiome(backup);
             if (currentSeason == Season.WINTER && this.oceansWinterForceSnow) {
                 Biome safeWinterTarget = this.isOceanBiome(this.oceansWinterForceSnowBiome) ? this.oceansWinterForceSnowBiome : (Biome) this.oceanTarget.getOrDefault(Season.WINTER, Biome.FROZEN_OCEAN);
                 return this.isOceanBiome(origOcean) ? this.applyOceanVariant(safeWinterTarget, origOcean) : safeWinterTarget;
@@ -1496,131 +1196,169 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
                 return this.isOceanBiome(origOcean) ? this.applyOceanVariant(base, origOcean) : base;
             }
         } else {
-            Biome orig = this.getRepresentativeOriginalBiome(ch);
-            if (currentLandTarget == orig && nextLandTarget == orig) {
-                return orig;
-            } else {
-                return currentLandTarget == nextLandTarget ? currentLandTarget : this.chooseTargetBiomeForChunk(chunkKey, currentLandTarget, nextLandTarget, preTransitionFactor);
-            }
+            return currentLandTarget == nextLandTarget ? currentLandTarget : this.chooseTargetBiomeForChunk(chunkKey, currentLandTarget, nextLandTarget, preTransitionFactor);
         }
     }
 
     /**
-     * 采样区块原始群系（首次时记录备份），并把每个采样点替换为目标群系，返回应用结果。
+     * 按原始备份把当前季节目标写入区块段，只写有变化的段，返回是否有段被改写。
      */
-    private BiomeApplyResult captureAndApply(Chunk ch, Biome target, Season season) {
-        try {
-            World world = ch.getWorld();
-            int baseX = ch.getX() << 4;
-            int baseZ = ch.getZ() << 4;
-            int minY = world.getMinHeight();
-            int maxY = world.getMaxHeight();
-            int seaLevel = world.getSeaLevel();
-            long key = this.key(ch);
-            Biome[] existing = (Biome[]) this.backups.get(key);
-            List<Biome> prevs = existing == null ? new ArrayList() : null;
-            boolean anyChange = false;
-            BitSet modifiedCells = new BitSet();
-            int sampleIndex = 0;
-
-            for (int x = 0; x < 16; x += 4) {
-                for (int z = 0; z < 16; z += 4) {
-                    int wx = baseX + x;
-                    int wz = baseZ + z;
-                    boolean waterColumn = this.protectWaterColorBiomes && this.isWaterSurfaceColumn(world, wx, wz);
-
-                    for (int y = minY; y < maxY; y += 4) {
-                        if (prevs == null) {
-                            if (sampleIndex >= existing.length) {
-                                break;
-                            }
-
-                            int gridIndex = sampleIndex;
-                            Biome original = existing[sampleIndex++];
-                            Biome desired = this.resolveDesiredBiome(original, target, season, waterColumn, y, seaLevel);
-                            if (desired != original) {
-                                modifiedCells.set(gridIndex);
-                            }
-
-                            Biome current = world.getBiome(wx, y, wz);
-                            if (current != desired) {
-                                world.setBiome(wx, y, wz, desired);
-                                anyChange = true;
-                            }
-                        } else {
-                            Biome current = world.getBiome(wx, y, wz);
-                            prevs.add(current);
-                            int gridIndex = sampleIndex++;
-                            Biome desired = this.resolveDesiredBiome(current, target, season, waterColumn, y, seaLevel);
-                            if (desired != current) {
-                                modifiedCells.set(gridIndex);
-                            }
-
-                            if (current != desired) {
-                                anyChange = true;
-                                world.setBiome(wx, y, wz, desired);
-                            }
-                        }
-                    }
-                }
+    private boolean applySpoof(Chunk ch, ChunkBiomeBackup backup, Biome target, Season season) {
+        World world = ch.getWorld();
+        boolean[] waterColumns = this.needsWaterColumnCheck(backup) ? this.computeWaterColumns(world, ch) : null;
+        int seaLevel = world.getSeaLevel();
+        BiomeSectionData[] desired = new BiomeSectionData[backup.sectionCount()];
+        boolean any = false;
+        for (int i = 0; i < desired.length; i++) {
+            BiomeSectionData original = backup.section(i);
+            if (original == null) {
+                continue;
             }
-
-            if (prevs != null) {
-                boolean cold = false;
-                boolean fullyExcluded = true;
-                boolean foundBiome = false;
-
-                for (Biome biome : prevs) {
-                    if (biome != null) {
-                        foundBiome = true;
-                        if (this.isColdBiome(biome)) {
-                            cold = true;
-                        }
-
-                        if (!this.shouldProtectBiomeFromSpoof(biome)) {
-                            fullyExcluded = false;
-                        }
-                    }
-                }
-
-                if (cold) {
-                    COLD_CHUNKS.add(key);
-                    this.warmChunks.remove(key);
-                } else {
-                    this.warmChunks.add(key);
-                }
-
-                this.excludedCache.put(key, foundBiome && fullyExcluded);
-                this.familyCache.put(key, this.classifyFamilyFromSamples(prevs));
+            BiomeSectionData section = this.computeDesiredSection(original, target, season, (backup.minSectionY() + i) << 4, seaLevel, waterColumns);
+            if (section != null) {
+                desired[i] = section;
+                any = true;
             }
-
-            if (prevs != null) {
-                Biome[] arr = (Biome[]) prevs.toArray(new Biome[0]);
-                if (this.diskBackupEnabled) {
-                    this.diskBackups.saveFirstTouch(ch, arr, 4, 4);
-                }
-
-                return new BiomeApplyResult(arr, modifiedCells, anyChange, true);
-            } else {
-                return new BiomeApplyResult((Biome[]) null, modifiedCells, anyChange, true);
-            }
-        } catch (Throwable failure) {
-            Logger logger = this.plugin.getLogger();
-            int chunkXValue = ch.getX();
-            logger.warning("[BiomeSpoof] spoof error " + chunkXValue + "," + ch.getZ() + ": " + failure.getMessage());
-            return new BiomeApplyResult((Biome[]) null, (BitSet) null, false, false);
         }
+        if (!any) {
+            return false;
+        }
+        return BiomeSectionBridge.writeSections(world, ch.getX(), ch.getZ(), desired);
     }
 
     /**
-     * 记录区块被修改过的采样点集合（拷贝后保存）。
+     * 判断备份里是否存在会受“保护水色群系”影响、且未被受保护/排除列表直接保留的沼泽类群系。
      */
-    private void rememberModifiedCells(long chunkKey, BiomeApplyResult result) {
-        BitSet modifiedCells = result.modifiedCells();
-        if (modifiedCells != null) {
-            this.modifiedBiomeCells.put(chunkKey, (BitSet) modifiedCells.clone());
+    private boolean needsWaterColumnCheck(ChunkBiomeBackup backup) {
+        if (!this.protectWaterColorBiomes) {
+            return false;
         }
+        for (int i = 0; i < backup.sectionCount(); i++) {
+            BiomeSectionData section = backup.section(i);
+            if (section == null) {
+                continue;
+            }
+            for (int j = 0; j < section.paletteSize(); j++) {
+                Biome biome = section.paletteEntry(j);
+                if ((biome == Biome.SWAMP || biome == Biome.MANGROVE_SWAMP) && !this.shouldProtectBiomeFromSpoof(biome)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
+    /**
+     * 按列计算水面列标记（索引 {@code (z << 4) | x}），仅在需要保护水色时调用。
+     */
+    private boolean[] computeWaterColumns(World world, Chunk ch) {
+        boolean[] columns = new boolean[256];
+        int baseX = ch.getX() << 4;
+        int baseZ = ch.getZ() << 4;
+        for (int lx = 0; lx < 16; lx++) {
+            for (int lz = 0; lz < 16; lz++) {
+                columns[(lz << 4) | lx] = this.isWaterSurfaceColumn(world, baseX + lx, baseZ + lz);
+            }
+        }
+        return columns;
+    }
+
+    /**
+     * 按原始群系快照计算单个区块段的目标群系；整段无变化时返回 null。
+     */
+    private BiomeSectionData computeDesiredSection(BiomeSectionData original, Biome target, Season season, int baseY, int seaLevel, boolean[] waterColumns) {
+        int paletteSize = original.paletteSize();
+        Biome[] palette = new Biome[paletteSize];
+        for (int j = 0; j < paletteSize; j++) {
+            palette[j] = original.paletteEntry(j);
+        }
+        boolean yDependent = season == Season.WINTER && this.oceansEnabled && this.oceansWinterForceSnow;
+        boolean[] waterSensitive = null;
+        if (waterColumns != null) {
+            waterSensitive = new boolean[paletteSize];
+            for (int j = 0; j < paletteSize; j++) {
+                Biome biome = palette[j];
+                waterSensitive[j] = !this.shouldProtectBiomeFromSpoof(biome)
+                        && (biome == Biome.SWAMP || biome == Biome.MANGROVE_SWAMP);
+            }
+        }
+        Biome[][] desiredByLayer;
+        if (yDependent) {
+            desiredByLayer = new Biome[16][paletteSize];
+            for (int ly = 0; ly < 16; ly++) {
+                for (int j = 0; j < paletteSize; j++) {
+                    desiredByLayer[ly][j] = this.resolveDesiredBiome(palette[j], target, season, false, baseY + ly, seaLevel);
+                }
+            }
+        } else {
+            Biome[] row = new Biome[paletteSize];
+            for (int j = 0; j < paletteSize; j++) {
+                row[j] = this.resolveDesiredBiome(palette[j], target, season, false, baseY, seaLevel);
+            }
+            desiredByLayer = new Biome[][]{row};
+        }
+        int rows = desiredByLayer.length;
+        if (waterSensitive == null) {
+            Biome uniform = desiredByLayer[0][0];
+            boolean allSame = true;
+            for (int r = 0; r < rows && allSame; r++) {
+                for (int j = 0; j < paletteSize; j++) {
+                    if (desiredByLayer[r][j] != uniform) {
+                        allSame = false;
+                        break;
+                    }
+                }
+            }
+            if (allSame) {
+                if (original.isUniform() && original.paletteEntry(0) == uniform) {
+                    return null;
+                }
+                return BiomeSectionData.uniform(uniform);
+            }
+            boolean unchanged = true;
+            for (int r = 0; r < rows && unchanged; r++) {
+                for (int j = 0; j < paletteSize; j++) {
+                    if (desiredByLayer[r][j] != palette[j]) {
+                        unchanged = false;
+                        break;
+                    }
+                }
+            }
+            if (unchanged) {
+                return null;
+            }
+        }
+        Biome[] newPalette = new Biome[Math.max(4, paletteSize)];
+        int newPaletteSize = 0;
+        int[] newIndices = new int[BiomeSectionData.CELL_COUNT];
+        for (int i = 0; i < BiomeSectionData.CELL_COUNT; i++) {
+            int originalIndex = original.paletteIndexAt(i);
+            Biome desired;
+            int lx = i & 15;
+            int lz = (i >> 4) & 15;
+            if (waterSensitive != null && waterSensitive[originalIndex] && waterColumns[(lz << 4) | lx]) {
+                desired = palette[originalIndex];
+            } else {
+                desired = desiredByLayer[rows == 1 ? 0 : i >> 8][originalIndex];
+            }
+            int index = -1;
+            for (int k = 0; k < newPaletteSize; k++) {
+                if (newPalette[k] == desired) {
+                    index = k;
+                    break;
+                }
+            }
+            if (index < 0) {
+                if (newPaletteSize == newPalette.length) {
+                    newPalette = Arrays.copyOf(newPalette, newPaletteSize * 2);
+                }
+                newPalette[newPaletteSize] = desired;
+                index = newPaletteSize++;
+            }
+            newIndices[i] = index;
+        }
+        BiomeSectionData result = BiomeSectionData.of(Arrays.copyOf(newPalette, newPaletteSize), newIndices);
+        return result.equals(original) ? null : result;
     }
 
     private boolean shouldPreserveWaterColor(Biome original, boolean waterColumn) {
@@ -1688,72 +1426,38 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     }
 
     /**
-     * 按备份把区块还原为原始群系；仅还原被标记修改过的采样点（无记录时全部还原），返回是否有改动。
+     * 按备份把区块段还原为原始群系，返回是否有改动。
      *
      * @param refreshClientImmediately 是否立即刷新客户端
      */
     private boolean revertChunk(Chunk ch, boolean refreshClientImmediately) {
         long k = this.key(ch);
-        Biome[] old = (Biome[]) this.backups.get(k);
-        if (old == null) {
-            this.modifiedBiomeCells.remove(k);
+        ChunkBiomeBackup backup = this.backups.get(k);
+        if (backup == null) {
             this.lastApplied.remove(k);
             this.familyCache.remove(k);
             return false;
-        } else {
-            BitSet modifiedCells = (BitSet) this.modifiedBiomeCells.get(k);
-            boolean restoreAll = modifiedCells == null;
-            boolean changed = false;
-            boolean completed = false;
-
-            try {
-                World world = ch.getWorld();
-                int bx = ch.getX() << 4;
-                int bz = ch.getZ() << 4;
-                int minY = world.getMinHeight();
-                int maxY = world.getMaxHeight();
-                int i = 0;
-
-                cellRestoreLoop:
-                for (int x = 0; x < 16; x += 4) {
-                    for (int z = 0; z < 16; z += 4) {
-                        for (int y = minY; y < maxY; y += 4) {
-                            if (i >= old.length) {
-                                break cellRestoreLoop;
-                            }
-
-                            Biome original = old[i];
-                            if (restoreAll || modifiedCells.get(i)) {
-                                world.setBiome(bx + x, y, bz + z, original);
-                                changed = true;
-                            }
-
-                            ++i;
-                        }
-                    }
-                }
-
-                completed = true;
-                if (changed && refreshClientImmediately) {
-                    world.refreshChunk(ch.getX(), ch.getZ());
-                    if (this.clientRefreshNudge) {
-                        this.nudgeViewers(world, ch.getX(), ch.getZ());
-                    }
-                }
-            } catch (Throwable failure) {
-                Logger logger = this.plugin.getLogger();
-                int chunkXValue = ch.getX();
-                logger.warning("[BiomeSpoof] revert error " + chunkXValue + "," + ch.getZ() + ": " + failure.getMessage());
-            }
-
-            if (completed) {
-                this.modifiedBiomeCells.remove(k);
-            }
-
-            this.lastApplied.remove(k);
-            this.familyCache.remove(k);
-            return changed;
         }
+        BiomeSectionData[] sections = new BiomeSectionData[backup.sectionCount()];
+        boolean any = false;
+        for (int i = 0; i < sections.length; i++) {
+            BiomeSectionData section = backup.section(i);
+            if (section != null) {
+                sections[i] = section;
+                any = true;
+            }
+        }
+        World world = ch.getWorld();
+        boolean changed = any && BiomeSectionBridge.writeSections(world, ch.getX(), ch.getZ(), sections);
+        if (changed && refreshClientImmediately) {
+            world.refreshChunk(ch.getX(), ch.getZ());
+            if (this.clientRefreshNudge) {
+                this.nudgeViewers(world, ch.getX(), ch.getZ());
+            }
+        }
+        this.lastApplied.remove(k);
+        this.familyCache.remove(k);
+        return changed;
     }
 
     private long key(Chunk ch) {
@@ -1792,7 +1496,6 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
 
         this.spoofed.clear();
         this.backups.clear();
-        this.modifiedBiomeCells.clear();
         this.nudgeQueue.clear();
         this.nudgeLast.clear();
         this.lastApplied.clear();
@@ -1803,41 +1506,39 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 判断某区块在当前季节是否应跳过伪装（例如非冬季但原始为天然雪区）。
      */
-    private boolean shouldSkipSpoofForChunk(Chunk ch, Season currentSeason) {
+    private boolean shouldSkipSpoofForChunk(Chunk ch, Season currentSeason, ChunkBiomeBackup backup) {
         if (!this.respectNaturallySnowyBiomes) {
             return false;
-        } else if (currentSeason == Season.WINTER) {
+        }
+        if (currentSeason == Season.WINTER) {
             return false;
-        } else {
-            long k = this.key(ch);
-            if (COLD_CHUNKS.contains(k)) {
-                return true;
-            } else if (this.warmChunks.contains(k)) {
-                return false;
-            } else if (this.backups.containsKey(k)) {
-                return false;
-            } else {
-                World world = ch.getWorld();
-                int baseX = ch.getX() << 4;
-                int baseZ = ch.getZ() << 4;
-                int minY = world.getMinHeight();
-                int maxY = world.getMaxHeight();
-
-                for (int x = 0; x < 16; x += 4) {
-                    for (int z = 0; z < 16; z += 4) {
-                        for (int y = minY; y < maxY; y += 32) {
-                            Biome biome = world.getBiome(baseX + x, y, baseZ + z);
-                            if (this.isColdBiome(biome)) {
-                                COLD_CHUNKS.add(k);
-                                return true;
-                            }
-                        }
-                    }
+        }
+        long k = this.key(ch);
+        if (COLD_CHUNKS.contains(k)) {
+            return true;
+        }
+        if (this.warmChunks.contains(k)) {
+            return false;
+        }
+        boolean cold = false;
+        for (int i = 0; i < backup.sectionCount() && !cold; i++) {
+            BiomeSectionData section = backup.section(i);
+            if (section == null) {
+                continue;
+            }
+            for (int j = 0; j < section.paletteSize(); j++) {
+                if (this.isColdBiome(section.paletteEntry(j))) {
+                    cold = true;
+                    break;
                 }
-
-                return false;
             }
         }
+        if (cold) {
+            COLD_CHUNKS.add(k);
+        } else {
+            this.warmChunks.add(k);
+        }
+        return cold;
     }
 
     /**
@@ -1989,49 +1690,25 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     }
 
     /**
-     * 依据备份网格近似查询某坐标的原始群系（无备份时返回当前群系）。
+     * 依据区块原始备份精确查询某坐标的原始群系（无备份时返回当前群系）。
      */
     public Biome getOriginalBiomeApprox(World world, int x, int y, int z) {
-        Chunk ch = world.getChunkAt(x >> 4, z >> 4);
-        Biome[] old = (Biome[]) this.backups.get(this.key(ch));
-        if (old != null && old.length != 0) {
-            int minY = world.getMinHeight();
-            int maxY = world.getMaxHeight();
-            int clampedY = Math.max(minY, Math.min(maxY - 1, y));
-            int xCount = 4;
-            int zCount = 4;
-            int yCount = (maxY - minY) / 4;
-            int lx = (x & 15) / 4;
-            int lz = (z & 15) / 4;
-            int ly = (clampedY - minY) / 4;
-            int idx = (lx * zCount + lz) * yCount + ly;
-            return idx >= 0 && idx < old.length ? old[idx] : old[0];
-        } else {
-            return world.getBiome(x, y, z);
+        ChunkBiomeBackup backup = this.backups.get(this.key(world, x >> 4, z >> 4));
+        if (backup != null) {
+            Biome original = backup.biomeAt(x, y, z);
+            if (original != null) {
+                return original;
+            }
         }
+        return world.getBiome(x, y, z);
     }
 
     /**
      * 同 {@link #getOriginalBiomeApprox}，但无备份时返回 null。
      */
     public Biome getOriginalBiomeApproxOrNull(World world, int x, int y, int z) {
-        Chunk ch = world.getChunkAt(x >> 4, z >> 4);
-        Biome[] old = (Biome[]) this.backups.get(this.key(ch));
-        if (old != null && old.length != 0) {
-            int minY = world.getMinHeight();
-            int maxY = world.getMaxHeight();
-            int clampedY = Math.max(minY, Math.min(maxY - 1, y));
-            int xCount = 4;
-            int zCount = 4;
-            int yCount = (maxY - minY) / 4;
-            int lx = (x & 15) / 4;
-            int lz = (z & 15) / 4;
-            int ly = (clampedY - minY) / 4;
-            int idx = (lx * zCount + lz) * yCount + ly;
-            return idx >= 0 && idx < old.length ? old[idx] : old[0];
-        } else {
-            return null;
-        }
+        ChunkBiomeBackup backup = this.backups.get(this.key(world, x >> 4, z >> 4));
+        return backup == null ? null : backup.biomeAt(x, y, z);
     }
 
     private Biome chooseTargetBiomeForChunk(long chunkKey, Biome currentTarget, Biome nextTarget, double preTransitionFactor) {
@@ -2162,6 +1839,23 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         return this.diskBackups;
     }
 
+    /**
+     * 清空内存中的原始备份与全部缓存（供 /seasonbiomefix 强制重绘前调用，不还原世界群系）。
+     */
+    public void resetCachedState() {
+        COLD_CHUNKS.clear();
+        this.warmChunks.clear();
+        this.spoofed.clear();
+        this.backups.clear();
+        this.nudgeQueue.clear();
+        this.nudgeLast.clear();
+        this.lastApplied.clear();
+        this.familyCache.clear();
+        this.excludedCache.clear();
+        this.backupLookupsPending.clear();
+        this.backupLookupsCompleted.clear();
+    }
+
     static {
         WATER_REQUIRED_MOBS = EnumSet.of(EntityType.COD, EntityType.SALMON, EntityType.PUFFERFISH, EntityType.TROPICAL_FISH, EntityType.SQUID, EntityType.GLOW_SQUID, EntityType.DOLPHIN, EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN, EntityType.AXOLOTL, EntityType.TADPOLE);
         CAPPED_AQUATIC_MOBS = EnumSet.of(EntityType.COD, EntityType.SALMON, EntityType.PUFFERFISH, EntityType.TROPICAL_FISH, EntityType.DOLPHIN);
@@ -2223,14 +1917,6 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
          */
         private boolean matches(Biome expectedTarget, Season expectedSeason) {
             return this.target == expectedTarget && this.season == expectedSeason;
-        }
-    }
-
-    /**
-     * 应用一次伪装的结果：原始网格、修改过的采样点、是否有改动、是否成功。
-     */
-    private record BiomeApplyResult(Biome[] original, BitSet modifiedCells, boolean changed, boolean successful) {
-        private BiomeApplyResult {
         }
     }
 

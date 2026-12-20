@@ -69,7 +69,7 @@ Dependency versions:
 
 | Dependency        | Version               | Note                                          |
 |-------------------|-----------------------|-----------------------------------------------|
-| paper-api         | 26.4.build.57-alpha   | provided; Frostbite mob only exists in 26.4+  |
+| paper-api         | 26.4.1.build.76-alpha | provided; Frostbite mob only exists in 26.4+  |
 | worldguard-bukkit | 7.0.17                | provided (not bumped, see below)              |
 | worldedit-bukkit  | 7.4.2                 | provided (not bumped, see below)              |
 | placeholderapi    | 2.11.7                | provided                                      |
