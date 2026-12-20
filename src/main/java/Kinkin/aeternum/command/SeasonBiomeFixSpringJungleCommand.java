@@ -189,13 +189,14 @@ public final class SeasonBiomeFixSpringJungleCommand implements CommandExecutor,
      */
     private boolean applyBiomeGrid(World world, int cx, int cz, Biome target) {
         int sectionCount = (world.getMaxHeight() - world.getMinHeight()) / 16;
-        BiomeSectionData[] sections = new BiomeSectionData[sectionCount];
+        BiomeSectionData<Biome>[] sections = new BiomeSectionData[sectionCount];
         Arrays.fill(sections, BiomeSectionData.uniform(target));
-        boolean changed = BiomeSectionBridge.writeSections(world, cx, cz, sections);
-        if (changed) {
+        BiomeSectionBridge.WriteResult result = BiomeSectionBridge.writeSections(world, cx, cz, sections);
+        if (result == BiomeSectionBridge.WriteResult.WRITTEN) {
             world.refreshChunk(cx, cz);
+            return true;
         }
-        return changed;
+        return result == BiomeSectionBridge.WriteResult.UNCHANGED;
     }
 
     /**

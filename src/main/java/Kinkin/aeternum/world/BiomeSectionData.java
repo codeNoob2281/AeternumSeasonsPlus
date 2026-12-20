@@ -1,7 +1,5 @@
 package kinkin.aeternum.world;
 
-import org.bukkit.block.Biome;
-
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -11,17 +9,20 @@ import java.util.Objects;
  * <p>26.4 起区块段群系按方块存储（4096 个单元，索引顺序 {@code x + z*16 + y*256}），
  * 本类用“调色板 + 位压缩长数组”保存：单色段 {@code bits=0} 且不占存储，多色段按
  * {@code ceil(log2(paletteSize))} 位打包，可精确备份/还原原始群系。</p>
+ *
+ * <p>类型参数 {@code T} 在正式代码里是 {@code org.bukkit.block.Biome}，单元测试可用普通
+ * 字符串等值对象替代，不需要初始化服务端注册表。</p>
  */
-public final class BiomeSectionData {
+public final class BiomeSectionData<T> {
     public static final int CELL_COUNT = 4096;
 
-    private final Biome[] palette;
+    private final T[] palette;
     private final int bits;
     private final long[] storage;
     private final int valuesPerLong;
     private final int mask;
 
-    private BiomeSectionData(Biome[] palette, int bits, long[] storage) {
+    private BiomeSectionData(T[] palette, int bits, long[] storage) {
         this.palette = palette;
         this.bits = bits;
         this.storage = storage;
@@ -32,32 +33,39 @@ public final class BiomeSectionData {
     /**
      * 整段同色（零位单值调色板）。
      */
-    public static BiomeSectionData uniform(Biome biome) {
+    public static <T> BiomeSectionData<T> uniform(T biome) {
         if (biome == null) {
             throw new IllegalArgumentException("biome must not be null");
         }
-        return new BiomeSectionData(new Biome[]{biome}, 0, null);
+        return new BiomeSectionData<>(newArray(biome), 0, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T[] newArray(T biome) {
+        T[] array = (T[]) java.lang.reflect.Array.newInstance(biome.getClass(), 1);
+        array[0] = biome;
+        return array;
     }
 
     /**
      * 从调色板与原始位压缩数据构造；位宽或调色板未收缩时自动规范化重打包。
      */
-    public static BiomeSectionData fromRaw(Biome[] palette, int bits, long[] storage) {
+    public static <T> BiomeSectionData<T> fromRaw(T[] palette, int bits, long[] storage) {
         if (palette == null || palette.length == 0) {
             throw new IllegalArgumentException("empty biome palette");
         }
-        Biome[] copy = palette.clone();
-        for (Biome biome : copy) {
+        T[] copy = palette.clone();
+        for (T biome : copy) {
             if (biome == null) {
                 throw new IllegalArgumentException("null biome in palette");
             }
         }
         if (copy.length == 1) {
-            return new BiomeSectionData(copy, 0, null);
+            return new BiomeSectionData<>(copy, 0, null);
         }
         int canonicalBits = bitsForPalette(copy.length);
         if (bits == canonicalBits && storage != null && storage.length == expectedLongCount(canonicalBits)) {
-            return new BiomeSectionData(copy, canonicalBits, storage.clone());
+            return new BiomeSectionData<>(copy, canonicalBits, storage.clone());
         }
         if (bits <= 0 || bits > 16 || storage == null) {
             throw new IllegalArgumentException("invalid biome storage bits=" + bits);
@@ -81,7 +89,7 @@ public final class BiomeSectionData {
     /**
      * 由 4096 个单元的调色板索引构造，自动剔除未使用的调色板项。
      */
-    public static BiomeSectionData of(Biome[] palette, int[] indices) {
+    public static <T> BiomeSectionData<T> of(T[] palette, int[] indices) {
         if (palette == null || palette.length == 0) {
             throw new IllegalArgumentException("empty biome palette");
         }
@@ -90,7 +98,7 @@ public final class BiomeSectionData {
         }
         int[] remap = new int[palette.length];
         Arrays.fill(remap, -1);
-        Biome[] usedPalette = new Biome[palette.length];
+        T[] usedPalette = palette.clone();
         int usedCount = 0;
         int[] remappedIndices = new int[CELL_COUNT];
         for (int i = 0; i < CELL_COUNT; i++) {
@@ -100,7 +108,7 @@ public final class BiomeSectionData {
             }
             int mapped = remap[index];
             if (mapped < 0) {
-                Biome biome = palette[index];
+                T biome = palette[index];
                 if (biome == null) {
                     throw new IllegalArgumentException("null biome in palette");
                 }
@@ -116,15 +124,15 @@ public final class BiomeSectionData {
     /**
      * 由 4096 个单元的实际群系构造（自动建立调色板）。
      */
-    public static BiomeSectionData ofCells(Biome[] cells) {
+    public static <T> BiomeSectionData<T> ofCells(T[] cells) {
         if (cells == null || cells.length != CELL_COUNT) {
             throw new IllegalArgumentException("cells must have " + CELL_COUNT + " entries");
         }
-        Biome[] palette = new Biome[8];
+        T[] palette = cells.clone();
         int paletteSize = 0;
         int[] indices = new int[CELL_COUNT];
         for (int i = 0; i < CELL_COUNT; i++) {
-            Biome biome = cells[i];
+            T biome = cells[i];
             if (biome == null) {
                 throw new IllegalArgumentException("null biome cell");
             }
@@ -136,9 +144,6 @@ public final class BiomeSectionData {
                 }
             }
             if (index < 0) {
-                if (paletteSize == palette.length) {
-                    palette = Arrays.copyOf(palette, paletteSize * 2);
-                }
                 palette[paletteSize] = biome;
                 index = paletteSize++;
             }
@@ -147,7 +152,7 @@ public final class BiomeSectionData {
         return pack(Arrays.copyOf(palette, paletteSize), indices);
     }
 
-    private static BiomeSectionData pack(Biome[] palette, int[] indices) {
+    private static <T> BiomeSectionData<T> pack(T[] palette, int[] indices) {
         if (palette.length == 1) {
             return uniform(palette[0]);
         }
@@ -157,7 +162,7 @@ public final class BiomeSectionData {
         for (int i = 0; i < CELL_COUNT; i++) {
             storage[i / vpl] |= (long) indices[i] << ((i % vpl) * bits);
         }
-        return new BiomeSectionData(palette, bits, storage);
+        return new BiomeSectionData<>(palette, bits, storage);
     }
 
     private static int bitsForPalette(int size) {
@@ -173,7 +178,7 @@ public final class BiomeSectionData {
         return palette.length;
     }
 
-    public Biome paletteEntry(int index) {
+    public T paletteEntry(int index) {
         return palette[index];
     }
 
@@ -202,7 +207,7 @@ public final class BiomeSectionData {
     /**
      * 按段内局部坐标（0..15）读取群系。
      */
-    public Biome biomeAt(int localX, int localY, int localZ) {
+    public T biomeAt(int localX, int localY, int localZ) {
         return palette[paletteIndexAt((localY << 8) | ((localZ & 15) << 4) | (localX & 15))];
     }
 
@@ -224,7 +229,7 @@ public final class BiomeSectionData {
     /**
      * 展开 4096 个单元的实际群系。
      */
-    public void fillBiomes(Biome[] out) {
+    public void fillBiomes(T[] out) {
         if (out == null || out.length != CELL_COUNT) {
             throw new IllegalArgumentException("out must have " + CELL_COUNT + " entries");
         }
@@ -242,7 +247,7 @@ public final class BiomeSectionData {
         if (this == other) {
             return true;
         }
-        if (!(other instanceof BiomeSectionData data)) {
+        if (!(other instanceof BiomeSectionData<?> data)) {
             return false;
         }
         return this.bits == data.bits

@@ -47,7 +47,7 @@ public final class FrostBiomeFixer implements Listener {
             return;
         }
         Chunk chunk = event.getChunk();
-        ChunkBiomeBackup current = BiomeSectionBridge.captureChunk(world, chunk.getX(), chunk.getZ());
+        ChunkBiomeBackup<Biome> current = BiomeSectionBridge.captureChunk(world, chunk.getX(), chunk.getZ());
         if (current == null) {
             return;
         }
@@ -68,10 +68,10 @@ public final class FrostBiomeFixer implements Listener {
         if (!anyReplace) {
             return;
         }
-        BiomeSectionData[] target = new BiomeSectionData[current.sectionCount()];
+        BiomeSectionData<Biome>[] target = new BiomeSectionData[current.sectionCount()];
         Biome[] cells = new Biome[BiomeSectionData.CELL_COUNT];
         for (int i = 0; i < current.sectionCount(); ++i) {
-            BiomeSectionData section = current.section(i);
+            BiomeSectionData<Biome> section = current.section(i);
             if (section == null || (section.isUniform() && section.paletteEntry(0) == Biome.SNOWY_PLAINS)) {
                 continue;
             }

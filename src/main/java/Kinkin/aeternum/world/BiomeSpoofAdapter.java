@@ -96,15 +96,18 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     private boolean clientRefreshNudge;
     private static final long SPOOF_WORK_BUDGET_NANOS = 2000000L;
     private static final int LEGACY_SCHEDULE_PERIOD_TICKS = 10;
-    private final Map<Long, ChunkBiomeBackup> backups;
+    private final Map<Long, ChunkBiomeBackup<Biome>> backups;
     private final Set<Long> spoofed;
     private static final Set<Long> COLD_CHUNKS;
     private final Set<Long> warmChunks;
     private static final int NUDGES_PER_TICK = 8;
     private static final long NUDGE_COOLDOWN_MS = 3000L;
     private static final Material NUDGE_FAKE;
-    private static final int STEP_XZ = 4;
-    private static final int STEP_Y = 4;
+    private static final long APPLY_RETRY_DELAY_MS = 3000L;
+    private static final long APPLY_FAILURE_WARN_INTERVAL_MS = 60000L;
+    private final Map<ChunkWork, Long> applyRetryAt;
+    private long lastApplyFailureWarnAt;
+    private int applyFailureCount;
     private final Map<UUID, ArrayDeque<NudgeTarget>> nudgeQueue;
     private final Map<NudgeCooldownKey, Long> nudgeLast;
     private static final long TRANSITION_WINDOW_MS = 5000L;
@@ -190,6 +193,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         this.warmChunks = new HashSet();
         this.nudgeQueue = new HashMap();
         this.nudgeLast = new HashMap();
+        this.applyRetryAt = new ConcurrentHashMap<>();
         this.seasonTransitionUntil = 0L;
         this.diskBackupEnabled = true;
         this.plugin = plugin;
@@ -347,6 +351,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
      * 注册事件监听、玩家到达同步与主循环任务。
      */
     public void register() {
+        BiomeSectionBridge.logCapability(this.plugin.getLogger());
         Bukkit.getPluginManager().registerEvents(this, this.plugin);
         if (this.arrivalSync != null) {
             this.arrivalSync.close();
@@ -387,6 +392,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         this.backupLookupsCompleted.clear();
         this.clientRefreshQueue.clear();
         this.queuedClientRefreshes.clear();
+        this.applyRetryAt.clear();
         this.clientRefreshTickCounter = 0;
         this.playerScanStates.clear();
         this.offsetsByRadius.clear();
@@ -574,6 +580,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         this.queuedClientRefreshes.remove(work);
         this.backupLookupsPending.remove(work);
         this.backupLookupsCompleted.remove(work);
+        this.applyRetryAt.remove(work);
         if (this.spoofed.remove(key)) {
             this.revertChunk(chunk, false);
         }
@@ -620,6 +627,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
                     this.flushNudges();
                 }
             }
+            this.pollApplyRetries();
 
             double multiplier = System.currentTimeMillis() < this.seasonTransitionUntil ? (double) 3.0F : this.preTransitionRateMultiplier;
             double ratePerTick = Math.max((double) 1.0F, (double) this.budgetPerTick * multiplier);
@@ -644,6 +652,51 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
             }
 
             this.flushClientRefreshQueue();
+        }
+    }
+
+    /**
+     * 轮询写入失败的区块：到期后重新入队重试。
+     */
+    private void pollApplyRetries() {
+        if (this.applyRetryAt.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Iterator<Map.Entry<ChunkWork, Long>> iterator = this.applyRetryAt.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<ChunkWork, Long> entry = iterator.next();
+            if (entry.getValue() > now) {
+                continue;
+            }
+            iterator.remove();
+            ChunkWork work = entry.getKey();
+            World world = Bukkit.getWorld(work.worldId());
+            if (world != null && world.isChunkLoaded(work.chunkX(), work.chunkZ())) {
+                this.enqueueChunk(world, work.chunkX(), work.chunkZ());
+            }
+        }
+    }
+
+    /**
+     * 安排某区块在延迟后重试（用于写入失败后保留重试）。
+     */
+    private void scheduleApplyRetry(ChunkWork work) {
+        this.applyRetryAt.put(work, System.currentTimeMillis() + APPLY_RETRY_DELAY_MS);
+    }
+
+    /**
+     * 写入失败告警：节流输出（默认 60 秒一次），避免桥接不可用时完全静默。
+     */
+    private void warnApplyFailure(World world, int chunkX, int chunkZ) {
+        ++this.applyFailureCount;
+        long now = System.currentTimeMillis();
+        if (now - this.lastApplyFailureWarnAt >= APPLY_FAILURE_WARN_INTERVAL_MS) {
+            this.lastApplyFailureWarnAt = now;
+            this.plugin.getLogger().warning("[BiomeSpoof] Biome write failed " + this.applyFailureCount
+                    + " time(s) since last report (last chunk " + chunkX + "," + chunkZ + " in " + world.getName()
+                    + "), will retry; bridgeAvailable=" + BiomeSectionBridge.isSupported());
+            this.applyFailureCount = 0;
         }
     }
 
@@ -897,8 +950,8 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         if (!this.ensureOriginalBackupLoaded(work, world, chunkKey)) {
             return;
         }
-        ChunkBiomeBackup existing = this.backups.get(chunkKey);
-        ChunkBiomeBackup backup;
+        ChunkBiomeBackup<Biome> existing = this.backups.get(chunkKey);
+        ChunkBiomeBackup<Biome> backup;
         if (existing != null) {
             backup = existing;
         } else {
@@ -925,11 +978,18 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         if (!this.shouldSkipSpoofForChunk(chunk, season, backup)) {
             AppliedBiomeState last = this.lastApplied.get(chunkKey);
             if (last == null || !last.matches(target, season)) {
-                boolean changed = this.applySpoof(chunk, backup, target, season);
-                this.spoofed.add(chunkKey);
-                this.lastApplied.put(chunkKey, new AppliedBiomeState(target, season));
-                if (changed) {
-                    this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
+                BiomeSectionBridge.WriteResult result = this.applySpoof(chunk, backup, target, season);
+                if (result == BiomeSectionBridge.WriteResult.FAILED) {
+                    this.spoofed.remove(chunkKey);
+                    this.lastApplied.remove(chunkKey);
+                    this.scheduleApplyRetry(work);
+                    this.warnApplyFailure(world, work.chunkX(), work.chunkZ());
+                } else {
+                    this.spoofed.add(chunkKey);
+                    this.lastApplied.put(chunkKey, new AppliedBiomeState(target, season));
+                    if (result == BiomeSectionBridge.WriteResult.WRITTEN) {
+                        this.enqueueClientRefresh(world, work.chunkX(), work.chunkZ());
+                    }
                 }
             }
         } else {
@@ -988,7 +1048,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 判断某区块是否因备份中出现的全部群系都受保护/被排除而应整体跳过伪装（带缓存）。
      */
-    private boolean isChunkExcludedByConfig(Chunk chunk, ChunkBiomeBackup backup) {
+    private boolean isChunkExcludedByConfig(Chunk chunk, ChunkBiomeBackup<Biome> backup) {
         if (this.excludedBiomes.isEmpty()) {
             return false;
         }
@@ -1000,7 +1060,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         boolean result = true;
         boolean foundBiome = false;
         for (int i = 0; i < backup.sectionCount() && result; i++) {
-            BiomeSectionData section = backup.section(i);
+            BiomeSectionData<Biome> section = backup.section(i);
             if (section == null) {
                 continue;
             }
@@ -1045,9 +1105,9 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 读取原始海洋群系的代表值（优先取备份中的海洋群系，否则回退第一个/代表群系）。
      */
-    private Biome getRepresentativeOriginalOceanBiome(ChunkBiomeBackup backup) {
+    private Biome getRepresentativeOriginalOceanBiome(ChunkBiomeBackup<Biome> backup) {
         for (int i = 0; i < backup.sectionCount(); i++) {
-            BiomeSectionData section = backup.section(i);
+            BiomeSectionData<Biome> section = backup.section(i);
             if (section == null) {
                 continue;
             }
@@ -1098,13 +1158,13 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 判断区块原始群系家族（陆地/海洋），并顺带缓存其冷暖属性。
      */
-    private Family classifyOriginalFamily(long chunkKey, ChunkBiomeBackup backup) {
+    private Family classifyOriginalFamily(long chunkKey, ChunkBiomeBackup<Biome> backup) {
         int oceanCount = 0;
         int shoreCount = 0;
         int landCount = 0;
         boolean cold = false;
         for (int i = 0; i < backup.sectionCount(); i++) {
-            BiomeSectionData section = backup.section(i);
+            BiomeSectionData<Biome> section = backup.section(i);
             if (section == null) {
                 continue;
             }
@@ -1184,7 +1244,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 综合家族、季节目标与过渡因子，为区块选出最终要伪装成的目标群系。
      */
-    private Biome chooseTargetBiomeForChunk(long chunkKey, Family family, Biome currentLandTarget, Biome nextLandTarget, Biome currentOceanTarget, Biome nextOceanTarget, double preTransitionFactor, Season currentSeason, Season nextSeason, ChunkBiomeBackup backup) {
+    private Biome chooseTargetBiomeForChunk(long chunkKey, Family family, Biome currentLandTarget, Biome nextLandTarget, Biome currentOceanTarget, Biome nextOceanTarget, double preTransitionFactor, Season currentSeason, Season nextSeason, ChunkBiomeBackup<Biome> backup) {
         if (family == BiomeSpoofAdapter.Family.OCEAN && this.oceansEnabled) {
             Biome origOcean = this.getRepresentativeOriginalOceanBiome(backup);
             if (currentSeason == Season.WINTER && this.oceansWinterForceSnow) {
@@ -1201,27 +1261,27 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     }
 
     /**
-     * 按原始备份把当前季节目标写入区块段，只写有变化的段，返回是否有段被改写。
+     * 按原始备份把当前季节目标写入区块段，只写有变化的段。
      */
-    private boolean applySpoof(Chunk ch, ChunkBiomeBackup backup, Biome target, Season season) {
+    private BiomeSectionBridge.WriteResult applySpoof(Chunk ch, ChunkBiomeBackup<Biome> backup, Biome target, Season season) {
         World world = ch.getWorld();
         boolean[] waterColumns = this.needsWaterColumnCheck(backup) ? this.computeWaterColumns(world, ch) : null;
         int seaLevel = world.getSeaLevel();
-        BiomeSectionData[] desired = new BiomeSectionData[backup.sectionCount()];
+        BiomeSectionData<Biome>[] desired = new BiomeSectionData[backup.sectionCount()];
         boolean any = false;
         for (int i = 0; i < desired.length; i++) {
-            BiomeSectionData original = backup.section(i);
+            BiomeSectionData<Biome> original = backup.section(i);
             if (original == null) {
                 continue;
             }
-            BiomeSectionData section = this.computeDesiredSection(original, target, season, (backup.minSectionY() + i) << 4, seaLevel, waterColumns);
+            BiomeSectionData<Biome> section = this.computeDesiredSection(original, target, season, (backup.minSectionY() + i) << 4, seaLevel, waterColumns);
             if (section != null) {
                 desired[i] = section;
                 any = true;
             }
         }
         if (!any) {
-            return false;
+            return BiomeSectionBridge.WriteResult.UNCHANGED;
         }
         return BiomeSectionBridge.writeSections(world, ch.getX(), ch.getZ(), desired);
     }
@@ -1229,12 +1289,12 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 判断备份里是否存在会受“保护水色群系”影响、且未被受保护/排除列表直接保留的沼泽类群系。
      */
-    private boolean needsWaterColumnCheck(ChunkBiomeBackup backup) {
+    private boolean needsWaterColumnCheck(ChunkBiomeBackup<Biome> backup) {
         if (!this.protectWaterColorBiomes) {
             return false;
         }
         for (int i = 0; i < backup.sectionCount(); i++) {
-            BiomeSectionData section = backup.section(i);
+            BiomeSectionData<Biome> section = backup.section(i);
             if (section == null) {
                 continue;
             }
@@ -1266,7 +1326,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 按原始群系快照计算单个区块段的目标群系；整段无变化时返回 null。
      */
-    private BiomeSectionData computeDesiredSection(BiomeSectionData original, Biome target, Season season, int baseY, int seaLevel, boolean[] waterColumns) {
+    private BiomeSectionData<Biome> computeDesiredSection(BiomeSectionData<Biome> original, Biome target, Season season, int baseY, int seaLevel, boolean[] waterColumns) {
         int paletteSize = original.paletteSize();
         Biome[] palette = new Biome[paletteSize];
         for (int j = 0; j < paletteSize; j++) {
@@ -1357,7 +1417,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
             }
             newIndices[i] = index;
         }
-        BiomeSectionData result = BiomeSectionData.of(Arrays.copyOf(newPalette, newPaletteSize), newIndices);
+        BiomeSectionData<Biome> result = BiomeSectionData.of(Arrays.copyOf(newPalette, newPaletteSize), newIndices);
         return result.equals(original) ? null : result;
     }
 
@@ -1432,23 +1492,26 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
      */
     private boolean revertChunk(Chunk ch, boolean refreshClientImmediately) {
         long k = this.key(ch);
-        ChunkBiomeBackup backup = this.backups.get(k);
+        ChunkBiomeBackup<Biome> backup = this.backups.get(k);
         if (backup == null) {
             this.lastApplied.remove(k);
             this.familyCache.remove(k);
             return false;
         }
-        BiomeSectionData[] sections = new BiomeSectionData[backup.sectionCount()];
+        BiomeSectionData<Biome>[] sections = new BiomeSectionData[backup.sectionCount()];
         boolean any = false;
         for (int i = 0; i < sections.length; i++) {
-            BiomeSectionData section = backup.section(i);
+            BiomeSectionData<Biome> section = backup.section(i);
             if (section != null) {
                 sections[i] = section;
                 any = true;
             }
         }
         World world = ch.getWorld();
-        boolean changed = any && BiomeSectionBridge.writeSections(world, ch.getX(), ch.getZ(), sections);
+        BiomeSectionBridge.WriteResult result = any
+                ? BiomeSectionBridge.writeSections(world, ch.getX(), ch.getZ(), sections)
+                : BiomeSectionBridge.WriteResult.UNCHANGED;
+        boolean changed = result == BiomeSectionBridge.WriteResult.WRITTEN;
         if (changed && refreshClientImmediately) {
             world.refreshChunk(ch.getX(), ch.getZ());
             if (this.clientRefreshNudge) {
@@ -1506,7 +1569,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
     /**
      * 判断某区块在当前季节是否应跳过伪装（例如非冬季但原始为天然雪区）。
      */
-    private boolean shouldSkipSpoofForChunk(Chunk ch, Season currentSeason, ChunkBiomeBackup backup) {
+    private boolean shouldSkipSpoofForChunk(Chunk ch, Season currentSeason, ChunkBiomeBackup<Biome> backup) {
         if (!this.respectNaturallySnowyBiomes) {
             return false;
         }
@@ -1522,7 +1585,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         }
         boolean cold = false;
         for (int i = 0; i < backup.sectionCount() && !cold; i++) {
-            BiomeSectionData section = backup.section(i);
+            BiomeSectionData<Biome> section = backup.section(i);
             if (section == null) {
                 continue;
             }
@@ -1693,7 +1756,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
      * 依据区块原始备份精确查询某坐标的原始群系（无备份时返回当前群系）。
      */
     public Biome getOriginalBiomeApprox(World world, int x, int y, int z) {
-        ChunkBiomeBackup backup = this.backups.get(this.key(world, x >> 4, z >> 4));
+        ChunkBiomeBackup<Biome> backup = this.backups.get(this.key(world, x >> 4, z >> 4));
         if (backup != null) {
             Biome original = backup.biomeAt(x, y, z);
             if (original != null) {
@@ -1707,7 +1770,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
      * 同 {@link #getOriginalBiomeApprox}，但无备份时返回 null。
      */
     public Biome getOriginalBiomeApproxOrNull(World world, int x, int y, int z) {
-        ChunkBiomeBackup backup = this.backups.get(this.key(world, x >> 4, z >> 4));
+        ChunkBiomeBackup<Biome> backup = this.backups.get(this.key(world, x >> 4, z >> 4));
         return backup == null ? null : backup.biomeAt(x, y, z);
     }
 
@@ -1854,6 +1917,7 @@ public final class BiomeSpoofAdapter implements Listener, Runnable {
         this.excludedCache.clear();
         this.backupLookupsPending.clear();
         this.backupLookupsCompleted.clear();
+        this.applyRetryAt.clear();
     }
 
     static {
