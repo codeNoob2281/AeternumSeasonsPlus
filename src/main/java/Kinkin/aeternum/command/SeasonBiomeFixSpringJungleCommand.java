@@ -2,6 +2,8 @@ package kinkin.aeternum.command;
 
 import kinkin.aeternum.AeternumSeasonsPlugin;
 import kinkin.aeternum.world.BiomeSpoofAdapter;
+import kinkin.aeternum.world.BiomeSectionBridge;
+import kinkin.aeternum.world.BiomeSectionData;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.World;
@@ -14,7 +16,6 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.lang.reflect.Field;
 import java.util.*;
 
 /**
@@ -24,13 +25,11 @@ import java.util.*;
  * 目标群系，用于修复季节切换或生物群系伪装后残留的错误群系。命令以 BukkitRunnable
  * 分帧执行，每 tick 处理有限数量的区块（budget），避免主线程卡顿。</p>
  *
- * <p>执行前会关闭 {@link BiomeSpoofAdapter} 并通过反射清空其内部缓存
- * （COLD_CHUNKS/spoofed/backups 等），结束后按原状恢复启用状态。</p>
+ * <p>执行前会关闭 {@link BiomeSpoofAdapter} 并清空其内存备份与缓存，
+ * 结束后按原状恢复启用状态。</p>
  */
 public final class SeasonBiomeFixSpringJungleCommand implements CommandExecutor, TabCompleter {
     private static final Biome TARGET;
-    private static final int STEP_XZ = 4;
-    private static final int STEP_Y = 4;
     private final AeternumSeasonsPlugin plugin;
     private final BiomeSpoofAdapter biomeSpoof;
 
@@ -94,7 +93,8 @@ public final class SeasonBiomeFixSpringJungleCommand implements CommandExecutor,
             final boolean wasEnabled = this.biomeSpoof != null && this.biomeSpoof.isEnabled();
             if (this.biomeSpoof != null) {
                 this.biomeSpoof.setEnabled(false);
-                this.hardResetBiomeSpoofInternals(sender);
+                this.biomeSpoof.resetCachedState();
+                sender.sendMessage("§a[BiomeFix] Cache del BiomeSpoof limpiada (cold/spoofed/backups).");
             }
 
             final List<ChunkPos> work = new ArrayList();
@@ -183,90 +183,20 @@ public final class SeasonBiomeFixSpringJungleCommand implements CommandExecutor,
     }
 
     /**
-     * 按 4×4×4 网格重绘单个区块的生物群系，必要时刷新区块。
+     * 把单个区块的全部 16×16×16 区块段整体重绘为目标群系，并刷新客户端。
      *
-     * @return 是否有任意采样点的实际群系发生变化
+     * @return 是否成功写入
      */
     private boolean applyBiomeGrid(World world, int cx, int cz, Biome target) {
-        int bx = cx << 4;
-        int bz = cz << 4;
-        int minY = world.getMinHeight();
-        int maxY = world.getMaxHeight();
-        boolean anyChange = false;
-
-        for (int x = 0; x < 16; x += 4) {
-            for (int z = 0; z < 16; z += 4) {
-                for (int y = minY; y < maxY; y += 4) {
-                    Biome currentBiome = world.getBiome(bx + x, y, bz + z);
-                    if (currentBiome != target) {
-                        world.setBiome(bx + x, y, bz + z, target);
-                        anyChange = true;
-                    }
-                }
-            }
-        }
-
-        if (anyChange) {
+        int sectionCount = (world.getMaxHeight() - world.getMinHeight()) / 16;
+        BiomeSectionData<Biome>[] sections = new BiomeSectionData[sectionCount];
+        Arrays.fill(sections, BiomeSectionData.uniform(target));
+        BiomeSectionBridge.WriteResult result = BiomeSectionBridge.writeSections(world, cx, cz, sections);
+        if (result == BiomeSectionBridge.WriteResult.WRITTEN) {
             world.refreshChunk(cx, cz);
+            return true;
         }
-
-        return anyChange;
-    }
-
-    /**
-     * 通过反射清空 {@link BiomeSpoofAdapter} 的静态/实例缓存，避免修复期间被伪装数据干扰。
-     */
-    private void hardResetBiomeSpoofInternals(CommandSender sender) {
-        if (this.biomeSpoof != null) {
-            try {
-                Field cold = BiomeSpoofAdapter.class.getDeclaredField("COLD_CHUNKS");
-                cold.setAccessible(true);
-                Object coldSet = cold.get((Object) null);
-                if (coldSet instanceof Set) {
-                    Set<?> coldChunks = (Set) coldSet;
-                    coldChunks.clear();
-                }
-
-                Field spoofed = BiomeSpoofAdapter.class.getDeclaredField("spoofed");
-                spoofed.setAccessible(true);
-                Object spoofedSet = spoofed.get(this.biomeSpoof);
-                if (spoofedSet instanceof Set) {
-                    Set<?> spoofedChunks = (Set) spoofedSet;
-                    spoofedChunks.clear();
-                }
-
-                Field backups = BiomeSpoofAdapter.class.getDeclaredField("backups");
-                backups.setAccessible(true);
-                Object backupsMap = backups.get(this.biomeSpoof);
-                if (backupsMap instanceof Map) {
-                    Map<?, ?> backupsByKey = (Map) backupsMap;
-                    backupsByKey.clear();
-                }
-
-                this.tryClearFieldMap("nudgeQueue");
-                this.tryClearFieldMap("nudgeLast");
-                sender.sendMessage("§a[BiomeFix] Cache del BiomeSpoof limpiada (cold/spoofed/backups).");
-            } catch (Throwable error) {
-                sender.sendMessage("§e[BiomeFix] No pude limpiar caches por reflexión: " + error.getMessage());
-            }
-
-        }
-    }
-
-    /**
-     * 反射清空 BiomeSpoofAdapter 上某个 Map 类型字段；任何异常都静默忽略。
-     */
-    private void tryClearFieldMap(String fieldName) {
-        try {
-            Field field = BiomeSpoofAdapter.class.getDeclaredField(fieldName);
-            field.setAccessible(true);
-            Object value = field.get(this.biomeSpoof);
-            if (value instanceof Map<?, ?> map) {
-                map.clear();
-            }
-        } catch (Throwable ignored) {
-        }
-
+        return result == BiomeSectionBridge.WriteResult.UNCHANGED;
     }
 
     /**

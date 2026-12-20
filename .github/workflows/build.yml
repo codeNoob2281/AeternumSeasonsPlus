@@ -1,7 +1,8 @@
-# 主线分支 CI：构建 + 手动 tag 发版 + 版本降级检测
+# 主线分支 CI：构建 + 手动 tag 发版 + 版本降级检测 + PR 门禁
 #
 # 触发：
 #   - push 到 master（含合并 PR）：只构建、不上传 Release。
+#   - pull_request 到 master：构建 + 单元测试门禁（不发布）。
 #   - 手动 push tag `v{版本号}-release`（如 `git push origin v4.7.1-release`）：
 #     构建并创建对应的 Release，Release 正文列出「上一个 tag .. 当前 tag」之间的所有提交。
 #
@@ -16,6 +17,8 @@ on:
   push:
     branches: [ master ]
     tags: [ 'v*-release' ]
+  pull_request:
+    branches: [ master ]
 
 permissions:
   contents: write

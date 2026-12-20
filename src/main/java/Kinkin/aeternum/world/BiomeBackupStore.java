@@ -11,7 +11,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,21 +23,21 @@ import java.util.zip.CRC32;
 /**
  * 生物群系备份存储（BiomeBackupStore）。
  *
- * <p>在生物群系伪装首次影响某个区块时，把该区块原始的“缩放生物群系网格”持久化下来，以便日后
- * 把地形还原为真实群系。支持两种存储形态：
+ * <p>在生物群系伪装首次影响某个区块时，把该区块原始的群系快照（按 16×16×16 区块段保存
+ * 4096 个按方块的群系单元，兼容 26.4 起的按方块存储）持久化下来，以便日后把地形还原为真实群系。
+ * 支持两种存储形态：
  * <ul>
  *     <li><b>PACKED</b>：每个世界一个 {@code .asb} 容器文件，内部按“记录头 + 载荷 + CRC 校验”追加写入；</li>
  *     <li><b>LEGACY_FILES</b>：每个区块一个 {@code 世界ID/x_z.bin} 文件。</li>
  * </ul>
- * 首次读/写时会把旧文件迁移进容器。还原（restore）以异步分片任务进行，先收集条目，再按每 tick 预算
- * 逐块应用，最后压缩容器并清理旧文件。</p>
+ * 首次读/写时会把旧文件迁移进容器。载荷支持 v2 区块段格式与旧版 v1 4×4×4 采样格式（解码时展开为
+ * 按方块单元）。还原（restore）以异步分片任务进行，先收集条目，再按每 tick 预算逐块应用，
+ * 最后压缩容器并清理旧文件。</p>
  *
  * <p>依赖 Bukkit 的 {@link Chunk}/{@link World}、调度器与 {@link BukkitRunnable}；持久化基于
  * {@link FileChannel} 与 CRC32 校验。</p>
  */
 public final class BiomeBackupStore {
-    private static final int BACKUP_MAGIC = -1364129008;
-    private static final byte BACKUP_VERSION = 1;
     private static final int CONTAINER_MAGIC = -1364128752;
     private static final byte CONTAINER_VERSION = 1;
     private static final int RECORD_MAGIC = -1364082687;
@@ -75,9 +74,9 @@ public final class BiomeBackupStore {
     }
 
     /**
-     * 首次触及某区块时，把其原始生物群系网格异步入库（每个区块只会保存一次）。
+     * 首次触及某区块时，把其原始群系快照异步入库（每个区块只会保存一次）。
      */
-    public void saveFirstTouch(Chunk chunk, Biome[] originalGrid, int stepXZ, int stepY) {
+    public void saveFirstTouch(Chunk chunk, ChunkBiomeBackup<Biome> backup) {
         if (!this.restoreInProgress.get()) {
             World world = chunk.getWorld();
             UUID worldId = world.getUID();
@@ -86,15 +85,14 @@ public final class BiomeBackupStore {
             long coordinate = coordinateKey(cx, cz);
             WorldContainer state = this.container(worldId);
             if (!state.known.contains(coordinate) && state.pending.add(coordinate)) {
-                Biome[] copy = (Biome[]) Arrays.copyOf(originalGrid, originalGrid.length);
                 int minY = world.getMinHeight();
                 int maxY = world.getMaxHeight();
                 Bukkit.getScheduler().runTaskAsynchronously(this.plugin, () -> {
                     try {
                         if (this.packedStorage) {
-                            this.savePacked(state, cx, cz, copy, stepXZ, stepY, minY, maxY);
+                            this.savePacked(state, cx, cz, backup, minY, maxY);
                         } else {
-                            this.saveLegacy(state, cx, cz, copy, stepXZ, stepY, minY, maxY);
+                            this.saveLegacy(state, cx, cz, backup, minY, maxY);
                         }
                     } catch (Throwable failure) {
                         Logger logger = this.plugin.getLogger();
@@ -110,17 +108,17 @@ public final class BiomeBackupStore {
     }
 
     /**
-     * 异步读取指定区块的原始群系网格，读取完成后回到主线程通过 {@code callback} 回调。
+     * 异步读取指定区块的原始群系快照，读取完成后回到主线程通过 {@code callback} 回调。
      */
-    public void loadOriginalGridAsync(World world, int cx, int cz, int expectedStepXZ, int expectedStepY, Consumer<Biome[]> callback) {
+    public void loadBackupAsync(World world, int cx, int cz, Consumer<ChunkBiomeBackup<Biome>> callback) {
         UUID worldId = world.getUID();
         int minY = world.getMinHeight();
         int maxY = world.getMaxHeight();
         Bukkit.getScheduler().runTaskAsynchronously(this.plugin, () -> {
-            Biome[] result = null;
+            ChunkBiomeBackup<Biome> result = null;
 
             try {
-                result = this.loadOriginalGrid(worldId, cx, cz, expectedStepXZ, expectedStepY, minY, maxY);
+                result = this.loadBackup(worldId, cx, cz, minY, maxY);
             } catch (Throwable failure) {
                 Logger logger = this.plugin.getLogger();
                 String worldIdText = String.valueOf(worldId);
@@ -128,14 +126,14 @@ public final class BiomeBackupStore {
             }
 
             if (this.plugin.isEnabled()) {
-                final Biome[] finalResult = result;
+                final ChunkBiomeBackup<Biome> finalResult = result;
                 Bukkit.getScheduler().runTask(this.plugin, () -> callback.accept(finalResult));
             }
 
         });
     }
 
-    private Biome[] loadOriginalGrid(UUID worldId, int cx, int cz, int expectedStepXZ, int expectedStepY, int expectedMinY, int expectedMaxY) throws IOException {
+    private ChunkBiomeBackup<Biome> loadBackup(UUID worldId, int cx, int cz, int expectedMinY, int expectedMaxY) throws IOException {
         byte[] payload = null;
         WorldContainer state = this.container(worldId);
         synchronized (state.lock) {
@@ -166,28 +164,16 @@ public final class BiomeBackupStore {
         if (payload == null) {
             return null;
         } else {
-            BackupData data = this.decodeBackup(payload);
-            if (data.stepXZ == expectedStepXZ && data.stepY == expectedStepY && data.minY == expectedMinY && data.maxY == expectedMaxY) {
-                Biome[] grid = new Biome[data.indices.length];
-
-                for (int i = 0; i < data.indices.length; ++i) {
-                    int paletteIndex = data.indices[i];
-                    if (paletteIndex < 0 || paletteIndex >= data.palette.length) {
-                        throw new IOException("Invalid palette index in biome backup");
-                    }
-
-                    grid[i] = this.safeBiome(data.palette[paletteIndex]);
-                }
-
-                return grid;
-            } else {
+            ChunkBiomeBackup<Biome> backup = BiomeBackupCodec.decode(payload, this::safeBiome);
+            if (backup.minY() != expectedMinY || backup.maxY() != expectedMaxY) {
                 this.plugin.getLogger().warning("[BiomeBackup] Incompatible backup for " + worldId + " " + cx + "," + cz + "; ignoring it to avoid applying a bad grid.");
                 return null;
             }
+            return backup;
         }
     }
 
-    private void savePacked(WorldContainer state, int cx, int cz, Biome[] grid, int stepXZ, int stepY, int minY, int maxY) throws IOException {
+    private void savePacked(WorldContainer state, int cx, int cz, ChunkBiomeBackup<Biome> backup, int minY, int maxY) throws IOException {
         long coordinate = coordinateKey(cx, cz);
         synchronized (state.lock) {
             this.ensureContainerLoaded(state);
@@ -199,9 +185,9 @@ public final class BiomeBackupStore {
                 byte[] payload;
                 if (cameFromLegacy) {
                     payload = Files.readAllBytes(legacy);
-                    this.decodeBackup(payload);
+                    BiomeBackupCodec.decode(payload, this::safeBiome);
                 } else {
-                    payload = this.encodeBackup(grid, stepXZ, stepY, minY, maxY);
+                    payload = BiomeBackupCodec.encode(backup, Biome::name);
                 }
 
                 this.appendRecord(state, cx, cz, payload);
@@ -214,88 +200,20 @@ public final class BiomeBackupStore {
         }
     }
 
-    private void saveLegacy(WorldContainer state, int cx, int cz, Biome[] grid, int stepXZ, int stepY, int minY, int maxY) throws IOException {
+    private void saveLegacy(WorldContainer state, int cx, int cz, ChunkBiomeBackup<Biome> backup, int minY, int maxY) throws IOException {
         long coordinate = coordinateKey(cx, cz);
         Path file = this.legacyChunkFile(state.worldId, cx, cz);
         synchronized (state.lock) {
             this.ensureContainerLoaded(state);
             if (!state.records.containsKey(coordinate) && !Files.isRegularFile(file, new LinkOption[0])) {
                 Files.createDirectories(file.getParent());
-                byte[] payload = this.encodeBackup(grid, stepXZ, stepY, minY, maxY);
+                byte[] payload = BiomeBackupCodec.encode(backup, Biome::name);
                 Files.write(file, payload, new OpenOption[]{StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE});
                 state.known.add(coordinate);
             } else {
                 state.known.add(coordinate);
             }
         }
-    }
-
-    /**
-     * 把群系网格编码为带回调色板的二进制载荷（含魔数、步长、范围、调色板与索引）。
-     */
-    private byte[] encodeBackup(Biome[] grid, int stepXZ, int stepY, int minY, int maxY) throws IOException {
-        Map<String, Integer> paletteMap = new LinkedHashMap();
-        List<String> palette = new ArrayList();
-        int[] indices = new int[grid.length];
-
-        for (int i = 0; i < grid.length; ++i) {
-            String name = grid[i].name();
-            Integer index = (Integer) paletteMap.get(name);
-            if (index == null) {
-                index = palette.size();
-                palette.add(name);
-                paletteMap.put(name, index);
-            }
-
-            indices[i] = index;
-        }
-
-        boolean useByte = palette.size() <= 255;
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream(Math.max(256, grid.length + 128));
-        DataOutputStream out = new DataOutputStream(new BufferedOutputStream(bytes));
-
-        try {
-            out.writeInt(-1364129008);
-            out.writeByte(1);
-            out.writeByte(stepXZ);
-            out.writeByte(stepY);
-            out.writeInt(minY);
-            out.writeInt(maxY);
-            out.writeInt(palette.size());
-
-            for (String biome : palette) {
-                byte[] name = biome.getBytes(StandardCharsets.UTF_8);
-                if (name.length > 65535) {
-                    throw new IOException("Nombre de bioma demasiado largo");
-                }
-
-                out.writeShort(name.length);
-                out.write(name);
-            }
-
-            out.writeInt(indices.length);
-            out.writeBoolean(useByte);
-            if (useByte) {
-                for (int value : indices) {
-                    out.writeByte(value);
-                }
-            } else {
-                for (int value : indices) {
-                    out.writeShort(value);
-                }
-            }
-        } catch (Throwable writeFailure) {
-            try {
-                out.close();
-            } catch (Throwable closeFailure) {
-                writeFailure.addSuppressed(closeFailure);
-            }
-
-            throw writeFailure;
-        }
-
-        out.close();
-        return bytes.toByteArray();
     }
 
     /**
@@ -554,7 +472,7 @@ public final class BiomeBackupStore {
 
                             try {
                                 byte[] payload = Files.readAllBytes(file);
-                                this.decodeBackup(payload);
+            BiomeBackupCodec.decode(payload, this::safeBiome);
                                 synchronized (state.lock) {
                                     this.ensureContainerLoaded(state);
                                     long key = coordinateKey(ref.cx, ref.cz);
@@ -792,99 +710,17 @@ public final class BiomeBackupStore {
     }
 
     /**
-     * 把二进制载荷解析回 {@link BackupData}（含魔数/版本/范围/调色板/索引校验）。
+     * 把备份快照写回世界区块（桥接整段写入，失败时桥接内部会退回逐格写入）。
      */
-    private BackupData decodeBackup(byte[] payload) throws IOException {
-        DataInputStream in = new DataInputStream(new BufferedInputStream(new ByteArrayInputStream(payload)));
-
-        BackupData backupData;
-        try {
-            int magic = in.readInt();
-            if (magic != -1364129008) {
-                throw new IOException("Bad backup magic");
-            }
-
-            byte version = in.readByte();
-            if (version != 1) {
-                throw new IOException("Bad backup version " + version);
-            }
-
-            int stepXZ = in.readUnsignedByte();
-            int stepY = in.readUnsignedByte();
-            int minY = in.readInt();
-            int maxY = in.readInt();
-            if (stepXZ <= 0 || stepY <= 0 || maxY <= minY) {
-                throw new IOException("Rangos inválidos");
-            }
-
-            int paletteSize = in.readInt();
-            if (paletteSize <= 0 || paletteSize > 65535) {
-                throw new IOException("Paleta inválida");
-            }
-
-            String[] palette = new String[paletteSize];
-
-            for (int i = 0; i < paletteSize; ++i) {
-                int length = in.readUnsignedShort();
-                byte[] name = new byte[length];
-                in.readFully(name);
-                palette[i] = new String(name, StandardCharsets.UTF_8);
-            }
-
-            int count = in.readInt();
-            if (count < 0 || count > 1000000) {
-                throw new IOException("Grid inválido: " + count);
-            }
-
-            boolean useByte = in.readBoolean();
-            int[] indices = new int[count];
-            if (useByte) {
-                for (int i = 0; i < count; ++i) {
-                    indices[i] = in.readUnsignedByte();
-                }
-            } else {
-                for (int i = 0; i < count; ++i) {
-                    indices[i] = in.readUnsignedShort();
-                }
-            }
-
-            backupData = new BackupData(stepXZ, stepY, minY, maxY, palette, indices);
-        } catch (Throwable readFailure) {
-            try {
-                in.close();
-            } catch (Throwable closeFailure) {
-                readFailure.addSuppressed(closeFailure);
-            }
-
-            throw readFailure;
+    private void applyBackup(World world, int cx, int cz, ChunkBiomeBackup<Biome> backup) {
+        BiomeSectionData<Biome>[] sections = new BiomeSectionData[backup.sectionCount()];
+        for (int i = 0; i < sections.length; i++) {
+            sections[i] = backup.section(i);
         }
-
-        in.close();
-        return backupData;
-    }
-
-    /**
-     * 把备份网格按步长应用到世界的实际区块，并刷新该区块。
-     */
-    private void applyBackup(World world, int cx, int cz, BackupData data) {
-        world.getChunkAt(cx, cz);
-        int baseX = cx << 4;
-        int baseZ = cz << 4;
-        int currentMin = world.getMinHeight();
-        int currentMax = world.getMaxHeight();
-        int index = 0;
-
-        for (int x = 0; x < 16; x += data.stepXZ) {
-            for (int z = 0; z < 16; z += data.stepXZ) {
-                for (int y = data.minY; y < data.maxY && index < data.indices.length; y += data.stepY) {
-                    int paletteIndex = data.indices[index++];
-                    if (paletteIndex >= 0 && paletteIndex < data.palette.length && y >= currentMin && y < currentMax) {
-                        world.setBiome(baseX + x, y, baseZ + z, this.safeBiome(data.palette[paletteIndex]));
-                    }
-                }
-            }
+        BiomeSectionBridge.WriteResult result = BiomeSectionBridge.writeSections(world, cx, cz, sections);
+        if (result == BiomeSectionBridge.WriteResult.FAILED) {
+            this.plugin.getLogger().warning("[BiomeBackup] No se pudo aplicar el backup a " + cx + "," + cz);
         }
-
         world.refreshChunk(cx, cz);
     }
 
@@ -1148,8 +984,12 @@ public final class BiomeBackupStore {
                         payload = Files.readAllBytes(entry.legacyFile);
                     }
 
-                    BackupData data = BiomeBackupStore.this.decodeBackup(payload);
-                    BiomeBackupStore.this.applyBackup(world, entry.ref.cx, entry.ref.cz, data);
+                    ChunkBiomeBackup<Biome> backup = BiomeBackupCodec.decode(payload, BiomeBackupStore.this::safeBiome);
+                    if (backup.minY() != world.getMinHeight() || backup.maxY() != world.getMaxHeight()) {
+                        BiomeBackupStore.this.plugin.getLogger().warning("[BiomeBackup] Backup height mismatch for " + entry.ref.cx + "," + entry.ref.cz);
+                        return false;
+                    }
+                    BiomeBackupStore.this.applyBackup(world, entry.ref.cx, entry.ref.cz, backup);
                     return true;
                 }
             } catch (Throwable failure) {
@@ -1229,11 +1069,4 @@ public final class BiomeBackupStore {
         }
     }
 
-    /**
-     * 解码后的备份数据：步长、纵坐标范围、调色板与索引数组。
-     */
-    private record BackupData(int stepXZ, int stepY, int minY, int maxY, String[] palette, int[] indices) {
-        private BackupData {
-        }
-    }
 }

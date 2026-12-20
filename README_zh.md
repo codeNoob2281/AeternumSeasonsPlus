@@ -64,7 +64,7 @@ mvn clean package
 
 | 依赖              | 版本                  | 说明                                    |
 |-------------------|-----------------------|-----------------------------------------|
-| paper-api         | 26.4.build.57-alpha   | provided；冻尸（Frostbite）自 26.4 才有 |
+| paper-api         | 26.4.1.build.76-alpha | provided；冻尸（Frostbite）自 26.4 才有 |
 | worldguard-bukkit | 7.0.17                | provided（未升级，见下）                |
 | worldedit-bukkit  | 7.4.2                 | provided（未升级，见下）                |
 | placeholderapi    | 2.11.7                | provided                                |

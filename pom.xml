@@ -40,11 +40,11 @@
     </repositories>
 
     <dependencies>
-        <!-- 服务器版本 >= 26.4（冻尸 Frostbite 自 26.4 起才有；26.x 起版本号形如 26.4.build.N-alpha，无 -R0.1-SNAPSHOT） -->
+        <!-- 服务器版本 >= 26.4.1（冻尸 Frostbite 自 26.4 起才有；26.x 起版本号形如 26.4.1.build.N-alpha，无 -R0.1-SNAPSHOT） -->
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>26.4.build.57-alpha</version>
+            <version>26.4.1.build.76-alpha</version>
             <scope>provided</scope>
         </dependency>
         <!-- softdepend: WorldGuard / WorldEdit -->
@@ -75,6 +75,12 @@
             <version>3.6.40</version>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -89,6 +95,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.4.2</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.6</version>
             </plugin>
         </plugins>
     </build>
