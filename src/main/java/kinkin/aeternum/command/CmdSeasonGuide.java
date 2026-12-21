@@ -5,12 +5,18 @@ import kinkin.aeternum.calendar.Season;
 import kinkin.aeternum.calendar.SeasonService;
 import kinkin.aeternum.lang.LanguageManager;
 import kinkin.aeternum.util.BookPaginator;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -19,6 +25,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -27,7 +34,7 @@ import java.util.Map;
  * 季节指南命令与首次入服引导。
  *
  * <p>负责 {@code /seasonguide}（及 {@code /guide}）命令：把当前季节、事件、作物、
- * 生物迁移、天气、马厩、合成配方、维度搭建等信息动态生成为一本成书（Written Book）
+ * 季节食材、食物、生物迁移、天气、马厩、合成配方、维度搭建等信息动态生成为一本成书（Written Book）
  * 交给玩家。另监听玩家首次加入，按配置自动发放指南；对霜冻世界还支持发放专用指南。</p>
  *
  * <p>依赖 {@link SeasonService} 读取当前季节、{@link LanguageManager} 做本地化、
@@ -37,6 +44,19 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
     private final AeternumSeasonsPlugin plugin;
     private final LanguageManager lang;
     private final SeasonService seasonService;
+    /**
+     * 目录中章节的展示顺序；同时用于拼装 {@code guide.toc.<key>} 的标签。
+     */
+    private static final String[] TOC_SECTION_KEYS = new String[]{
+            "events", "crops", "ingredients", "foods", "migration",
+            "weather", "stables", "crafting", "dimensions"
+    };
+
+    /**
+     * 目录条目：展示行文本（含颜色码）与点击后跳转的 1 起始页码。
+     */
+    private record TocEntry(String line, int page) {
+    }
 
     public CmdSeasonGuide(AeternumSeasonsPlugin plugin, LanguageManager lang, SeasonService seasonService) {
         super();
@@ -106,7 +126,8 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
     /**
      * 构建并发放季节指南成书。
      *
-     * <p>逐页拼装书名、当前季节、事件列表、作物、迁移、天气、马厩、合成与维度说明，
+     * <p>逐页拼装第一页的目录与后续各章：事件列表、按季节分类的作物与季节食材、食物配方、
+     * 迁移、天气、马厩、合成与维度说明，
      * 再用 {@link BookPaginator} 分页写入成书并交给玩家。{@code fromCommand}
      * 用于区分“命令主动索取”和“首次入服赠送”时不同的提示文案。</p>
      */
@@ -125,8 +146,7 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
             String seasonColorCode = this.seasonColor(current);
             String coloredSeason = seasonColorCode + rawSeasonName + "§7";
             sb.append("§0").append(this.lang.tr(player, "guide.title")).append("\n\n");
-            sb.append(this.lang.trf(player, "guide.current", Map.of("season", coloredSeason))).append("\n\n");
-            sb.append("§7").append(this.lang.tr(player, "guide.intro"));
+            sb.append(this.lang.trf(player, "guide.current", Map.of("season", coloredSeason)));
             pages.add(sb.toString());
             String[] eventIds = kinkin.aeternum.SeasonGuide.EVENT_IDS;
             int eventsPerPage = 3;
@@ -145,16 +165,44 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
                 }
                 pages.add(sb.toString());
             }
+            for (int cropPage = 0; cropPage < 3; cropPage++) {
+                sb = new StringBuilder();
+                sb.append("§0").append(this.lang.tr(player, "guide.section.crops")).append(" §7(").append(cropPage + 1).append("/3)\n\n");
+                if (cropPage == 0) {
+                    this.appendCropSeasonLine(sb, player, Season.SPRING);
+                } else if (cropPage == 1) {
+                    this.appendCropSeasonLine(sb, player, Season.SUMMER);
+                } else {
+                    this.appendCropSeasonLine(sb, player, Season.AUTUMN);
+                    this.appendCropSeasonLine(sb, player, Season.WINTER);
+                    sb.append("§8").append(this.lang.tr(player, "guide.crops_note"));
+                }
+                pages.add(sb.toString());
+            }
             sb = new StringBuilder();
-            sb.append("§0").append(this.lang.tr(player, "guide.section.crops")).append(" §7(1/2)").append("\n\n");
-            sb.append(this.seasonColor(Season.SPRING)).append("• ").append(this.lang.tr(player, "season.SPRING")).append("§7: ").append(this.lang.tr(player, "guide.crops.SPRING")).append("\n\n");
-            sb.append(this.seasonColor(Season.SUMMER)).append("• ").append(this.lang.tr(player, "season.SUMMER")).append("§7: ").append(this.lang.tr(player, "guide.crops.SUMMER")).append("\n\n");
+            sb.append("§0").append(this.lang.tr(player, "guide.section.ingredients")).append("\n\n");
+            for (String cropId : new String[]{"tomato", "onion", "rice"}) {
+                sb.append("§7• ").append(this.lang.tr(player, "items.food." + cropId + ".name")).append(" §7— §0");
+                EnumSet<Season> cropSeasons = this.plugin.getSeasonFoods() == null ? null : this.plugin.getSeasonFoods().getArtificialCropGrowthSeasons(cropId);
+                String seasonText = "";
+                if (cropSeasons != null) {
+                    List<String> seasonNames = new ArrayList();
+                    for (Season cropSeason : cropSeasons) {
+                        seasonNames.add(this.lang.tr(player, "season." + cropSeason.name()));
+                    }
+                    seasonText = String.join(", ", seasonNames);
+                }
+                sb.append(this.lang.trf(player, "items.food.grows_in", Map.of("seasons", seasonText))).append("\n");
+            }
+            sb.append("\n§7").append(this.lang.tr(player, "guide.ingredients.hint"));
+            sb.append("\n").append(this.lang.tr(player, "guide.ingredients.note"));
             pages.add(sb.toString());
-            sb = new StringBuilder();
-            sb.append("§0").append(this.lang.tr(player, "guide.section.crops")).append(" §7(2/2)").append("\n\n");
-            sb.append(this.seasonColor(Season.AUTUMN)).append("• ").append(this.lang.tr(player, "season.AUTUMN")).append("§7: ").append(this.lang.tr(player, "guide.crops.AUTUMN")).append("\n\n");
-            sb.append(this.seasonColor(Season.WINTER)).append("• ").append(this.lang.tr(player, "season.WINTER")).append("§7: ").append(this.lang.tr(player, "guide.crops.WINTER")).append("\n\n");
-            pages.add(sb.toString());
+            for (int foodPage = 1; foodPage <= 4; foodPage++) {
+                sb = new StringBuilder();
+                sb.append("§0").append(this.lang.tr(player, "guide.section.foods")).append(" §7(").append(foodPage).append("/4)\n\n");
+                sb.append(this.lang.tr(player, "guide.foods.page" + foodPage));
+                pages.add(sb.toString());
+            }
             sb = new StringBuilder();
             sb.append("§0").append(this.lang.tr(player, "guide.section.migration")).append(" §7(1/2)").append("\n\n");
             Season season = Season.SPRING;
@@ -277,20 +325,26 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
             sb.append("§KW = ").append(this.lang.tr(player, "guide.dimensions.emberbound.block"));
             sb.append("§4").append(this.lang.tr(player, "guide.dimensions.emberbound.glitch_warning"));
             pages.add(sb.toString());
-            BookPaginator paginator = new BookPaginator();
-            boolean first = true;
-
-            for (String rawPage : pages) {
-                if (!first) {
-                    paginator.newPage();
-                }
-
-                first = false;
-                paginator.addText(rawPage);
+            List<String> basePages = this.paginatePages(pages);
+            List<TocEntry> tocEntries = this.buildTableOfContents(player, basePages);
+            String cover = pages.get(0) + "\n" + this.tocText(player, tocEntries);
+            String intro = "§7" + this.lang.tr(player, "guide.intro");
+            if (this.paginatePages(List.of(cover + "\n" + intro)).size() == 1) {
+                cover = cover + "\n" + intro;
+            } else {
+                pages.add(intro);
             }
-
-            List<String> finalPages = paginator.build();
-            meta.setPages(finalPages);
+            pages.set(0, cover);
+            List<String> finalPages = this.paginatePages(pages);
+            List<Component> pageComponents = new ArrayList(finalPages.size());
+            for (int i = 0; i < finalPages.size(); i++) {
+                if (i == 0) {
+                    pageComponents.add(this.buildCoverPageComponent(player, finalPages.get(i), tocEntries));
+                } else {
+                    pageComponents.add(LegacyComponentSerializer.legacySection().deserialize(finalPages.get(i)));
+                }
+            }
+            meta.pages(pageComponents);
             book.setItemMeta(meta);
             player.getInventory().addItem(new ItemStack[]{book});
             if (fromCommand) {
@@ -318,5 +372,150 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
         }
 
         return color;
+    }
+
+    /**
+     * 将一组原始页文本依次交给 {@link BookPaginator} 分页（每个原始页之间强制换页）。
+     */
+    private List<String> paginatePages(List<String> pages) {
+        BookPaginator paginator = new BookPaginator();
+        boolean first = true;
+
+        for (String rawPage : pages) {
+            if (!first) {
+                paginator.newPage();
+            }
+
+            first = false;
+            paginator.addText(rawPage);
+        }
+
+        return paginator.build();
+    }
+
+    /**
+     * 根据已经分页好的正文（不含目录）生成目录条目：每条含展示行与跳转的 1 起始页码。
+     *
+     * <p>页码是在实际分页结果里查到的，因此随语言、换行差异自动适配。</p>
+     */
+    private List<TocEntry> buildTableOfContents(Player player, List<String> pages) {
+        List<TocEntry> entries = new ArrayList();
+
+        for (String key : TOC_SECTION_KEYS) {
+            int page = this.findSectionStartPage(pages, this.lang.tr(player, "guide.section." + key));
+            if (page > 0) {
+                entries.add(new TocEntry("§3" + this.lang.tr(player, "guide.toc." + key), page));
+            }
+        }
+
+        return entries;
+    }
+
+    /**
+     * 把目录条目拼成第一页使用的目录文本（首行为标题）。
+     */
+    private String tocText(Player player, List<TocEntry> entries) {
+        StringBuilder sb = new StringBuilder(this.lang.tr(player, "guide.toc.title"));
+        for (TocEntry entry : entries) {
+            sb.append('\n').append(entry.line());
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 把第一页的目录行整行转为可点击组件：点击跳转到对应页码，悬停显示提示；不显示页码与下划线。
+     */
+    private Component buildCoverPageComponent(Player player, String pageText, List<TocEntry> tocEntries) {
+        List<Component> lines = new ArrayList();
+
+        for (String line : pageText.split("\n", -1)) {
+            Component lineComponent = LegacyComponentSerializer.legacySection().deserialize(line);
+            for (TocEntry entry : tocEntries) {
+                if (line.equals(entry.line()) || normalizeForMatch(line).startsWith(normalizeForMatch(entry.line()))) {
+                    lineComponent = lineComponent
+                            .clickEvent(ClickEvent.changePage(entry.page()))
+                            .hoverEvent(HoverEvent.showText(LegacyComponentSerializer.legacySection().deserialize(
+                                    this.lang.trf(player, "guide.toc.jump", Map.of("page", entry.page())))));
+                    break;
+                }
+            }
+            lines.add(lineComponent);
+        }
+
+        Component result = Component.empty();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                result = result.append(Component.newline());
+            }
+            result = result.append(lines.get(i));
+        }
+        return result;
+    }
+
+    /**
+     * 在分页结果中查找某一章节的起始页码（1 起始）：比较去掉颜色码并压缩空白后的首页文本。
+     */
+    private int findSectionStartPage(List<String> pages, String sectionTitle) {
+        String needle = normalizeForMatch(sectionTitle);
+        if (needle.isEmpty()) {
+            return -1;
+        }
+
+        for (int i = 1; i < pages.size(); i++) {
+            if (normalizeForMatch(pages.get(i)).startsWith(needle)) {
+                return i + 1;
+            }
+        }
+
+        return -1;
+    }
+
+    /**
+     * 去掉颜色代码并压缩空白，用于章节标题匹配。
+     */
+    private static String normalizeForMatch(String text) {
+        return ChatColor.stripColor(text == null ? "" : text).replaceAll("\\s+", " ").trim();
+    }
+
+    /**
+     * 追加某个季节的完整作物清单：季节颜色 + 季节名 + 数量 + 作物名列表。
+     */
+    private void appendCropSeasonLine(StringBuilder sb, Player player, Season season) {
+        List<String> names = this.seasonalCropNames(player, season);
+        sb.append(this.seasonColor(season)).append("• ").append(this.lang.tr(player, "season." + season.name()))
+                .append("§7 (").append(names.size()).append("): §0")
+                .append(String.join(" ", names)).append("\n\n");
+    }
+
+    /**
+     * 从 crops.yml 的 {@code seasonal_crops.crops.*.allowed_seasons} 读取某季节的全部受管作物。
+     */
+    private List<String> seasonalCropNames(Player player, Season season) {
+        List<String> names = new ArrayList();
+        ConfigurationSection section = this.plugin.cfg.crops.getConfigurationSection("seasonal_crops.crops");
+        if (section == null) {
+            return names;
+        }
+
+        for (String cropId : section.getKeys(false)) {
+            List<String> allowed = section.getStringList(cropId + ".allowed_seasons");
+            for (String value : allowed) {
+                if (value != null && value.trim().equalsIgnoreCase(season.name())) {
+                    names.add(this.cropDisplayName(player, cropId));
+                    break;
+                }
+            }
+        }
+
+        return names;
+    }
+
+    /**
+     * 返回作物的本地化显示名；缺少翻译时退回 Material 名。
+     */
+    private String cropDisplayName(Player player, String cropId) {
+        String key = "guide.crop_name." + cropId.toUpperCase(Locale.ROOT);
+        String name = this.lang.tr(player, key);
+        return name.equals(key) ? cropId : name;
     }
 }

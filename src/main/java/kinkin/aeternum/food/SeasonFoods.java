@@ -1944,6 +1944,14 @@ public final class SeasonFoods implements Listener {
     }
 
     /**
+     * 按人工作物 ID（tomato / onion / rice）返回其允许生长的季节集合；未知 ID 返回 null。
+     */
+    public EnumSet<Season> getArtificialCropGrowthSeasons(String cropId) {
+        EnumSet<Season> seasons = this.growthSeasons.get(cropId);
+        return seasons == null ? null : seasons.clone();
+    }
+
+    /**
      * 解析方块处的人工作物 ID：优先耕地作物记录，其次回溯水稻基座。
      */
     private String artificialCropIdAt(Block block) {
