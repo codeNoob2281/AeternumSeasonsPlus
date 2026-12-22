@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:block/oak_sapling"},"overrides":[{"predicate":{"custom_model_data":20101},"model":"aeternumseasons:item/farming/apple_sapling"},{"predicate":{"custom_model_data":20102},"model":"aeternumseasons:item/legacy/oak_sapling"}]}

@@ -74,6 +74,19 @@ mvn clean package
 
 ---
 
+## 🧰 材质包管理
+
+代码和材质包**分开管理、同一个 tag 一起发布**：git 里只保存解包后的材质包源，打包产物生成到 `dist/`（已 gitignore），发 Release 时与插件 jar 一起附上。
+
+```bash
+scripts/build-packs.sh   # 等价于 python3 scripts/build-packs.py
+# 产出：dist/AeternumSeasons-Farming.zip、dist/Geyser-Farming-2.0.zip、dist/packs/*.mcpack
+```
+
+目录结构、构建方式、安装说明、`CustomModelData` 兼容约定与上游来源见 [resource-packs/README.md](resource-packs/README.md)。
+
+---
+
 ## 🧩 重建说明（反编译修复）
 
 源码使用 IntelliJ Fernflower 反编译恢复，随后修复使其可重新编译：

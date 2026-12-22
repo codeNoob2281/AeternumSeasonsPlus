@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/glow_berries"},"overrides":[{"predicate":{"custom_model_data":20103},"model":"aeternumseasons:item/farming/grape_cutting"},{"predicate":{"custom_model_data":20104},"model":"aeternumseasons:item/legacy/glow_berries"}]}

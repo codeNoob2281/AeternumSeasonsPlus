@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/potato"},"overrides":[{"predicate":{"custom_model_data":20110},"model":"aeternumseasons:item/farming/onion"},{"predicate":{"custom_model_data":20111},"model":"aeternumseasons:item/legacy/potato"}]}

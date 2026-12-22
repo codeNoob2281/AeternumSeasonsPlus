@@ -79,6 +79,22 @@ Dependency versions:
 
 ---
 
+## 🧰 Resource packs (材质包)
+
+Code and resource packs are managed separately but **released together under the same tag**.
+Only the unpacked pack sources are tracked in git; the distributable zips are generated into
+`dist/` and attached to each GitHub Release alongside the plugin jar.
+
+```bash
+scripts/build-packs.sh   # or: python3 scripts/build-packs.py
+# -> dist/AeternumSeasons-Farming.zip, dist/Geyser-Farming-2.0.zip, dist/packs/*.mcpack
+```
+
+See [resource-packs/README.md](resource-packs/README.md) for the directory layout, build details,
+installation, the `CustomModelData` compatibility contract, and upstream provenance.
+
+---
+
 ## 🧩 Rebuild notes (decompilation fixes)
 
 The sources were recovered with IntelliJ Fernflower, then fixed to compile again:
