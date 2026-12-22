@@ -60,7 +60,8 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 - Java `legacy/` overlay 使用 `20101–21604` 段；
 - Bedrock `custom_mappings` 使用 `20101+` 段（含 `custom_model_data` 条目）；
-- 插件端 `SeasonFoods` 等类也写死了 CMD（如 `2301–2313`、作物显示棒 `990100+`）。
+- 插件端 `SeasonFoods` 等类也写死了 CMD（如 `2301–2313`、作物显示棒 `990100+`）；
+- 四本指南书使用 `22001–22004`（见下）。
 
 任何一端调整 ID 而另一端没跟上，物品就会显示成原版模型。因此：
 
@@ -71,6 +72,42 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 |----------|---------|------------|------|
 | 4.8.0（当前 `dev`） | `AeternumSeasons-Farming`（pack_format 34） | `AeternumSeasons-Farming` 2.0.0 | 源解包自上游分发包，未修改内容 |
 | 上游 1.0-BETA | 同包 | 同包 | 原作者分发版本，见下方来源 |
+
+## 四本指南书封面
+
+四本成书都基于原版 `written_book` 的 16×16 轮廓绘制了专属封面，靠 `CustomModelData` 区分：
+
+| CMD | 书 | 封面 | 贴图 |
+|-----|----|------|------|
+| 22001 | 季节指南书 | 森林绿 + 金色罗盘 | `item/guide/season_guide.png` |
+| 22002 | 食物配方书 | 暖棕 + 金色麦穗 | `item/guide/food_guide.png` |
+| 22003 | 霜寒世界指南 | 冰蓝 + 白色冰晶 | `item/guide/frost_guide.png` |
+| 22004 | 炽热世界指南 | 暗红 + 橙色火焰 | `item/guide/heat_guide.png` |
+
+- 贴图：`assets/aeternumseasons/textures/item/guide/*.png`
+- 模型：`assets/aeternumseasons/models/item/guide/*.json`
+- 现代格式（1.21.5+）：`assets/minecraft/items/written_book.json` 用 `range_dispatch` 匹配
+  `custom_model_data` 的 `floats[0]`，`22001–22004` 各用一张封面，`>=22005` 及无 CMD 回退到
+  原版 `minecraft:item/written_book`。
+- 旧格式（overlay，pack_format 34–42）：`legacy/assets/minecraft/models/item/written_book.json`
+  用 `overrides` 的 `custom_model_data` 谓词切换。
+
+因此**只有这四本书变样，其他成书仍是原版外观**；客户端没装材质包时也会回退到原版成书。
+
+### 获取指令
+
+`/seasonguide` 无子命令发放季节指南书，另有三个子命令可在任意世界主动索取：
+
+| 指令 | 获得的书 | 对应 CMD |
+|------|----------|----------|
+| `/seasonguide` | 季节指南书 | 22001 |
+| `/seasonguide food` | 食物配方书 | 22002 |
+| `/seasonguide frost` | 霜寒世界指南 | 22003 |
+| `/seasonguide heat` | 炽热世界指南 | 22004 |
+
+原有的自动获取方式仍然保留：食物配方书来自指定战利品箱随机掉落；霜寒/炽热指南在首次进入
+对应维度时自动发放（PDC 标记 `frost_guide_given` / `heat_guide_given`）。命令发放会同时置上
+领取标记，避免再次自动发放。
 
 ## 来源与版权
 

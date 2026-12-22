@@ -67,26 +67,29 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
     }
 
     /**
-     * 处理 /seasonguide 命令：{@code frost} 子命令发放霜冻世界专用指南，
-     * 其余情况发放当前世界季节对应的通用指南。
+     * 处理 /seasonguide 命令：无子命令发放季节指南；{@code food}/{@code frost}/{@code heat}
+     * 分别发放食物配方书、霜寒世界指南与炽热世界指南（任意世界均可领取）。
      */
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (sender instanceof Player player) {
-            if (args.length >= 1 && "frost".equalsIgnoreCase(args[0])) {
-                String worldName = player.getWorld() != null ? player.getWorld().getName() : "";
-                if (!"aeternum_frost".equalsIgnoreCase(worldName)) {
-                    return true;
-                } else if (this.plugin.getFrostWorldGuide() == null) {
-                    return true;
-                } else {
+            String sub = args.length >= 1 ? args[0].toLowerCase(Locale.ROOT) : "";
+            if ("food".equals(sub)) {
+                if (this.plugin.getFoodRecipeBookLoot() != null) {
+                    this.plugin.getFoodRecipeBookLoot().giveGuideNow(player);
+                }
+            } else if ("frost".equals(sub)) {
+                if (this.plugin.getFrostWorldGuide() != null) {
                     this.plugin.getFrostWorldGuide().giveGuideForce(player);
-                    return true;
+                }
+            } else if ("heat".equals(sub)) {
+                if (this.plugin.getHeatWorldGuide() != null) {
+                    this.plugin.getHeatWorldGuide().giveGuideForce(player);
                 }
             } else {
                 this.giveGuide(player, true);
-                return true;
             }
+            return true;
         } else {
             sender.sendMessage("Only players can use this command.");
             return true;
@@ -94,14 +97,16 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
     }
 
     /**
-     * 补全 {@code frost} 子命令。
+     * 补全 {@code food}/{@code frost}/{@code heat} 子命令。
      */
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList();
+            out.add("food");
             out.add("frost");
+            out.add("heat");
             out.removeIf((candidate) -> !candidate.startsWith(prefix));
             return out;
         } else {
@@ -140,6 +145,8 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
         } else {
             meta.setTitle(this.lang.tr(player, "guide.book_title"));
             meta.setAuthor(this.lang.tr(player, "guide.book_author"));
+            // 22001: 材质包中的季节指南书专用封面（其余成书保持原版外观）
+            meta.setCustomModelData(22001);
             List<String> pages = new ArrayList();
             StringBuilder sb = new StringBuilder();
             String rawSeasonName = this.lang.tr(player, "season." + current.name());

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/written_book"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 22001
+      },
+      "model": "aeternumseasons:item/guide/season_guide"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22002
+      },
+      "model": "aeternumseasons:item/guide/food_guide"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22003
+      },
+      "model": "aeternumseasons:item/guide/frost_guide"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22004
+      },
+      "model": "aeternumseasons:item/guide/heat_guide"
+    }
+  ]
+}

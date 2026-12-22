@@ -38,8 +38,8 @@ commands:
     permission: aeternum.command.base
 
   seasonguide:
-    description: "Muestra la guía de Aeternum Seasons"
-    usage: "/seasonguide"
+    description: "Muestra la guía de Aeternum Seasons / Gives the Aeternum Seasons guide books"
+    usage: "/seasonguide [food|frost|heat]"
 
 permissions:
   aeternum.events: { default: op }

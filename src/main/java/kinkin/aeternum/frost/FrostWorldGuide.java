@@ -132,6 +132,8 @@ public final class FrostWorldGuide implements Listener {
         } else {
             meta.setTitle(this.plugin.lang.tr(player, "frost_guide.book_title"));
             meta.setAuthor(this.plugin.lang.tr(player, "frost_guide.book_author"));
+            // 22003: 材质包中的霜寒世界指南专用封面
+            meta.setCustomModelData(22003);
             BookPaginator paginator = new BookPaginator();
             boolean first = true;
 
@@ -180,17 +182,16 @@ public final class FrostWorldGuide implements Listener {
     }
 
     /**
-     * 强制为位于永霜世界的玩家发放引导书（不播放提示音），放不下则掉落。
+     * 强制发放引导书（不校验世界、不播放提示音），放不下则掉落。
+     * 用于 /seasonguide frost 主动索取，任意世界均可领取。
      */
     public void giveGuideForce(Player player) {
-        if (player.getWorld() != null && "aeternum_frost".equalsIgnoreCase(player.getWorld().getName())) {
-            ItemStack book = this.createGuideBook(player);
-            HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(new ItemStack[]{book});
-            if (!leftover.isEmpty()) {
-                player.getWorld().dropItemNaturally(player.getLocation(), book);
-            }
-
-            this.setGuideFlag(player, true);
+        ItemStack book = this.createGuideBook(player);
+        HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(new ItemStack[]{book});
+        if (!leftover.isEmpty()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), book);
         }
+
+        this.setGuideFlag(player, true);
     }
 }

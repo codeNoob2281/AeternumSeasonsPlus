@@ -83,6 +83,8 @@ scripts/build-packs.sh   # 等价于 python3 scripts/build-packs.py
 # 产出：dist/AeternumSeasons-Farming.zip、dist/Geyser-Farming-2.0.zip、dist/packs/*.mcpack
 ```
 
+四本指南书现已拥有专属封面（`CustomModelData` 22001–22004），可用 `/seasonguide`、`/seasonguide food`、`/seasonguide frost`、`/seasonguide heat` 获取。
+
 目录结构、构建方式、安装说明、`CustomModelData` 兼容约定与上游来源见 [resource-packs/README.md](resource-packs/README.md)。
 
 ---

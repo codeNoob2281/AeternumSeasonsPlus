@@ -90,6 +90,9 @@ scripts/build-packs.sh   # or: python3 scripts/build-packs.py
 # -> dist/AeternumSeasons-Farming.zip, dist/Geyser-Farming-2.0.zip, dist/packs/*.mcpack
 ```
 
+The four in-game guide books now have custom covers (`CustomModelData` 22001–22004).
+Get them with `/seasonguide`, `/seasonguide food`, `/seasonguide frost`, `/seasonguide heat`.
+
 See [resource-packs/README.md](resource-packs/README.md) for the directory layout, build details,
 installation, the `CustomModelData` compatibility contract, and upstream provenance.
 

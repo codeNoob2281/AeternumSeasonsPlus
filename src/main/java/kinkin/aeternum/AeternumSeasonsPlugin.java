@@ -327,6 +327,14 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         return this.frostWorldGuide;
     }
 
+    public HeatWorldGuide getHeatWorldGuide() {
+        return this.heatWorldGuide;
+    }
+
+    public FoodRecipeBookLoot getFoodRecipeBookLoot() {
+        return this.foodRecipeBookLoot;
+    }
+
     /**
      * 确保热界世界 {@code aeternum_heat} 存在：已存在则记录日志，否则以 {@link HeatWorldGenerator}
      * 创建一个下界类型世界，并关闭其昼夜/天气循环、保持出生点常驻内存。
