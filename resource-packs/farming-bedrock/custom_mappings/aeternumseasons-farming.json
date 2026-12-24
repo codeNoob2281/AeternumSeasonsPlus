@@ -103,6 +103,14 @@
         },
         "bedrock_identifier": "aeternumseasons:aeternum_herb_seed_legacy",
         "custom_model_data": 20106
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_onion"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_onion_cmd2302",
+        "custom_model_data": 2302
       }
     ],
     "minecraft:apple": [
@@ -271,6 +279,22 @@
         },
         "bedrock_identifier": "aeternumseasons:aeternum_banana_bread_legacy",
         "custom_model_data": 20124
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_vegetable_bread"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_vegetable_bread_cmd2305",
+        "custom_model_data": 2305
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_meat_sandwich"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_meat_sandwich_cmd2306",
+        "custom_model_data": 2306
       }
     ],
     "minecraft:mushroom_stew": [
@@ -401,6 +425,14 @@
         },
         "bedrock_identifier": "aeternumseasons:aeternum_fruit_salad_legacy",
         "custom_model_data": 20123
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_tomato_salad"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_salad_cmd2304",
+        "custom_model_data": 2304
       }
     ],
     "minecraft:honey_bottle": [
@@ -419,6 +451,38 @@
         },
         "bedrock_identifier": "aeternumseasons:aeternum_grape_jam_legacy",
         "custom_model_data": 20125
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_coffee"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_coffee_cmd2310",
+        "custom_model_data": 2310
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_herbal_tea"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herbal_tea_cmd2311",
+        "custom_model_data": 2311
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_energy_drink"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_energy_drink_cmd2312",
+        "custom_model_data": 2312
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_hot_chocolate"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_hot_chocolate_cmd2313",
+        "custom_model_data": 2313
       }
     ],
     "minecraft:cooked_beef": [
@@ -1145,6 +1209,34 @@
         },
         "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_3_legacy",
         "custom_model_data": 21603
+      }
+    ],
+    "minecraft:beetroot_seeds": [
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_tomato"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_cmd2301",
+        "custom_model_data": 2301
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_rice_seed"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_rice_seed_cmd2303",
+        "custom_model_data": 2303
+      }
+    ],
+    "minecraft:rabbit_stew": [
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_beef_rice_stew"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_beef_rice_stew_cmd2307",
+        "custom_model_data": 2307
       }
     ]
   }

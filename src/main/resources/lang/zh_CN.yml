@@ -52,6 +52,13 @@ cmd:
       active: "&a状态: &f进行中&7，还剩 &e{days}&7 天。"
       inactive: "&7状态: &f未激活"
 
+  seasonfood:
+    no_permission: "&c你没有权限使用此命令。"
+    usage: "&e用法: /{label} give <crop_buddle|food_buddle>"
+    unknown_bundle: "&c未知的收纳袋类型 &e{type}&c，可用: &f{types}"
+    disabled: "&c季节食物功能已在 config.yml 中禁用。"
+    given: "&a已获得 {name}&a。"
+
   season:
     no_permission: "&c你没有权限使用此命令。"
 
@@ -943,6 +950,12 @@ items:
       name: "&6季节钟"
       lore_1: "&7右键查看日历"
       lore_2: "&7事件和即将到来的天气"
+
+  bundle:
+    crop_bundle:
+      name: "&a特殊作物包"
+    food_bundle:
+      name: "&6季节食物包"
 
 clock:
   use:

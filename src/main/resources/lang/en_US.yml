@@ -52,6 +52,13 @@ cmd:
       active: "&aStatus: &fActive&7, &e{days}&7 day(s) remaining."
       inactive: "&7Status: &fInactive"
 
+  seasonfood:
+    no_permission: "&cYou don't have permission to use this command."
+    usage: "&eUsage: /{label} give <crop_buddle|food_buddle>"
+    unknown_bundle: "&cUnknown bundle type &e{type}&c. Available: &f{types}"
+    disabled: "&cThe seasonal food feature is disabled in config.yml."
+    given: "&aReceived {name}&a."
+
   season:
     no_permission: "&cYou don't have permission to use this command."
 
@@ -946,6 +953,12 @@ items:
       name: "&6Season Clock"
       lore_1: "&7Right click to see the calendar"
       lore_2: "&7events and upcoming weather"
+
+  bundle:
+    crop_bundle:
+      name: "&aSpecial Crop Bundle"
+    food_bundle:
+      name: "&6Seasonal Food Bundle"
 
 clock:
   use:

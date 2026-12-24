@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 2301,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/tomato"
+        }
+      },
+      {
+        "threshold": 2302,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/beetroot_seeds"
+        }
+      },
+      {
+        "threshold": 2303,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/rice_seed"
+        }
+      },
+      {
+        "threshold": 2304,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/beetroot_seeds"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/beetroot_seeds"
+    }
+  }
+}

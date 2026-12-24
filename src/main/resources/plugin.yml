@@ -41,6 +41,10 @@ commands:
     description: "Muestra la guía de Aeternum Seasons / Gives the Aeternum Seasons guide books"
     usage: "/seasonguide [food|frost|heat]"
 
+  seasonfood:
+    description: "Give seasonal crop/food bundles (OP only)"
+    usage: "/seasonfood give <crop_buddle|food_buddle>"
+
 permissions:
   aeternum.events: { default: op }
   aeternum.command.base: { default: op }
@@ -54,3 +58,4 @@ permissions:
   aeternum.command.reload: { default: op }
   aeternum.command.biomefix: { default: false }
   aeternum.command.biomes: { default: op }
+  aeternum.command.seasonfood: { default: op }

@@ -52,6 +52,13 @@ cmd:
       active: "&a狀態: &f進行中&7，剩餘 &e{days}&7 天。"
       inactive: "&7狀態: &f未啟動"
 
+  seasonfood:
+    no_permission: "&c你沒有權限使用此指令。"
+    usage: "&e用法: /{label} give <crop_buddle|food_buddle>"
+    unknown_bundle: "&c未知的收納袋類型 &e{type}&c，可用: &f{types}"
+    disabled: "&c季節食物功能已在 config.yml 中停用。"
+    given: "&a已獲得 {name}&a。"
+
   season:
     no_permission: "&c你沒有權限使用此指令。"
 
@@ -850,6 +857,12 @@ items:
       name: "&6季節時鐘"
       lore_1: "&7右鍵點擊查看日曆"
       lore_2: "&7事件和即將到來的天氣"
+
+  bundle:
+    crop_bundle:
+      name: "&a特殊作物包"
+    food_bundle:
+      name: "&6季節食物包"
 
 clock:
   use:

@@ -58,7 +58,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 **材质包必须与插件一起升级。** 物品模型依赖插件写入的 `CustomModelData`：
 
-- Java `legacy/` overlay 使用 `20101–21604` 段；
+- Java `legacy/` overlay 使用 `20101–21604` 段，以及 4.8.0 季节食物的 `2301–2313` 段；
 - Bedrock `custom_mappings` 使用 `20101+` 段（含 `custom_model_data` 条目）；
 - 插件端 `SeasonFoods` 等类也写死了 CMD（如 `2301–2313`、作物显示棒 `990100+`）；
 - 四本指南书使用 `22001–22004`（见下）。
@@ -108,6 +108,30 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 原有的自动获取方式仍然保留：食物配方书来自指定战利品箱随机掉落；霜寒/炽热指南在首次进入
 对应维度时自动发放（PDC 标记 `frost_guide_given` / `heat_guide_given`）。命令发放会同时置上
 领取标记，避免再次自动发放。
+
+## 季节食物与作物外观（4.8.0）
+
+`SeasonFoods` 写入的是 `CustomModelData 2301–2313`，与上游 1.0-BETA 包的 `201xx` 段不同。
+1.21.4+ 客户端只读 `assets/minecraft/items/<底材>.json` 或 `item_model` 组件，不再读取
+`legacy/` 里的 `overrides`，所以为 6 种底材补充了按 `custom_model_data` 分派的现代物品定义：
+
+| 底材 | CMD → 模型（`aeternumseasons:item/farming/<名称>`） |
+|------|------------------------------------------------------|
+| `beetroot_seeds` | 2301 番茄 `tomato`；2303 稻米 `rice_seed` |
+| `wheat_seeds` | 2302 洋葱 `onion` |
+| `mushroom_stew` | 2304 番茄沙拉 `tomato_salad` |
+| `bread` | 2305 蔬菜面包 `vegetable_bread`；2306 肉三明治 `meat_sandwich` |
+| `rabbit_stew` | 2307 牛肉炖饭 `beef_rice_stew` |
+| `honey_bottle` | 2310 咖啡 `coffee`；2311 草本茶 `herbal_tea`；2312 能量饮料 `energy_drink`；2313 热巧克力 `hot_chocolate` |
+
+- 现代格式：`assets/minecraft/items/<底材>.json` 用 `range_dispatch` 匹配 `custom_model_data`，
+  未匹配的 CMD 回退原版模型（与指南书封面同一套机制）；
+- 旧格式 overlay：`legacy/assets/minecraft/models/item/<底材>.json` 同步追加 `2301–2313` 的 `overrides`；
+- Bedrock：`custom_mappings/aeternumseasons-farming.json` 追加对应的 `legacy` 条目
+  （`custom_model_data` 2301–2313），并补齐 `textures/items/aeternum_*.png` 与 `item_texture.json`；
+- 新增菜品贴图位于 `assets/aeternumseasons/textures/item/farming/`，由包内既有美术改名/调色得到；
+- 作物外观 `ItemDisplay` 使用 `item_model = aeternum:crop_display/<阶段>`，对应
+  `assets/aeternum/items/crop_display/*.json`，指向 `aeternumseasons:item/farming/plants/*` 模型。
 
 ## 来源与版权
 

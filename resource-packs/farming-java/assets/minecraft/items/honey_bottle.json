@@ -1,0 +1,47 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 2310,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/coffee"
+        }
+      },
+      {
+        "threshold": 2311,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/herbal_tea"
+        }
+      },
+      {
+        "threshold": 2312,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/energy_drink"
+        }
+      },
+      {
+        "threshold": 2313,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/hot_chocolate"
+        }
+      },
+      {
+        "threshold": 2314,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/honey_bottle"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/honey_bottle"
+    }
+  }
+}

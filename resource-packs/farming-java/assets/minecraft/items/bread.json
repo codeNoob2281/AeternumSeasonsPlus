@@ -1,0 +1,33 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 2305,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/vegetable_bread"
+        }
+      },
+      {
+        "threshold": 2306,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/meat_sandwich"
+        }
+      },
+      {
+        "threshold": 2307,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/bread"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/bread"
+    }
+  }
+}
