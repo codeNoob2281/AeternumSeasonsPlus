@@ -60,7 +60,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
     /**
      * 构造命令并登记所有可开关条目。
      *
-     * <player>每条条目包含 id、标题、图标材质，以及用于启用/禁用的 Runnable（通常重新注册/注销
+     * <player>每条条目包含 id、名称语言键、图标材质，以及用于启用/禁用的 Runnable（通常重新注册/注销
      * 对应的配方或监听器）。</player>
      */
     public SeasonCraftCommand(AeternumSeasonsPlugin plugin, HarvestHoe harvestHoe, NaturalTreeAxe naturalTreeAxe, SnowStepBoots snowStepBoots, SpringStrideBoots springStrideBoots, LabradorBoots labradorBoots, SolarTorch solarTorch, LunarLantern lunarLantern, SpringBell springBell, AdvancedComposter advancedComposter, GolemUpgrades golemUpgrades) {
@@ -75,7 +75,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             harvestHoe.register();
         };
         Objects.requireNonNull(harvestHoe);
-        entryList.add(new Entry("harvest_hoe", "Harvest Hoe", icon, enableAction, harvestHoe::unregister));
+        entryList.add(new Entry("harvest_hoe", "item.harvest_hoe.name", icon, enableAction, harvestHoe::unregister));
         entryList = this.entries;
         icon = Material.DIAMOND_AXE;
         enableAction = () -> {
@@ -83,7 +83,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             naturalTreeAxe.register();
         };
         Objects.requireNonNull(naturalTreeAxe);
-        entryList.add(new Entry("natural_tree_axe", "Natural Tree Axe", icon, enableAction, naturalTreeAxe::unregister));
+        entryList.add(new Entry("natural_tree_axe", "item.natural_tree_axe.name", icon, enableAction, naturalTreeAxe::unregister));
         entryList = this.entries;
         icon = Material.LEATHER_BOOTS;
         enableAction = () -> {
@@ -91,7 +91,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             snowStepBoots.register();
         };
         Objects.requireNonNull(snowStepBoots);
-        entryList.add(new Entry("snow_step_boots", "Snow Step Boots", icon, enableAction, snowStepBoots::unregister));
+        entryList.add(new Entry("snow_step_boots", "item.snow_step_boots.name", icon, enableAction, snowStepBoots::unregister));
         entryList = this.entries;
         icon = Material.PINK_PETALS;
         enableAction = () -> {
@@ -99,7 +99,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             springStrideBoots.register();
         };
         Objects.requireNonNull(springStrideBoots);
-        entryList.add(new Entry("spring_stride_boots", "Spring Stride Boots", icon, enableAction, springStrideBoots::unregister));
+        entryList.add(new Entry("spring_stride_boots", "item.spring_stride_boots.name", icon, enableAction, springStrideBoots::unregister));
         entryList = this.entries;
         icon = Material.WHEAT;
         enableAction = () -> {
@@ -107,7 +107,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             labradorBoots.register();
         };
         Objects.requireNonNull(labradorBoots);
-        entryList.add(new Entry("labrador_boots", "Labrador Boots", icon, enableAction, labradorBoots::unregister));
+        entryList.add(new Entry("labrador_boots", "item.labrador_boots.name", icon, enableAction, labradorBoots::unregister));
         entryList = this.entries;
         icon = Material.TORCH;
         enableAction = () -> {
@@ -115,7 +115,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             solarTorch.register();
         };
         Objects.requireNonNull(solarTorch);
-        entryList.add(new Entry("solar_torch", "Solar Torch", icon, enableAction, solarTorch::unregister));
+        entryList.add(new Entry("solar_torch", "item.solar_torch.name", icon, enableAction, solarTorch::unregister));
         entryList = this.entries;
         icon = Material.LANTERN;
         enableAction = () -> {
@@ -123,7 +123,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             lunarLantern.register();
         };
         Objects.requireNonNull(lunarLantern);
-        entryList.add(new Entry("lunar_lantern", "Lunar Lantern", icon, enableAction, lunarLantern::unregister));
+        entryList.add(new Entry("lunar_lantern", "item.lunar_lantern.name", icon, enableAction, lunarLantern::unregister));
         entryList = this.entries;
         icon = Material.BELL;
         enableAction = () -> {
@@ -131,7 +131,7 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             springBell.register();
         };
         Objects.requireNonNull(springBell);
-        entryList.add(new Entry("spring_bell", "Spring Bell", icon, enableAction, springBell::unregister));
+        entryList.add(new Entry("spring_bell", "item.spring_bell.name", icon, enableAction, springBell::unregister));
         entryList = this.entries;
         icon = Material.COMPOSTER;
         enableAction = () -> {
@@ -139,15 +139,16 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             advancedComposter.register();
         };
         Objects.requireNonNull(advancedComposter);
-        entryList.add(new Entry("advanced_composter", "Advanced Composter", icon, enableAction, advancedComposter::unregister));
+        entryList.add(new Entry("advanced_composter", "item.advanced_composter.name", icon, enableAction, advancedComposter::unregister));
         entryList = this.entries;
-        icon = Material.PACKED_ICE;
-        enableAction = () -> {
-            golemUpgrades.unregister();
-            golemUpgrades.register();
-        };
+        icon = Material.SNOWBALL;
+        enableAction = () -> golemUpgrades.setFrostEnabled(true);
         Objects.requireNonNull(golemUpgrades);
-        entryList.add(new Entry("golem_cores", "Golem Cores (Frost/Guardian)", icon, enableAction, golemUpgrades::unregister));
+        entryList.add(new Entry("frost_core", "item.frost_core.name", icon, enableAction, () -> golemUpgrades.setFrostEnabled(false)));
+        entryList = this.entries;
+        icon = Material.PRISMARINE_CRYSTALS;
+        enableAction = () -> golemUpgrades.setGuardianEnabled(true);
+        entryList.add(new Entry("guardian_core", "item.guardian_core.name", icon, enableAction, () -> golemUpgrades.setGuardianEnabled(false)));
         this.initRecipeDetails();
         this.ensureDefaultsAndApply();
     }
@@ -205,11 +206,11 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
                 new String[]{"LHL", "PCP", "LHL"},
                 Map.of('L', leaves, 'H', stacks(Material.HOPPER), 'P', stacks(Material.PUMPKIN), 'C', stacks(Material.COMPOSTER)),
                 Material.COMPOSTER, "item.advanced_composter.name"));
-        entry("golem_cores").recipes.add(new RecipeView(
+        entry("frost_core").recipes.add(new RecipeView(
                 new String[]{"SIS", "IBI", "SIS"},
                 Map.of('S', stacks(Material.SNOW_BLOCK), 'I', stacks(Material.PACKED_ICE), 'B', stacks(Material.HEART_OF_THE_SEA)),
                 Material.SNOWBALL, "item.frost_core.name"));
-        entry("golem_cores").recipes.add(new RecipeView(
+        entry("guardian_core").recipes.add(new RecipeView(
                 new String[]{"IBI", "BGB", "IBI"},
                 Map.of('I', stacks(Material.IRON_BLOCK), 'B', stacks(Material.IRON_INGOT), 'G', stacks(Material.AMETHYST_SHARD)),
                 Material.PRISMARINE_CRYSTALS, "item.guardian_core.name"));
@@ -264,6 +265,8 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             cfg.set("seasoncraft.gui_title", "&bSeasonCraft");
         }
 
+        this.migrateLegacyGolemCoresSwitch(cfg);
+
         for (Entry entry : this.entries) {
             String path = "seasoncraft.recipes." + entry.id;
             if (!cfg.contains(path)) {
@@ -277,6 +280,25 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             this.setEntryEnabled(entry, this.isEnabled(entry.id));
         }
 
+    }
+
+    /**
+     * 兼容旧版单一的 {@code seasoncraft.recipes.golem_cores} 开关：拆成两个核心条目后，
+     * 把旧值继承给 {@code frost_core} 与 {@code guardian_core}，并移除旧键。
+     */
+    private void migrateLegacyGolemCoresSwitch(FileConfiguration cfg) {
+        String legacyPath = "seasoncraft.recipes.golem_cores";
+        if (!cfg.contains(legacyPath)) {
+            return;
+        }
+        boolean legacyEnabled = cfg.getBoolean(legacyPath, true);
+        if (!cfg.contains("seasoncraft.recipes.frost_core")) {
+            cfg.set("seasoncraft.recipes.frost_core", legacyEnabled);
+        }
+        if (!cfg.contains("seasoncraft.recipes.guardian_core")) {
+            cfg.set("seasoncraft.recipes.guardian_core", legacyEnabled);
+        }
+        cfg.set(legacyPath, null);
     }
 
     /**
@@ -320,17 +342,17 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender instanceof Player player) {
             if (!player.hasPermission("aeternum.seasoncraft")) {
-                player.sendMessage("§cNo tienes permiso.");
+                player.sendMessage(this.lang.tr(player, "seasoncraft.msg.no_permission"));
                 return true;
             } else if (!this.isSystemEnabled()) {
-                player.sendMessage("§cSeasonCraft está desactivado en config.yml.");
+                player.sendMessage(this.lang.tr(player, "seasoncraft.msg.disabled"));
                 return true;
             } else {
                 this.openGui(player);
                 return true;
             }
         } else {
-            sender.sendMessage("Solo jugadores.");
+            sender.sendMessage(this.lang.trServer("seasoncraft.msg.only_players"));
             return true;
         }
     }
@@ -355,10 +377,10 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             inv.setItem(i, filler);
         }
 
-        int[] slots = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21};
+        int[] slots = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22};
 
         for (int i = 0; i < this.entries.size() && i < slots.length; ++i) {
-            inv.setItem(slots[i], this.buildEntryItem((Entry) this.entries.get(i)));
+            inv.setItem(slots[i], this.buildEntryItem(player, (Entry) this.entries.get(i)));
         }
 
         player.openInventory(inv);
@@ -368,17 +390,16 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
     /**
      * 根据条目当前状态构建图标物品（含 ON/OFF 标记与 PDC 标识）。
      */
-    private ItemStack buildEntryItem(Entry entry) {
+    private ItemStack buildEntryItem(Player player, Entry entry) {
         boolean enabled = this.isEnabled(entry.id);
         ItemStack it = new ItemStack(entry.icon);
         ItemMeta meta = it.getItemMeta();
         if (meta != null) {
-            String titleText = entry.title;
-            meta.setDisplayName("§e" + titleText);
+            meta.setDisplayName(this.lang.tr(player, entry.nameKey));
             List<String> lore = new ArrayList();
             lore.add(" ");
-            lore.add("§7" + (enabled ? "§aON" : "§cOFF"));
-            lore.add("§8左键: 合成表 | 右键: 开关");
+            lore.add(this.lang.tr(player, enabled ? "seasoncraft.menu.status.on" : "seasoncraft.menu.status.off"));
+            lore.add(this.lang.tr(player, "seasoncraft.menu.hint"));
             meta.setLore(lore);
             if (enabled) {
                 meta.addEnchant(Enchantment.UNBREAKING, 1, true);
@@ -448,9 +469,12 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
             boolean newState = !this.isEnabled(id);
             this.setEnabled(id, newState);
             this.setEntryEnabled(entry, newState);
-            event.getInventory().setItem(event.getSlot(), this.buildEntryItem(entry));
+            event.getInventory().setItem(event.getSlot(), this.buildEntryItem(player, entry));
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7F, newState ? 1.6F : 0.9F);
-            player.sendMessage("§bSeasonCraft§7: §e" + entry.title + "§7 -> " + (newState ? "§aON" : "§cOFF"));
+            String stateText = this.lang.tr(player, newState ? "seasoncraft.menu.status.on" : "seasoncraft.menu.status.off");
+            player.sendMessage(this.lang.trf(player, "seasoncraft.msg.toggled", Map.of(
+                    "name", this.lang.tr(player, entry.nameKey),
+                    "state", stateText)));
         }
     }
 
@@ -602,20 +626,20 @@ public final class SeasonCraftCommand implements CommandExecutor, Listener {
     }
 
     /**
-     * GUI 中的一个可开关条目：id、标题、图标材质与启停动作。
+     * GUI 中的一个可开关条目：id、名称语言键、图标材质与启停动作。
      */
     private static final class Entry {
         final String id;
-        final String title;
+        final String nameKey;
         final Material icon;
         final Runnable enable;
         final Runnable disable;
         final List<RecipeView> recipes = new ArrayList();
 
-        Entry(String id, String title, Material icon, Runnable enable, Runnable disable) {
+        Entry(String id, String nameKey, Material icon, Runnable enable, Runnable disable) {
             super();
             this.id = id;
-            this.title = title;
+            this.nameKey = nameKey;
             this.icon = icon;
             this.enable = enable;
             this.disable = disable;

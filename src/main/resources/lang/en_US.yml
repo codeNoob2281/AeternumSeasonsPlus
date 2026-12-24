@@ -1172,6 +1172,16 @@ month:
   december: "December"
 
 seasoncraft:
+  menu:
+    status:
+      "on": "§aON"
+      "off": "§cOFF"
+    hint: "§8Left-click: Recipes | Right-click: Toggle"
+  msg:
+    no_permission: "§cYou don't have permission to use this command."
+    disabled: "§cSeasonCraft is disabled in config.yml."
+    only_players: "§cThis command can only be used by a player."
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"
   recipe:
     workbench: "§6Crafting Table"
     result: "§7Result"

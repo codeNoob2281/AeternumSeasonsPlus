@@ -1034,3 +1034,15 @@ month:
   october: "Oktober"
   november: "November"
   december: "Desember"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§aAKTIF"
+      "off": "§cNONAKTIF"
+    hint: "§8Klik kiri: Resep | Klik kanan: Alihkan"
+  msg:
+    no_permission: "§cAnda tidak memiliki izin untuk menggunakan perintah ini."
+    disabled: "§cSeasonCraft dinonaktifkan di config.yml."
+    only_players: "§cPerintah ini hanya dapat digunakan oleh pemain."
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"

@@ -1063,3 +1063,15 @@ month:
   october: "10月"
   november: "11月"
   december: "12月"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§a開啟"
+      "off": "§c關閉"
+    hint: "§8左鍵: 合成表 | 右鍵: 開關"
+  msg:
+    no_permission: "§c你沒有權限使用此指令。"
+    disabled: "§cSeasonCraft 已在 config.yml 中停用。"
+    only_players: "§c此指令只能由玩家使用。"
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"

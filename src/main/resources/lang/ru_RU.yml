@@ -1074,3 +1074,15 @@ month:
   october: "Октябрь"
   november: "Ноябрь"
   december: "Декабрь"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§aВКЛ"
+      "off": "§cВЫКЛ"
+    hint: "§8ЛКМ: рецепт | ПКМ: переключить"
+  msg:
+    no_permission: "§cУ вас нет разрешения использовать эту команду."
+    disabled: "§cSeasonCraft отключён в config.yml."
+    only_players: "§cЭту команду может использовать только игрок."
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"

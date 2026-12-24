@@ -1155,6 +1155,16 @@ month:
   december: "12月"
 
 seasoncraft:
+  menu:
+    status:
+      "on": "§a开启"
+      "off": "§c关闭"
+    hint: "§8左键: 合成表 | 右键: 开关"
+  msg:
+    no_permission: "§c你没有权限使用此命令。"
+    disabled: "§cSeasonCraft 已在 config.yml 中禁用。"
+    only_players: "§c此命令只能由玩家使用。"
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"
   recipe:
     workbench: "§6工作台"
     result: "§7成品"
