@@ -52,6 +52,13 @@ cmd:
       active: "&a状态: &f进行中&7，还剩 &e{days}&7 天。"
       inactive: "&7状态: &f未激活"
 
+  seasonfood:
+    no_permission: "&c你没有权限使用此命令。"
+    usage: "&e用法: /{label} give <crop_buddle|food_buddle>"
+    unknown_bundle: "&c未知的收纳袋类型 &e{type}&c，可用: &f{types}"
+    disabled: "&c季节食物功能已在 config.yml 中禁用。"
+    given: "&a已获得 {name}&a。"
+
   season:
     no_permission: "&c你没有权限使用此命令。"
 
@@ -279,11 +286,13 @@ guide:
   current: "当前季节: {season}"
 
   # Primer párrafo del libro
-  intro: "本指南总结了每个季节的天气、事件、作物和动物迁徙情况。"
+  intro: "本指南总结了每个季节的天气、事件、作物、食物和动物迁徙情况。"
 
   section:
     events: "§0季节性事件"
     crops: "§0按季节划分的作物"
+    ingredients: "§0季节食材"
+    foods: "§0季节食物"
     migration: "§0动物迁徙"
     stables: "马厩和谷仓"
     weather: "§0典型天气"
@@ -463,11 +472,11 @@ guide:
     new_year: "§e新年§7: 新的一年开始——燃放烟花并赠送礼包。"
     nether_fishing_derby: "§c地狱钓鱼大赛§7: 在岩浆中钓鱼可获取特殊战利品。"
     piglin_market: "§6猪灵市场§7: 以物易物临时得到增强。"
-    quartz_rush: "§f石英热潮§7: 开采时获得更多石英。"
+    quartz_rush: "§6石英热潮§7: 开采时获得更多石英。"
     fungus_bloom: "§d真菌盛开§7: 绯红/诡异菌类掉落更多。"
     blaze_surge: "§6烈焰人潮§7: 更多烈焰棒与更顽强的烈焰人。"
     magma_tides: "§c岩浆潮汐§7: 更多岩浆膏，但要小心。"
-    ghast_alert: "§f恶魂警报§7: 更多恶魂与额外奖励。"
+    ghast_alert: "§6恶魂警报§7: 更多恶魂与额外奖励。"
     wither_loose: "§4凋灵脱逃§7: 凋灵在地狱中脱逃，设法活下来！"
     wither_skeleton_swarm: "§8凋灵骷髅聚群§7: 更强的凋灵骷髅与更好的战利品。"
 
@@ -476,6 +485,97 @@ guide:
     SUMMER: "西瓜、甘蔗、仙人掌和耐热作物生长得最好。"
     AUTUMN: "南瓜、蘑菇和根茎类作物; 非常适合大量收割和储存。"
     WINTER: "户外几乎没有作物生长; 温室可以继续种植。"
+
+  crops_note: "§8非生长季仍有 10% 概率生长；温室里可继续种植。"
+
+  toc:
+    title: "§0§l目录"
+    jump: "§8点击跳转到第 {page} 页"
+    events: "季节事件"
+    crops: "季节作物"
+    ingredients: "季节食材"
+    foods: "季节食物"
+    migration: "动物迁徙"
+    weather: "典型天气"
+    stables: "马厩和谷仓"
+    crafting: "特殊制作"
+    dimensions: "维度"
+
+  crop_name:
+    WHEAT: "小麦"
+    CARROTS: "胡萝卜"
+    POTATOES: "马铃薯"
+    BEETROOTS: "甜菜根"
+    TORCHFLOWER_CROP: "火把花"
+    PITCHER_CROP: "瓶子草"
+    MELON_STEM: "西瓜茎"
+    PUMPKIN_STEM: "南瓜茎"
+    SUGAR_CANE: "甘蔗"
+    CACTUS: "仙人掌"
+    BAMBOO: "竹子"
+    BAMBOO_SAPLING: "竹笋"
+    SWEET_BERRY_BUSH: "甜浆果丛"
+    CAVE_VINES: "洞穴藤蔓"
+    CAVE_VINES_PLANT: "洞穴藤蔓植株"
+    KELP: "海带"
+    KELP_PLANT: "海带植株"
+    SEA_PICKLE: "海泡菜"
+    NETHER_WART: "下界疣"
+    CHORUS_FLOWER: "紫颂花"
+    COCOA: "可可"
+    BROWN_MUSHROOM: "棕色蘑菇"
+    RED_MUSHROOM: "红色蘑菇"
+    OAK_SAPLING: "橡树树苗"
+    BIRCH_SAPLING: "白桦树苗"
+    SPRUCE_SAPLING: "云杉树苗"
+    JUNGLE_SAPLING: "丛林树苗"
+    ACACIA_SAPLING: "金合欢树苗"
+    DARK_OAK_SAPLING: "深色橡树树苗"
+    MANGROVE_PROPAGULE: "红树胎生苗"
+    CHERRY_SAPLING: "樱花树苗"
+
+  ingredients:
+    hint: "§7番茄和洋葱种在耕地上；稻米种在静止的水源里。"
+    note: "§8番茄可生吃：2 饥饿，10% 概率获得 10 秒饥饿。"
+
+  foods:
+    page1: |-
+      §a番茄沙拉
+      §7配方: 碗 + 2 个番茄
+      §7饥饿 4 · 饱和 4
+      §7效果: 生命恢复 6 秒
+      §6蔬菜面包
+      §7配方: 面包 + 番茄 + 洋葱
+      §7饥饿 7 · 饱和 6
+      §7效果: 伤害吸收 15 秒
+    page2: |-
+      §6肉三明治
+      §7配方: 面包 + 熟肉 + 番茄 + 洋葱
+      §7饥饿 8 · 饱和 7
+      §7效果: 抗性提升 10 秒 + 力量 8 秒
+      §6牛肉炖饭
+      §7配方: 碗 + 熟肉 + 稻米
+      §7饥饿 10 · 饱和 8
+      §7效果: 生命恢复 10 秒 + 饱和 3 秒
+    page3: |-
+      §6咖啡
+      §7配方: 玻璃瓶 + 可可豆 + 糖
+      §7饥饿 3 · 饱和 3
+      §7效果: 解除冻结 + 速度 45 秒 + 夜视 60 秒
+      §a草本茶
+      §7配方: 玻璃瓶 + 任意花
+      §7饥饿 3 · 饱和 3
+      §7效果: 解除冻结 + 生命恢复 8 秒 + 生命提升 30 秒
+      §8花: 蒲公英、虞美人、蓝花、兰花、绒球葱、矢车菊、雏菊
+    page4: |-
+      §d能量饮料
+      §7配方: 玻璃瓶 + 糖 + 红石粉 + 荧石粉
+      §7饥饿 2 · 饱和 2
+      §7效果: 速度 II 25 秒 + 急迫 II 25 秒
+      §c热巧克力
+      §7配方: 玻璃瓶 + 可可豆 + 牛奶桶
+      §7饥饿 5 · 饱和 5
+      §7效果: 解除冻结 + 抗性提升 20 秒 + 伤害吸收 II 30 秒
 
   migration:
     SPRING: "开花草地和森林中有更多的绵羊、蜜蜂和兔子。"
@@ -851,6 +951,12 @@ items:
       lore_1: "&7右键查看日历"
       lore_2: "&7事件和即将到来的天气"
 
+  bundle:
+    crop_bundle:
+      name: "&a特殊作物包"
+    food_bundle:
+      name: "&6季节食物包"
+
 clock:
   use:
     header: "&6[季节钟]"
@@ -1060,3 +1166,20 @@ month:
   october: "10月"
   november: "11月"
   december: "12月"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§a开启"
+      "off": "§c关闭"
+    hint: "§8左键: 合成表 | 右键: 开关"
+  msg:
+    no_permission: "§c你没有权限使用此命令。"
+    disabled: "§cSeasonCraft 已在 config.yml 中禁用。"
+    only_players: "§c此命令只能由玩家使用。"
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"
+  recipe:
+    workbench: "§6工作台"
+    result: "§7成品"
+    back: "§7左键返回 SeasonCraft"
+    next: "§7左键查看下一个配方"

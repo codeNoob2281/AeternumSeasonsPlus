@@ -15,8 +15,10 @@ import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.loot.LootTable;
+import org.bukkit.Sound;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -109,6 +111,8 @@ public final class FoodRecipeBookLoot implements Listener {
             String base = "guide_food.";
             meta.setTitle(this.trPlayerOrServer(player, base + "title"));
             meta.setAuthor(this.trPlayerOrServer(player, base + "author"));
+            // 22002: 材质包中的食物配方书专用封面
+            meta.setCustomModelData(22002);
             BookPaginator paginator = new BookPaginator();
             String page1 = this.normalizeForPaginator(this.trPlayerOrServer(player, base + "page1"));
             String page2 = this.normalizeForPaginator(this.trPlayerOrServer(player, base + "page2"));
@@ -197,5 +201,19 @@ public final class FoodRecipeBookLoot implements Listener {
                 }
             }
         }
+    }
+
+    /**
+     * 立即发放食物配方书：优先放入背包，放不下则掉落在玩家脚下。
+     * 用于 /seasonguide food 主动索取，不依赖战利品箱随机掉落。
+     */
+    public boolean giveGuideNow(Player player) {
+        ItemStack book = this.buildRecipeBook(player);
+        Map<Integer, ItemStack> leftover = player.getInventory().addItem(book);
+        if (!leftover.isEmpty()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), book);
+        }
+        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.1F);
+        return true;
     }
 }

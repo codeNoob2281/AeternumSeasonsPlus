@@ -7,8 +7,8 @@
 #     构建并创建对应的 Release，Release 正文列出「上一个 tag .. 当前 tag」之间的所有提交。
 #
 # 行为：
-#   1. build 作业：Maven + JDK 25 构建，产物上传为 workflow artifact。
-#   2. release 作业（仅 tag push）：下载产物，生成两个 tag 之间的提交清单，创建 Release 并附 jar。
+#   1. build 作业：Maven + JDK 25 构建插件，Python 重建材质包，产物分别上传为 workflow artifact。
+#   2. release 作业（仅 tag push）：下载产物，生成两个 tag 之间的提交清单，创建 Release 并附 jar + 材质包。
 #   3. 版本降级检测（仅 master 分支 push）：pom 版本低于远端最新的 *-release tag 时构建失败。
 #      （GitHub.com 不支持 pre-receive hook，无法在 push 时真正拒绝降级提交，只能在 CI 阶段拦截。）
 name: Build & Release
@@ -83,6 +83,16 @@ jobs:
           path: target/AeternumSeasons-*.jar
           if-no-files-found: error
 
+      - name: Build resource packs
+        run: python3 scripts/build-packs.py
+
+      - name: Upload resource packs
+        uses: actions/upload-artifact@v4
+        with:
+          name: aeternum-seasons-packs
+          path: dist/
+          if-no-files-found: error
+
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/')
@@ -97,6 +107,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: aeternum-seasons-jar
+
+      - name: Download resource packs
+        uses: actions/download-artifact@v4
+        with:
+          name: aeternum-seasons-packs
+          path: dist
 
       - name: Generate release notes (commits between last two tags)
         env:
@@ -130,7 +146,10 @@ jobs:
             echo "Release $TAG already exists; skipping."
             exit 0
           fi
-          gh release create "$TAG" AeternumSeasons-*.jar \
+          gh release create "$TAG" \
+            AeternumSeasons-*.jar \
+            dist/*.zip \
+            dist/packs/*.mcpack \
             --repo "$GITHUB_REPOSITORY" \
             --title "AeternumSeasons ${TAG}" \
             --notes-file release-notes.md

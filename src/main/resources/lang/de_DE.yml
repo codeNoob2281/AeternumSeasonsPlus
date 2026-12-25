@@ -1075,3 +1075,15 @@ month:
   october: "Oktober"
   november: "November"
   december: "Dezember"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§aAN"
+      "off": "§cAUS"
+    hint: "§8Linksklick: Rezepte | Rechtsklick: Umschalten"
+  msg:
+    no_permission: "§cDu hast keine Berechtigung für diesen Befehl."
+    disabled: "§cSeasonCraft ist in der config.yml deaktiviert."
+    only_players: "§cDieser Befehl kann nur von einem Spieler verwendet werden."
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"

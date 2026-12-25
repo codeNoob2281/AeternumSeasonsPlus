@@ -1074,3 +1074,15 @@ month:
   october: "październik"
   november: "listopad"
   december: "grudzień"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§aWŁĄCZONE"
+      "off": "§cWYŁĄCZONE"
+    hint: "§8Lewy klik: Przepis | Prawy klik: Przełącz"
+  msg:
+    no_permission: "§cNie masz uprawnień do użycia tej komendy."
+    disabled: "§cSeasonCraft jest wyłączony w config.yml."
+    only_players: "§cTa komenda może być używana tylko przez gracza."
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"

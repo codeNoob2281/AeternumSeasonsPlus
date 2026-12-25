@@ -1,0 +1,1243 @@
+{
+  "format_version": 2,
+  "items": {
+    "minecraft:oak_sapling": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_apple_sapling"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_apple_sapling",
+        "model": "aeternumseasons:farming/apple_sapling"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_apple_sapling"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_apple_sapling_legacy",
+        "custom_model_data": 20101
+      }
+    ],
+    "minecraft:jungle_sapling": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_banana_sapling"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_banana_sapling",
+        "model": "aeternumseasons:farming/banana_sapling"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_banana_sapling"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_banana_sapling_legacy",
+        "custom_model_data": 20102
+      }
+    ],
+    "minecraft:glow_berries": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_grape_cutting"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_cutting",
+        "model": "aeternumseasons:farming/grape_cutting"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_grape_cutting"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_cutting_legacy",
+        "custom_model_data": 20103
+      }
+    ],
+    "minecraft:wheat_seeds": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_tomato_seed"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_seed",
+        "model": "aeternumseasons:farming/tomato_seed"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_tomato_seed"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_seed_legacy",
+        "custom_model_data": 20104
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_rice_seed"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_rice_seed",
+        "model": "aeternumseasons:farming/rice_seed"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_rice_seed"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_rice_seed_legacy",
+        "custom_model_data": 20105
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_herb_seed"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herb_seed",
+        "model": "aeternumseasons:farming/herb_seed"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_herb_seed"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herb_seed_legacy",
+        "custom_model_data": 20106
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_onion"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_onion_cmd2302",
+        "custom_model_data": 2302
+      }
+    ],
+    "minecraft:apple": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_banana"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_banana",
+        "model": "aeternumseasons:farming/banana"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_banana"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_banana_legacy",
+        "custom_model_data": 20107
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_grape"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape",
+        "model": "aeternumseasons:farming/grape"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_grape"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_legacy",
+        "custom_model_data": 20108
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_tomato"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato",
+        "model": "aeternumseasons:farming/tomato"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_tomato"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_legacy",
+        "custom_model_data": 20109
+      }
+    ],
+    "minecraft:potato": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_onion"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_onion",
+        "model": "aeternumseasons:farming/onion"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_onion"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_onion_legacy",
+        "custom_model_data": 20110
+      }
+    ],
+    "minecraft:wheat": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_rice"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_rice",
+        "model": "aeternumseasons:farming/rice"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_rice"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_rice_legacy",
+        "custom_model_data": 20111
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_herbs"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herbs",
+        "model": "aeternumseasons:farming/herbs"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_herbs"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herbs_legacy",
+        "custom_model_data": 20112
+      }
+    ],
+    "minecraft:bread": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_beef_sandwich"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_beef_sandwich",
+        "model": "aeternumseasons:farming/beef_sandwich"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_beef_sandwich"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_beef_sandwich_legacy",
+        "custom_model_data": 20113
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_chicken_sandwich"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_chicken_sandwich",
+        "model": "aeternumseasons:farming/chicken_sandwich"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_chicken_sandwich"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_chicken_sandwich_legacy",
+        "custom_model_data": 20114
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_fish_sandwich"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_fish_sandwich",
+        "model": "aeternumseasons:farming/fish_sandwich"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_fish_sandwich"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_fish_sandwich_legacy",
+        "custom_model_data": 20115
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_banana_bread"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_banana_bread",
+        "model": "aeternumseasons:farming/banana_bread"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_banana_bread"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_banana_bread_legacy",
+        "custom_model_data": 20124
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_vegetable_bread"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_vegetable_bread_cmd2305",
+        "custom_model_data": 2305
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_meat_sandwich"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_meat_sandwich_cmd2306",
+        "custom_model_data": 2306
+      }
+    ],
+    "minecraft:mushroom_stew": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_tomato_onion_salad"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_onion_salad",
+        "model": "aeternumseasons:farming/tomato_onion_salad"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_tomato_onion_salad"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_onion_salad_legacy",
+        "custom_model_data": 20116
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_beef_rice_stew"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_beef_rice_stew",
+        "model": "aeternumseasons:farming/beef_rice_stew"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_beef_rice_stew"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_beef_rice_stew_legacy",
+        "custom_model_data": 20117
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_chicken_rice_stew"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_chicken_rice_stew",
+        "model": "aeternumseasons:farming/chicken_rice_stew"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_chicken_rice_stew"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_chicken_rice_stew_legacy",
+        "custom_model_data": 20118
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_fish_rice_stew"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_fish_rice_stew",
+        "model": "aeternumseasons:farming/fish_rice_stew"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_fish_rice_stew"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_fish_rice_stew_legacy",
+        "custom_model_data": 20119
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_onion_soup"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_onion_soup",
+        "model": "aeternumseasons:farming/onion_soup"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_onion_soup"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_onion_soup_legacy",
+        "custom_model_data": 20120
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_tomato_soup"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_soup",
+        "model": "aeternumseasons:farming/tomato_soup"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_tomato_soup"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_soup_legacy",
+        "custom_model_data": 20121
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_vegetable_rice"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_vegetable_rice",
+        "model": "aeternumseasons:farming/vegetable_rice"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_vegetable_rice"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_vegetable_rice_legacy",
+        "custom_model_data": 20122
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_fruit_salad"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_fruit_salad",
+        "model": "aeternumseasons:farming/fruit_salad"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_fruit_salad"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_fruit_salad_legacy",
+        "custom_model_data": 20123
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_tomato_salad"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_salad_cmd2304",
+        "custom_model_data": 2304
+      }
+    ],
+    "minecraft:honey_bottle": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_grape_jam"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_jam",
+        "model": "aeternumseasons:farming/grape_jam"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_grape_jam"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_jam_legacy",
+        "custom_model_data": 20125
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_coffee"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_coffee_cmd2310",
+        "custom_model_data": 2310
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_herbal_tea"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herbal_tea_cmd2311",
+        "custom_model_data": 2311
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_energy_drink"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_energy_drink_cmd2312",
+        "custom_model_data": 2312
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_hot_chocolate"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_hot_chocolate_cmd2313",
+        "custom_model_data": 2313
+      }
+    ],
+    "minecraft:cooked_beef": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_meat_vegetable_skewer"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_meat_vegetable_skewer",
+        "model": "aeternumseasons:farming/meat_vegetable_skewer"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_meat_vegetable_skewer"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_meat_vegetable_skewer_legacy",
+        "custom_model_data": 20126
+      }
+    ],
+    "minecraft:potion": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_herb_tea"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herb_tea",
+        "model": "aeternumseasons:farming/herb_tea"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_herb_tea"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herb_tea_legacy",
+        "custom_model_data": 20127
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_grape_tea"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_tea",
+        "model": "aeternumseasons:farming/grape_tea"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_grape_tea"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_tea_legacy",
+        "custom_model_data": 20128
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_grape_juice"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_juice",
+        "model": "aeternumseasons:farming/grape_juice"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_grape_juice"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_grape_juice_legacy",
+        "custom_model_data": 20129
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_apple_juice"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_apple_juice",
+        "model": "aeternumseasons:farming/apple_juice"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_apple_juice"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_apple_juice_legacy",
+        "custom_model_data": 20130
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_banana_smoothie"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_banana_smoothie",
+        "model": "aeternumseasons:farming/banana_smoothie"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_banana_smoothie"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_banana_smoothie_legacy",
+        "custom_model_data": 20131
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_herb_apple_infusion"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herb_apple_infusion",
+        "model": "aeternumseasons:farming/herb_apple_infusion"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_herb_apple_infusion"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_herb_apple_infusion_legacy",
+        "custom_model_data": 20132
+      }
+    ],
+    "minecraft:paper": [
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_0",
+        "model": "aeternumseasons:farming/plants/apple_0"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_0_legacy",
+        "custom_model_data": 21000
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_1",
+        "model": "aeternumseasons:farming/plants/apple_1"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_1_legacy",
+        "custom_model_data": 21001
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_2",
+        "model": "aeternumseasons:farming/plants/apple_2"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_2_legacy",
+        "custom_model_data": 21002
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_3",
+        "model": "aeternumseasons:farming/plants/apple_3"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_3_legacy",
+        "custom_model_data": 21003
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_4",
+        "model": "aeternumseasons:farming/plants/apple_4"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_4_legacy",
+        "custom_model_data": 21004
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_5"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_5",
+        "model": "aeternumseasons:farming/plants/apple_5"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_apple_5"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_apple_5_legacy",
+        "custom_model_data": 21005
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_0",
+        "model": "aeternumseasons:farming/plants/banana_0"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_0_legacy",
+        "custom_model_data": 21100
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_1",
+        "model": "aeternumseasons:farming/plants/banana_1"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_1_legacy",
+        "custom_model_data": 21101
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_2",
+        "model": "aeternumseasons:farming/plants/banana_2"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_2_legacy",
+        "custom_model_data": 21102
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_3",
+        "model": "aeternumseasons:farming/plants/banana_3"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_3_legacy",
+        "custom_model_data": 21103
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_4",
+        "model": "aeternumseasons:farming/plants/banana_4"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_4_legacy",
+        "custom_model_data": 21104
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_5"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_5",
+        "model": "aeternumseasons:farming/plants/banana_5"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_banana_5"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_banana_5_legacy",
+        "custom_model_data": 21105
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_0",
+        "model": "aeternumseasons:farming/plants/grape_0"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_0_legacy",
+        "custom_model_data": 21200
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_1",
+        "model": "aeternumseasons:farming/plants/grape_1"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_1_legacy",
+        "custom_model_data": 21201
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_2",
+        "model": "aeternumseasons:farming/plants/grape_2"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_2_legacy",
+        "custom_model_data": 21202
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_3",
+        "model": "aeternumseasons:farming/plants/grape_3"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_3_legacy",
+        "custom_model_data": 21203
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_4",
+        "model": "aeternumseasons:farming/plants/grape_4"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_4_legacy",
+        "custom_model_data": 21204
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_5"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_5",
+        "model": "aeternumseasons:farming/plants/grape_5"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_grape_5"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_grape_5_legacy",
+        "custom_model_data": 21205
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_0",
+        "model": "aeternumseasons:farming/plants/tomato_0"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_0_legacy",
+        "custom_model_data": 21300
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_1",
+        "model": "aeternumseasons:farming/plants/tomato_1"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_1_legacy",
+        "custom_model_data": 21301
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_2",
+        "model": "aeternumseasons:farming/plants/tomato_2"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_2_legacy",
+        "custom_model_data": 21302
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_3",
+        "model": "aeternumseasons:farming/plants/tomato_3"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_3_legacy",
+        "custom_model_data": 21303
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_4",
+        "model": "aeternumseasons:farming/plants/tomato_4"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_4_legacy",
+        "custom_model_data": 21304
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_5"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_5",
+        "model": "aeternumseasons:farming/plants/tomato_5"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_tomato_5"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_tomato_5_legacy",
+        "custom_model_data": 21305
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_0",
+        "model": "aeternumseasons:farming/plants/onion_0"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_0_legacy",
+        "custom_model_data": 21400
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_1",
+        "model": "aeternumseasons:farming/plants/onion_1"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_1_legacy",
+        "custom_model_data": 21401
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_2",
+        "model": "aeternumseasons:farming/plants/onion_2"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_2_legacy",
+        "custom_model_data": 21402
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_3",
+        "model": "aeternumseasons:farming/plants/onion_3"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_3_legacy",
+        "custom_model_data": 21403
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_4",
+        "model": "aeternumseasons:farming/plants/onion_4"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_onion_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_onion_4_legacy",
+        "custom_model_data": 21404
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_0",
+        "model": "aeternumseasons:farming/plants/rice_0"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_0_legacy",
+        "custom_model_data": 21500
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_1",
+        "model": "aeternumseasons:farming/plants/rice_1"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_1_legacy",
+        "custom_model_data": 21501
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_2",
+        "model": "aeternumseasons:farming/plants/rice_2"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_2_legacy",
+        "custom_model_data": 21502
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_3",
+        "model": "aeternumseasons:farming/plants/rice_3"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_3_legacy",
+        "custom_model_data": 21503
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_4",
+        "model": "aeternumseasons:farming/plants/rice_4"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_rice_4"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_rice_4_legacy",
+        "custom_model_data": 21504
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_herbs_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_0",
+        "model": "aeternumseasons:farming/plants/herbs_0"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_herbs_0"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_0_legacy",
+        "custom_model_data": 21600
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_herbs_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_1",
+        "model": "aeternumseasons:farming/plants/herbs_1"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_herbs_1"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_1_legacy",
+        "custom_model_data": 21601
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_herbs_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_2",
+        "model": "aeternumseasons:farming/plants/herbs_2"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_herbs_2"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_2_legacy",
+        "custom_model_data": 21602
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_plants_herbs_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_3",
+        "model": "aeternumseasons:farming/plants/herbs_3"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_plants_herbs_3"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_plants_herbs_3_legacy",
+        "custom_model_data": 21603
+      }
+    ],
+    "minecraft:beetroot_seeds": [
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_tomato"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_tomato_cmd2301",
+        "custom_model_data": 2301
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_rice_seed"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_rice_seed_cmd2303",
+        "custom_model_data": 2303
+      }
+    ],
+    "minecraft:rabbit_stew": [
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_beef_rice_stew"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_beef_rice_stew_cmd2307",
+        "custom_model_data": 2307
+      }
+    ]
+  }
+}

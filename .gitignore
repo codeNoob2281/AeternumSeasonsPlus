@@ -1,6 +1,18 @@
 # Build output
 target/
 
+# Generated resource-pack artifacts (rebuild with scripts/build-packs.sh)
+# Sources live unpacked under resource-packs/ and ARE tracked.
+dist/
+*.jar
+*.mcpack
+AeternumSeasons-Farming.zip
+Geyser-Farming-2.0.zip
+
+# Python helper cache
+__pycache__/
+*.pyc
+
 # IDE
 .idea/
 *.iml

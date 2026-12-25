@@ -39,6 +39,7 @@ import java.util.EnumSet;
  * <ul>
  *     <li>注册霜核（积雪球）与守卫核心（海晶碎片/紫水晶）的合成配方，并在合成预览时写入名称、描述与持久化标签；</li>
  *     <li>玩家手持对应核心右击雪傀儡/铁傀儡即可将其升级为“霜缚/守卫”傀儡（受每区块数量上限约束）；</li>
+ *     <li>霜核与守卫核心可分别通过 {@link #setFrostEnabled(boolean)} / {@link #setGuardianEnabled(boolean)} 独立启停；</li>
  *     <li>{@link #run()} 定时按季节调整已升级傀儡的最大生命值；冬季更耐打；</li>
  *     <li>监听伤害事件：守卫傀儡冬季伤害更高、夏季附加点燃；霜缚傀儡免疫环境伤害、雪球攻击附带减速。</li>
  * </ul>
@@ -54,6 +55,8 @@ public final class GolemUpgrades implements Listener, Runnable {
     private final NamespacedKey guardianCoreTagKey;
     private final NamespacedKey golemTypeKey;
     private BukkitTask task;
+    private boolean frostEnabled;
+    private boolean guardianEnabled;
 
     public GolemUpgrades(AeternumSeasonsPlugin plugin, SeasonService seasons) {
         super();
@@ -67,21 +70,62 @@ public final class GolemUpgrades implements Listener, Runnable {
     }
 
     /**
-     * 向服务器注册事件监听器与合成配方，并启动周期任务。
+     * 独立启用或停用霜核：注册/移除霜核配方，并同步该核心对应的傀儡升级逻辑。
      */
-    public void register() {
-        Bukkit.getPluginManager().registerEvents(this, this.plugin);
-        this.registerRecipes();
-        this.task = Bukkit.getScheduler().runTaskTimer(this.plugin, this, 40L, 40L);
+    public void setFrostEnabled(boolean enabled) {
+        if (this.frostEnabled == enabled) {
+            return;
+        }
+        this.frostEnabled = enabled;
+        if (enabled) {
+            this.registerFrostCoreRecipe();
+        } else {
+            Bukkit.removeRecipe(this.frostCoreRecipeKey);
+        }
+        this.syncRuntime();
+    }
+
+    /**
+     * 独立启用或停用守卫核心：注册/移除守卫核心配方，并同步该核心对应的傀儡升级逻辑。
+     */
+    public void setGuardianEnabled(boolean enabled) {
+        if (this.guardianEnabled == enabled) {
+            return;
+        }
+        this.guardianEnabled = enabled;
+        if (enabled) {
+            this.registerGuardianCoreRecipe();
+        } else {
+            Bukkit.removeRecipe(this.guardianCoreRecipeKey);
+        }
+        this.syncRuntime();
+    }
+
+    /**
+     * 只要至少一个核心启用，就保持事件监听器与周期任务处于注册状态；两者都停用时一并注销。
+     */
+    private void syncRuntime() {
+        boolean anyEnabled = this.frostEnabled || this.guardianEnabled;
+        if (anyEnabled && this.task == null) {
+            Bukkit.getPluginManager().registerEvents(this, this.plugin);
+            this.task = Bukkit.getScheduler().runTaskTimer(this.plugin, this, 40L, 40L);
+        } else if (!anyEnabled && this.task != null) {
+            HandlerList.unregisterAll(this);
+            this.task.cancel();
+            this.task = null;
+        }
     }
 
     /**
      * 注销事件监听器、停止周期任务并移除已注册的合成配方。
      */
     public void unregister() {
+        this.frostEnabled = false;
+        this.guardianEnabled = false;
         HandlerList.unregisterAll(this);
         if (this.task != null) {
             this.task.cancel();
+            this.task = null;
         }
 
         Bukkit.removeRecipe(this.frostCoreRecipeKey);
@@ -149,18 +193,22 @@ public final class GolemUpgrades implements Listener, Runnable {
     }
 
     /**
-     * 注册霜核与守卫核心的合成配方。
+     * 注册霜核的合成配方。
      */
-    private void registerRecipes() {
-        ItemStack dummy = new ItemStack(Material.SNOWBALL);
-        ShapedRecipe recipe = new ShapedRecipe(this.frostCoreRecipeKey, dummy);
+    private void registerFrostCoreRecipe() {
+        ShapedRecipe recipe = new ShapedRecipe(this.frostCoreRecipeKey, new ItemStack(Material.SNOWBALL));
         recipe.shape(new String[]{"SIS", "IBI", "SIS"});
         recipe.setIngredient('S', Material.SNOW_BLOCK);
         recipe.setIngredient('I', Material.PACKED_ICE);
         recipe.setIngredient('B', Material.HEART_OF_THE_SEA);
         Bukkit.addRecipe(recipe);
-        dummy = new ItemStack(Material.PRISMARINE_CRYSTALS);
-        recipe = new ShapedRecipe(this.guardianCoreRecipeKey, dummy);
+    }
+
+    /**
+     * 注册守卫核心的合成配方。
+     */
+    private void registerGuardianCoreRecipe() {
+        ShapedRecipe recipe = new ShapedRecipe(this.guardianCoreRecipeKey, new ItemStack(Material.PRISMARINE_CRYSTALS));
         recipe.shape(new String[]{"IBI", "BGB", "IBI"});
         recipe.setIngredient('I', Material.IRON_BLOCK);
         recipe.setIngredient('B', Material.IRON_INGOT);
@@ -179,8 +227,8 @@ public final class GolemUpgrades implements Listener, Runnable {
             if (recipe instanceof ShapedRecipe) {
                 ShapedRecipe shaped = (ShapedRecipe) recipe;
                 NamespacedKey recipeKey = shaped.getKey();
-                boolean frost = this.frostCoreRecipeKey.equals(recipeKey);
-                boolean guardian = this.guardianCoreRecipeKey.equals(recipeKey);
+                boolean frost = this.frostEnabled && this.frostCoreRecipeKey.equals(recipeKey);
+                boolean guardian = this.guardianEnabled && this.guardianCoreRecipeKey.equals(recipeKey);
                 if (frost || guardian) {
                     ItemStack[] matrix = event.getInventory().getMatrix();
                     if (matrix != null) {
@@ -273,8 +321,8 @@ public final class GolemUpgrades implements Listener, Runnable {
             Player player = event.getPlayer();
             Entity clicked = event.getRightClicked();
             ItemStack item = player.getInventory().getItemInMainHand();
-            boolean frostCore = this.isFrostCore(item);
-            boolean guardianCore = this.isGuardianCore(item);
+            boolean frostCore = this.frostEnabled && this.isFrostCore(item);
+            boolean guardianCore = this.guardianEnabled && this.isGuardianCore(item);
             if (frostCore || guardianCore) {
                 if (clicked instanceof Snowman) {
                     Snowman snow = (Snowman) clicked;
@@ -455,7 +503,7 @@ public final class GolemUpgrades implements Listener, Runnable {
             for (LivingEntity entity : world.getLivingEntities()) {
                 GolemType type = this.getGolemType(entity);
                 if (type != null) {
-                    if (type == GolemUpgrades.GolemType.FROSTBOUND && entity instanceof Snowman) {
+                    if (this.frostEnabled && type == GolemUpgrades.GolemType.FROSTBOUND && entity instanceof Snowman) {
                         Snowman snow = (Snowman) entity;
                         double mul = season == Season.WINTER ? frostWinMul : frostOtherMul;
                         this.setMaxHealth(snow, frostBase * mul);
@@ -463,7 +511,7 @@ public final class GolemUpgrades implements Listener, Runnable {
                         if (max != null && snow.getHealth() > max.getBaseValue()) {
                             snow.setHealth(max.getBaseValue());
                         }
-                    } else if (type == GolemUpgrades.GolemType.GUARDIAN && entity instanceof IronGolem) {
+                    } else if (this.guardianEnabled && type == GolemUpgrades.GolemType.GUARDIAN && entity instanceof IronGolem) {
                         IronGolem iron = (IronGolem) entity;
                         double mul = season == Season.WINTER ? guardWinMul : (double) 1.0F;
                         this.setMaxHealth(iron, guardBase * mul);
@@ -490,7 +538,7 @@ public final class GolemUpgrades implements Listener, Runnable {
             GolemType type = this.getGolemType(damager);
             if (type != null) {
                 Season season = this.resolveCurrentSeason();
-                if (type == GolemUpgrades.GolemType.GUARDIAN && damager instanceof IronGolem) {
+                if (this.guardianEnabled && type == GolemUpgrades.GolemType.GUARDIAN && damager instanceof IronGolem) {
                     double baseMult = this.plugin.getConfig().getDouble("golems.guardian.base_damage_multiplier", 1.2);
                     double winterMult = this.plugin.getConfig().getDouble("golems.guardian.winter_damage_multiplier", 1.8);
                     double mult = baseMult;
@@ -527,7 +575,7 @@ public final class GolemUpgrades implements Listener, Runnable {
             ProjectileSource src = snowball.getShooter();
             if (src instanceof Snowman snow) {
                 GolemType type = this.getGolemType(snow);
-                if (type == GolemUpgrades.GolemType.FROSTBOUND) {
+                if (this.frostEnabled && type == GolemUpgrades.GolemType.FROSTBOUND) {
                     Entity entity = event.getEntity();
                     if (entity instanceof LivingEntity) {
                         LivingEntity target = (LivingEntity) entity;
@@ -559,7 +607,7 @@ public final class GolemUpgrades implements Listener, Runnable {
             Season season = this.resolveCurrentSeason();
             if (entity instanceof Snowman) {
                 Snowman snow = (Snowman) entity;
-                if (type == GolemUpgrades.GolemType.FROSTBOUND) {
+                if (this.frostEnabled && type == GolemUpgrades.GolemType.FROSTBOUND) {
                     EnumSet<EntityDamageEvent.DamageCause> envCauses = EnumSet.of(DamageCause.FIRE, DamageCause.FIRE_TICK, DamageCause.LAVA, DamageCause.HOT_FLOOR, DamageCause.DROWNING, DamageCause.FREEZE, DamageCause.MELTING);
                     if (envCauses.contains(event.getCause())) {
                         event.setCancelled(true);
@@ -573,7 +621,7 @@ public final class GolemUpgrades implements Listener, Runnable {
 
             if (entity instanceof IronGolem) {
                 IronGolem iron = (IronGolem) entity;
-                if (type == GolemUpgrades.GolemType.GUARDIAN) {
+                if (this.guardianEnabled && type == GolemUpgrades.GolemType.GUARDIAN) {
                     if (season != Season.SUMMER) {
                         return;
                     }

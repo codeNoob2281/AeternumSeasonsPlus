@@ -52,6 +52,13 @@ cmd:
       active: "&aStatus: &fActive&7, &e{days}&7 day(s) remaining."
       inactive: "&7Status: &fInactive"
 
+  seasonfood:
+    no_permission: "&cYou don't have permission to use this command."
+    usage: "&eUsage: /{label} give <crop_buddle|food_buddle>"
+    unknown_bundle: "&cUnknown bundle type &e{type}&c. Available: &f{types}"
+    disabled: "&cThe seasonal food feature is disabled in config.yml."
+    given: "&aReceived {name}&a."
+
   season:
     no_permission: "&cYou don't have permission to use this command."
 
@@ -280,11 +287,13 @@ guide:
   current: "Current Season: {season}"
 
   # Primer párrafo del libro
-  intro: "This guide summarizes the weather, events, crops, and animal migration for each season."
+  intro: "This guide summarizes the weather, events, crops, foods, and animal migration for each season."
 
   section:
     events: "§0Seasonal Events"
     crops: "§0Crops by Season"
+    ingredients: "§0Seasonal Ingredients"
+    foods: "§0Seasonal Foods"
     migration: "§0Animal Migration"
     stables: "Stables and Barns"
     weather: "§0Typical Weather"
@@ -464,11 +473,11 @@ guide:
     new_year: "§eNew Year§7: A new year begins — fireworks and gifts."
     nether_fishing_derby: "§cNether Fishing Derby§7: Fish in lava for special loot."
     piglin_market: "§6Piglin Market§7: Better barters for a while."
-    quartz_rush: "§fQuartz Rush§7: More quartz while mining."
+    quartz_rush: "§6Quartz Rush§7: More quartz while mining."
     fungus_bloom: "§dFungus Bloom§7: Crimson/Warped drop more."
     blaze_surge: "§6Blaze Surge§7: More blaze rods and tougher blazes."
     magma_tides: "§cMagma Tides§7: More magma cream… be careful."
-    ghast_alert: "§fGhast Alert§7: More ghasts and extra rewards."
+    ghast_alert: "§6Ghast Alert§7: More ghasts and extra rewards."
     wither_loose: "§4Wither Loose§7: A Wither is loose in the Nether — survive!"
     wither_skeleton_swarm: "§8Wither Skeleton Swarm§7: Stronger Wither Skeletons, better loot."
 
@@ -477,6 +486,97 @@ guide:
     SUMMER: "Watermelons, sugarcane, cactus, and heat-tolerant crops grow best."
     AUTUMN: "Pumpkins, mushrooms, and roots; ideal for large harvests and storage."
     WINTER: "Almost nothing grows outdoors; greenhouses allow continued cultivation."
+
+  crops_note: "§8Out-of-season crops still have a 10% growth chance; greenhouses allow continued growing."
+
+  toc:
+    title: "§0§lContents"
+    jump: "§8Click to go to page {page}"
+    events: "Events"
+    crops: "Crops"
+    ingredients: "Ingredients"
+    foods: "Foods"
+    migration: "Migration"
+    weather: "Weather"
+    stables: "Stables"
+    crafting: "Crafting"
+    dimensions: "Dimensions"
+
+  crop_name:
+    WHEAT: "Wheat"
+    CARROTS: "Carrots"
+    POTATOES: "Potatoes"
+    BEETROOTS: "Beetroots"
+    TORCHFLOWER_CROP: "Torchflower"
+    PITCHER_CROP: "Pitcher Plant"
+    MELON_STEM: "Melon Stem"
+    PUMPKIN_STEM: "Pumpkin Stem"
+    SUGAR_CANE: "Sugar Cane"
+    CACTUS: "Cactus"
+    BAMBOO: "Bamboo"
+    BAMBOO_SAPLING: "Bamboo Sapling"
+    SWEET_BERRY_BUSH: "Sweet Berry Bush"
+    CAVE_VINES: "Cave Vines"
+    CAVE_VINES_PLANT: "Cave Vines Plant"
+    KELP: "Kelp"
+    KELP_PLANT: "Kelp Plant"
+    SEA_PICKLE: "Sea Pickle"
+    NETHER_WART: "Nether Wart"
+    CHORUS_FLOWER: "Chorus Flower"
+    COCOA: "Cocoa"
+    BROWN_MUSHROOM: "Brown Mushroom"
+    RED_MUSHROOM: "Red Mushroom"
+    OAK_SAPLING: "Oak Sapling"
+    BIRCH_SAPLING: "Birch Sapling"
+    SPRUCE_SAPLING: "Spruce Sapling"
+    JUNGLE_SAPLING: "Jungle Sapling"
+    ACACIA_SAPLING: "Acacia Sapling"
+    DARK_OAK_SAPLING: "Dark Oak Sapling"
+    MANGROVE_PROPAGULE: "Mangrove Propagule"
+    CHERRY_SAPLING: "Cherry Sapling"
+
+  ingredients:
+    hint: "§7Tomatoes and onions grow on farmland; rice grows in still water."
+    note: "§8Tomato can be eaten raw: 2 hunger, 10% chance of 10s Hunger."
+
+  foods:
+    page1: |-
+      §aTomato Salad
+      §7Recipe: Bowl + 2 Tomato
+      §7Hunger 4 · Saturation 4
+      §7Effect: Regeneration 6s
+      §6Vegetable Bread
+      §7Recipe: Bread + Tomato + Onion
+      §7Hunger 7 · Saturation 6
+      §7Effect: Absorption 15s
+    page2: |-
+      §6Meat Sandwich
+      §7Recipe: Bread + cooked meat + Tomato + Onion
+      §7Hunger 8 · Saturation 7
+      §7Effect: Resistance 10s + Strength 8s
+      §6Beef Rice Stew
+      §7Recipe: Bowl + cooked meat + Rice
+      §7Hunger 10 · Saturation 8
+      §7Effect: Regeneration 10s + Saturation 3s
+    page3: |-
+      §6Coffee
+      §7Recipe: Glass Bottle + Cocoa Beans + Sugar
+      §7Hunger 3 · Saturation 3
+      §7Effect: Removes freezing + Speed 45s + Night Vision 60s
+      §aHerbal Tea
+      §7Recipe: Glass Bottle + any flower
+      §7Hunger 3 · Saturation 3
+      §7Effect: Removes freezing + Regeneration 8s + Health Boost 30s
+      §8Flower: dandelion, poppy, azure bluet, blue orchid, allium, cornflower, oxeye daisy
+    page4: |-
+      §dEnergy Drink
+      §7Recipe: Glass Bottle + Sugar + Redstone + Glowstone Dust
+      §7Hunger 2 · Saturation 2
+      §7Effect: Speed II 25s + Haste II 25s
+      §cHot Chocolate
+      §7Recipe: Glass Bottle + Cocoa Beans + Milk Bucket
+      §7Hunger 5 · Saturation 5
+      §7Effect: Removes freezing + Resistance 20s + Absorption II 30s
 
   migration:
     SPRING: "More sheep, bees, and rabbits in flowery meadows and forests."
@@ -854,6 +954,12 @@ items:
       lore_1: "&7Right click to see the calendar"
       lore_2: "&7events and upcoming weather"
 
+  bundle:
+    crop_bundle:
+      name: "&aSpecial Crop Bundle"
+    food_bundle:
+      name: "&6Seasonal Food Bundle"
+
 clock:
   use:
     header: "&6[Season Clock]"
@@ -1077,3 +1183,20 @@ month:
   october: "October"
   november: "November"
   december: "December"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§aON"
+      "off": "§cOFF"
+    hint: "§8Left-click: Recipes | Right-click: Toggle"
+  msg:
+    no_permission: "§cYou don't have permission to use this command."
+    disabled: "§cSeasonCraft is disabled in config.yml."
+    only_players: "§cThis command can only be used by a player."
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"
+  recipe:
+    workbench: "§6Crafting Table"
+    result: "§7Result"
+    back: "§7Left-click to return to SeasonCraft"
+    next: "§7Left-click for next recipe"

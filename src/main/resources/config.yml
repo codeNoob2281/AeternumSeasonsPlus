@@ -60,7 +60,8 @@ seasoncraft:
     lunar_lantern: true              # Farol lunar / Lunar lantern
     spring_bell: true                # Campana primavera / Spring bell
     advanced_composter: true         # Compostador avanzado / Advanced composter
-    golem_cores: true                # Núcleos de golem / Golem cores
+    frost_core: true                  # Receta: Núcleo invernal / Recipe: Frost core
+    guardian_core: true               # Receta: Núcleo guardián / Recipe: Guardian core
 
 heat_loot:
   enabled: true                      # Loot de calor / Heat loot enabled

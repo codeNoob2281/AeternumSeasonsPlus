@@ -142,6 +142,8 @@ public final class HeatWorldGuide implements Listener {
         } else {
             meta.setTitle(this.plugin.lang.tr(player, "guide_heat.book_title"));
             meta.setAuthor(this.plugin.lang.tr(player, "guide_heat.book_author"));
+            // 22004: 材质包中的炽热世界指南专用封面
+            meta.setCustomModelData(22004);
             BookPaginator paginator = new BookPaginator();
             boolean first = true;
 
@@ -167,5 +169,18 @@ public final class HeatWorldGuide implements Listener {
             book.setItemMeta(meta);
             return book;
         }
+    }
+
+    /**
+     * 强制发放炎热世界指南（不校验世界、不播放提示音），放不下则掉落在玩家脚下。
+     * 用于 /seasonguide heat 主动索取；同时标记已领取，避免再次自动发放。
+     */
+    public void giveGuideForce(Player player) {
+        ItemStack book = this.createGuideBook(player);
+        Map<Integer, ItemStack> leftover = player.getInventory().addItem(book);
+        if (!leftover.isEmpty()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), book);
+        }
+        this.setGuideFlag(player, true);
     }
 }

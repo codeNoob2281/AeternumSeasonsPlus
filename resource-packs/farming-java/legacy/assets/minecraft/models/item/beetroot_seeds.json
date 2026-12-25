@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/beetroot_seeds"},"overrides":[{"predicate":{"custom_model_data":2301},"model":"aeternumseasons:item/farming/tomato"},{"predicate":{"custom_model_data":2303},"model":"aeternumseasons:item/farming/rice_seed"}]}

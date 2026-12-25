@@ -60,7 +60,7 @@ import java.util.logging.Logger;
  *     季节事件、秋土/树冠绘制、动物迁徙、霜界与热界各自的监听/管理器、植物、快速落叶、村民覆盖、鱼笼、
  *     生物生成、牛棚、寒冷暴露、传送门、温度等；</li>
  *     <li>构造合成物品（靴子、火把、灯笼、铃铛、锄头、斧头、堆肥器、魔像升级等）与 {@link SeasonCraftCommand}，
- *     并注册各个命令（seasoncraft、season、seasonbiomefix、asevent、seasonguide）及其 Tab 补全；</li>
+ *     并注册各个命令（seasoncraft、season、seasonbiomefix、asevent、seasonguide、seasonfood）及其 Tab 补全；</li>
  *     <li>统一注册上述服务/监听器；随后按配置决定是否启用霜界、热界、季节食物；</li>
  *     <li>注册季节钟物品与（若存在）PlaceholderAPI 扩展 {@link AeternumPlaceholders}。</li>
  * </ol>
@@ -280,6 +280,10 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     private SeasonCraftCommand seasonCraft;
     /**
+     * 季节指南命令与首次入服发书监听。
+     */
+    private CmdSeasonGuide guideCommand;
+    /**
      * CustomCrops 是否已成功挂钩。
      */
     private boolean customCropsHooked = false;
@@ -325,6 +329,14 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
     public FrostWorldGuide getFrostWorldGuide() {
         return this.frostWorldGuide;
+    }
+
+    public HeatWorldGuide getHeatWorldGuide() {
+        return this.heatWorldGuide;
+    }
+
+    public FoodRecipeBookLoot getFoodRecipeBookLoot() {
+        return this.foodRecipeBookLoot;
     }
 
     /**
@@ -382,7 +394,7 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      *
      * <p>同时兼容新版 {@code SeasonFood} 布尔键与旧版 {@code features.season_foods.enabled} 键。</p>
      */
-    private boolean isSeasonFoodEnabled() {
+    public boolean isSeasonFoodEnabled() {
         return this.getConfig().contains("SeasonFood") ? this.getConfig().getBoolean("SeasonFood", true) : this.getConfig().getBoolean("features.season_foods.enabled", true);
     }
 
@@ -538,11 +550,8 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         EventCommand ecmd = new EventCommand(this, this.eventService);
         this.getCommand("asevent").setExecutor(ecmd);
         this.getCommand("asevent").setTabCompleter(ecmd);
-        CmdSeasonGuide guideCmd = new CmdSeasonGuide(this, this.lang, this.seasons);
-        if (this.getCommand("seasonguide") != null) {
-            this.getCommand("seasonguide").setExecutor(guideCmd);
-            this.getCommand("seasonguide").setTabCompleter(guideCmd);
-        }
+        this.registerGuideCommand();
+        this.registerSeasonFoodCommand();
 
         this.seasons.register();
         this.hud.register();
@@ -839,6 +848,11 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         if (this.seasonCraft != null) {
             HandlerList.unregisterAll(this.seasonCraft);
             this.seasonCraft = null;
+        }
+
+        if (this.guideCommand != null) {
+            HandlerList.unregisterAll(this.guideCommand);
+            this.guideCommand = null;
         }
 
         if (this.frostMobListener != null) {
@@ -1157,12 +1171,8 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
             seasonCmd.setTabCompleter(seasonCmdImpl);
         }
 
-        CmdSeasonGuide guideCmd = new CmdSeasonGuide(this, this.lang, this.seasons);
-        PluginCommand guide = this.getCommand("seasonguide");
-        if (guide != null) {
-            guide.setExecutor(guideCmd);
-            guide.setTabCompleter(guideCmd);
-        }
+        this.registerGuideCommand();
+        this.registerSeasonFoodCommand();
 
         EventCommand ecmd2 = new EventCommand(this, this.eventService);
         this.getCommand("asevent").setExecutor(ecmd2);
@@ -1282,6 +1292,37 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     public SeasonFoods getSeasonFoods() {
         return this.foods;
+    }
+
+    /**
+     * 注册 /seasonguide 命令与首次入服发书监听；重载时先注销旧监听，避免首次入服重复发书。
+     */
+    private void registerGuideCommand() {
+        if (this.guideCommand != null) {
+            HandlerList.unregisterAll(this.guideCommand);
+        }
+
+        CmdSeasonGuide guideCmd = new CmdSeasonGuide(this, this.lang, this.seasons);
+        this.guideCommand = guideCmd;
+        PluginCommand guide = this.getCommand("seasonguide");
+        if (guide != null) {
+            guide.setExecutor(guideCmd);
+            guide.setTabCompleter(guideCmd);
+        }
+
+        guideCmd.register();
+    }
+
+    /**
+     * 注册 /seasonfood 命令执行器与 Tab 补全器；plugin.yml 中缺少该命令时跳过。
+     */
+    private void registerSeasonFoodCommand() {
+        PluginCommand seasonFoodCmd = this.getCommand("seasonfood");
+        if (seasonFoodCmd != null) {
+            SeasonFoodCommand executor = new SeasonFoodCommand(this);
+            seasonFoodCmd.setExecutor(executor);
+            seasonFoodCmd.setTabCompleter(executor);
+        }
     }
 
     /**

@@ -1034,3 +1034,15 @@ month:
   october: "Tháng 10"
   november: "Tháng 11"
   december: "Tháng 12"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§aBẬT"
+      "off": "§cTẮT"
+    hint: "§8Chuột trái: Công thức | Chuột phải: Bật/tắt"
+  msg:
+    no_permission: "§cBạn không có quyền sử dụng lệnh này."
+    disabled: "§cSeasonCraft đã bị tắt trong config.yml."
+    only_players: "§cLệnh này chỉ có thể được sử dụng bởi người chơi."
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"

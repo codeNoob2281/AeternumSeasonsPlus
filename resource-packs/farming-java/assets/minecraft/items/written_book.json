@@ -1,0 +1,47 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 22001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/guide/season_guide"
+        }
+      },
+      {
+        "threshold": 22002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/guide/food_guide"
+        }
+      },
+      {
+        "threshold": 22003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/guide/frost_guide"
+        }
+      },
+      {
+        "threshold": 22004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/guide/heat_guide"
+        }
+      },
+      {
+        "threshold": 22005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/written_book"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/written_book"
+    }
+  }
+}

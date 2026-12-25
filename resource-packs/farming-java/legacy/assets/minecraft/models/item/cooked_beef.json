@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/cooked_beef"},"overrides":[{"predicate":{"custom_model_data":20126},"model":"aeternumseasons:item/farming/meat_vegetable_skewer"},{"predicate":{"custom_model_data":20127},"model":"aeternumseasons:item/legacy/cooked_beef"}]}

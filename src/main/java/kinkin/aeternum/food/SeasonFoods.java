@@ -31,6 +31,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.*;
+import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.FoodComponent;
 import org.bukkit.loot.LootTable;
@@ -90,8 +91,9 @@ public final class SeasonFoods implements Listener {
     private static final int CMD_ENERGY_DRINK = 2312;
     private static final int CMD_HOT_CHOCOLATE = 2313;
     private static final int CMD_CROP_DISPLAY_BASE = 990100;
-    private static final Set<String> DISH_IDS = new HashSet(Arrays.asList("tomato_salad", "vegetable_bread", "meat_sandwich", "beef_rice_stew", "coffee", "herbal_tea", "energy_drink", "hot_chocolate"));
-    private static final String[] RECIPE_KEYS = new String[]{"tomato_salad", "vegetable_bread", "meat_sandwich", "beef_rice_stew", "coffee", "herbal_tea", "energy_drink", "hot_chocolate"};
+    private static final Map<String, DishDefinition> DISH_DEFINITIONS = createDishDefinitions();
+    private static final Set<String> DISH_IDS = DISH_DEFINITIONS.keySet();
+    private static final int CROP_BUNDLE_SEED_AMOUNT = 16;
     private ItemStack tomatoProto;
     private ItemStack onionProto;
     private ItemStack riceProto;
@@ -109,10 +111,26 @@ public final class SeasonFoods implements Listener {
     private static final String[] RICE_VISUAL_MODELS = new String[]{"rice_seedling", "rice_stalk", "rice_young_top", "rice_ripe_top"};
 
     private void removeRecipes() {
-        for (String key : RECIPE_KEYS) {
+        for (String key : DISH_DEFINITIONS.keySet()) {
             Bukkit.removeRecipe(new NamespacedKey(this.plugin, key));
         }
 
+    }
+
+    /**
+     * 登记全部季节菜肴的底材与自定义模型数据；顺序即“季节食物包”中的排列顺序。
+     */
+    private static Map<String, DishDefinition> createDishDefinitions() {
+        Map<String, DishDefinition> definitions = new LinkedHashMap();
+        definitions.put(ID_TOMATO_SALAD, new DishDefinition(Material.MUSHROOM_STEW, CMD_TOMATO_SALAD));
+        definitions.put(ID_VEGETABLE_BREAD, new DishDefinition(Material.BREAD, CMD_VEGETABLE_BREAD));
+        definitions.put(ID_MEAT_SANDWICH, new DishDefinition(Material.BREAD, CMD_MEAT_SANDWICH));
+        definitions.put(ID_BEEF_RICE_STEW, new DishDefinition(Material.RABBIT_STEW, CMD_BEEF_RICE_STEW));
+        definitions.put(ID_COFFEE, new DishDefinition(Material.HONEY_BOTTLE, CMD_COFFEE));
+        definitions.put(ID_HERBAL_TEA, new DishDefinition(Material.HONEY_BOTTLE, CMD_HERBAL_TEA));
+        definitions.put(ID_ENERGY_DRINK, new DishDefinition(Material.HONEY_BOTTLE, CMD_ENERGY_DRINK));
+        definitions.put(ID_HOT_CHOCOLATE, new DishDefinition(Material.HONEY_BOTTLE, CMD_HOT_CHOCOLATE));
+        return Collections.unmodifiableMap(definitions);
     }
 
     public SeasonFoods(AeternumSeasonsPlugin plugin, LanguageManager lang) {
@@ -230,6 +248,45 @@ public final class SeasonFoods implements Listener {
         }
     }
 
+    /**
+     * 构建“特殊作物包”收纳袋：内含番茄、洋葱、稻米种子各 {@value #CROP_BUNDLE_SEED_AMOUNT} 个。
+     */
+    public ItemStack createCropBundle(Player player) {
+        ItemStack bundle = new ItemStack(Material.BUNDLE);
+        BundleMeta meta = (BundleMeta) bundle.getItemMeta();
+        if (meta == null) {
+            return bundle;
+        } else {
+            meta.setDisplayName(this.lang.tr(player, "items.bundle.crop_bundle.name"));
+            meta.addItem(this.createIngredient(ID_TOMATO, player, CROP_BUNDLE_SEED_AMOUNT));
+            meta.addItem(this.createIngredient(ID_ONION, player, CROP_BUNDLE_SEED_AMOUNT));
+            meta.addItem(this.createIngredient(ID_RICE, player, CROP_BUNDLE_SEED_AMOUNT));
+            bundle.setItemMeta(meta);
+            return bundle;
+        }
+    }
+
+    /**
+     * 构建“季节食物包”收纳袋：内含全部 {@link #DISH_IDS} 季节菜肴各 1 份。
+     *
+     * <p>菜肴中的炖菜与饮品为低堆叠上限物品，整包重量会超过原版收纳袋的常规上限；
+     * 这里直接写入内容列表，玩家仍可正常查看与逐个取出。</p>
+     */
+    public ItemStack createFoodBundle(Player player) {
+        ItemStack bundle = new ItemStack(Material.BUNDLE);
+        BundleMeta meta = (BundleMeta) bundle.getItemMeta();
+        if (meta == null) {
+            return bundle;
+        } else {
+            meta.setDisplayName(this.lang.tr(player, "items.bundle.food_bundle.name"));
+            for (String dishId : DISH_DEFINITIONS.keySet()) {
+                meta.addItem(this.createDish(dishId, player));
+            }
+            bundle.setItemMeta(meta);
+            return bundle;
+        }
+    }
+
     private void configureTomatoFood(ItemMeta meta) {
         FoodComponent food = meta.getFood();
         food.setNutrition(2);
@@ -316,14 +373,14 @@ public final class SeasonFoods implements Listener {
      * 注册全部自定义菜肴的工作台配方（无序/有序）。
      */
     private void registerRecipes() {
-        ItemStack tomatoSalad = this.buildDishBase("tomato_salad", Material.MUSHROOM_STEW, 2304);
+        ItemStack tomatoSalad = this.createDish(ID_TOMATO_SALAD, null);
         NamespacedKey saladKey = new NamespacedKey(this.plugin, "tomato_salad");
         ShapelessRecipe saladRecipe = new ShapelessRecipe(saladKey, tomatoSalad);
         saladRecipe.addIngredient(Material.BEETROOT_SEEDS);
         saladRecipe.addIngredient(Material.BEETROOT_SEEDS);
         saladRecipe.addIngredient(Material.BOWL);
         Bukkit.addRecipe(saladRecipe);
-        ItemStack vegBread = this.buildDishBase("vegetable_bread", Material.BREAD, 2305);
+        ItemStack vegBread = this.createDish(ID_VEGETABLE_BREAD, null);
         NamespacedKey vegKey = new NamespacedKey(this.plugin, "vegetable_bread");
         ShapedRecipe vegRecipe = new ShapedRecipe(vegKey, vegBread);
         vegRecipe.shape(new String[]{" T ", "BO ", "   "});
@@ -331,7 +388,7 @@ public final class SeasonFoods implements Listener {
         vegRecipe.setIngredient('T', Material.BEETROOT_SEEDS);
         vegRecipe.setIngredient('O', Material.WHEAT_SEEDS);
         Bukkit.addRecipe(vegRecipe);
-        ItemStack meatSandwich = this.buildDishBase("meat_sandwich", Material.BREAD, 2306);
+        ItemStack meatSandwich = this.createDish(ID_MEAT_SANDWICH, null);
         NamespacedKey sandwichKey = new NamespacedKey(this.plugin, "meat_sandwich");
         ShapelessRecipe sandwichRecipe = new ShapelessRecipe(sandwichKey, meatSandwich);
         sandwichRecipe.addIngredient(Material.BREAD);
@@ -339,27 +396,27 @@ public final class SeasonFoods implements Listener {
         sandwichRecipe.addIngredient(Material.BEETROOT_SEEDS);
         sandwichRecipe.addIngredient(Material.WHEAT_SEEDS);
         Bukkit.addRecipe(sandwichRecipe);
-        ItemStack beefRiceStew = this.buildDishBase("beef_rice_stew", Material.RABBIT_STEW, 2307);
+        ItemStack beefRiceStew = this.createDish(ID_BEEF_RICE_STEW, null);
         NamespacedKey stewKey = new NamespacedKey(this.plugin, "beef_rice_stew");
         ShapelessRecipe stewRecipe = new ShapelessRecipe(stewKey, beefRiceStew);
         stewRecipe.addIngredient(Material.BOWL);
         stewRecipe.addIngredient(new RecipeChoice.MaterialChoice(new Material[]{Material.COOKED_BEEF, Material.COOKED_MUTTON, Material.COOKED_PORKCHOP, Material.COOKED_CHICKEN}));
         stewRecipe.addIngredient(Material.BEETROOT_SEEDS);
         Bukkit.addRecipe(stewRecipe);
-        ItemStack coffee = this.buildDishBase("coffee", Material.HONEY_BOTTLE, 2310);
+        ItemStack coffee = this.createDish(ID_COFFEE, null);
         NamespacedKey coffeeKey = new NamespacedKey(this.plugin, "coffee");
         ShapelessRecipe coffeeRecipe = new ShapelessRecipe(coffeeKey, coffee);
         coffeeRecipe.addIngredient(Material.GLASS_BOTTLE);
         coffeeRecipe.addIngredient(Material.COCOA_BEANS);
         coffeeRecipe.addIngredient(Material.SUGAR);
         Bukkit.addRecipe(coffeeRecipe);
-        ItemStack herbalTea = this.buildDishBase("herbal_tea", Material.HONEY_BOTTLE, 2311);
+        ItemStack herbalTea = this.createDish(ID_HERBAL_TEA, null);
         NamespacedKey teaKey = new NamespacedKey(this.plugin, "herbal_tea");
         ShapelessRecipe teaRecipe = new ShapelessRecipe(teaKey, herbalTea);
         teaRecipe.addIngredient(Material.GLASS_BOTTLE);
         teaRecipe.addIngredient(new RecipeChoice.MaterialChoice(new Material[]{Material.DANDELION, Material.POPPY, Material.AZURE_BLUET, Material.BLUE_ORCHID, Material.ALLIUM, Material.CORNFLOWER, Material.OXEYE_DAISY}));
         Bukkit.addRecipe(teaRecipe);
-        ItemStack energyDrink = this.buildDishBase("energy_drink", Material.HONEY_BOTTLE, 2312);
+        ItemStack energyDrink = this.createDish(ID_ENERGY_DRINK, null);
         NamespacedKey energyKey = new NamespacedKey(this.plugin, "energy_drink");
         ShapelessRecipe energyRecipe = new ShapelessRecipe(energyKey, energyDrink);
         energyRecipe.addIngredient(Material.GLASS_BOTTLE);
@@ -367,7 +424,7 @@ public final class SeasonFoods implements Listener {
         energyRecipe.addIngredient(Material.REDSTONE);
         energyRecipe.addIngredient(Material.GLOWSTONE_DUST);
         Bukkit.addRecipe(energyRecipe);
-        ItemStack hotChocolate = this.buildDishBase("hot_chocolate", Material.HONEY_BOTTLE, 2313);
+        ItemStack hotChocolate = this.createDish(ID_HOT_CHOCOLATE, null);
         NamespacedKey chocoKey = new NamespacedKey(this.plugin, "hot_chocolate");
         ShapelessRecipe chocoRecipe = new ShapelessRecipe(chocoKey, hotChocolate);
         chocoRecipe.addIngredient(Material.GLASS_BOTTLE);
@@ -393,6 +450,23 @@ public final class SeasonFoods implements Listener {
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             pdc.set(this.FOOD_ID_KEY, PersistentDataType.STRING, id);
             item.setItemMeta(meta);
+            return item;
+        }
+    }
+
+    /**
+     * 构建指定季节菜肴；{@code player} 为 {@code null} 时使用服务端默认语言，否则按该玩家语言本地化。
+     */
+    private ItemStack createDish(String id, Player player) {
+        DishDefinition definition = DISH_DEFINITIONS.get(id);
+        if (definition == null) {
+            return null;
+        } else {
+            ItemStack item = this.buildDishBase(id, definition.material(), definition.customModelData());
+            if (player != null) {
+                this.applyDishLocalization(player, item, id);
+            }
+
             return item;
         }
     }
@@ -1944,6 +2018,14 @@ public final class SeasonFoods implements Listener {
     }
 
     /**
+     * 按人工作物 ID（tomato / onion / rice）返回其允许生长的季节集合；未知 ID 返回 null。
+     */
+    public EnumSet<Season> getArtificialCropGrowthSeasons(String cropId) {
+        EnumSet<Season> seasons = this.growthSeasons.get(cropId);
+        return seasons == null ? null : seasons.clone();
+    }
+
+    /**
      * 解析方块处的人工作物 ID：优先耕地作物记录，其次回溯水稻基座。
      */
     private String artificialCropIdAt(Block block) {
@@ -2014,14 +2096,24 @@ public final class SeasonFoods implements Listener {
      * 构建指定人工作物的收获掉落物（数量至少为 1），并应用本地化。
      */
     public ItemStack createArtificialCropDrop(String cropId, Player player, int amount) {
-        ItemStack chosenPrototype;
-        switch (cropId) {
-            case "tomato" -> chosenPrototype = this.tomatoProto;
-            case "onion" -> chosenPrototype = this.onionProto;
-            default -> chosenPrototype = null;
+        return this.createIngredient(cropId, player, amount);
+    }
+
+    /**
+     * 构建指定食材（番茄/洋葱/稻米）的本地化物品；未知 ID 或原型尚未构建时返回 {@code null}。
+     */
+    private ItemStack createIngredient(String cropId, Player player, int amount) {
+        ItemStack prototype;
+        if (ID_TOMATO.equals(cropId)) {
+            prototype = this.tomatoProto;
+        } else if (ID_ONION.equals(cropId)) {
+            prototype = this.onionProto;
+        } else if (ID_RICE.equals(cropId)) {
+            prototype = this.riceProto;
+        } else {
+            prototype = null;
         }
 
-        ItemStack prototype = chosenPrototype;
         if (prototype == null) {
             return null;
         } else {
@@ -2113,5 +2205,11 @@ public final class SeasonFoods implements Listener {
     private record CropVisual(ItemDisplay display, Interaction interaction, String modelName, String rootKey) {
         private CropVisual {
         }
+    }
+
+    /**
+     * 季节菜肴定义：物品底材与 CustomModelData。
+     */
+    private record DishDefinition(Material material, int customModelData) {
     }
 }

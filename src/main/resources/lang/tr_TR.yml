@@ -1033,3 +1033,15 @@ month:
   october: "Ekim"
   november: "Kasım"
   december: "Aralık"
+
+seasoncraft:
+  menu:
+    status:
+      "on": "§aAÇIK"
+      "off": "§cKAPALI"
+    hint: "§8Sol tık: Tarif | Sağ tık: Aç/Kapat"
+  msg:
+    no_permission: "§cBu komutu kullanma izniniz yok."
+    disabled: "§cSeasonCraft config.yml içinde devre dışı."
+    only_players: "§cBu komut sadece bir oyuncu tarafından kullanılabilir."
+    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"
