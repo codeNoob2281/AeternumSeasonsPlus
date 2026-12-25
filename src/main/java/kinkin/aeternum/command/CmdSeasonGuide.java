@@ -55,7 +55,13 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
     /**
      * 目录条目：展示行文本（含颜色码）与点击后跳转的 1 起始页码。
      */
-    private record TocEntry(String line, int page) {
+    record TocEntry(String line, int page) {
+    }
+
+    /**
+     * 最终成书分页结果：页面文本、修正后的目录条目与封面（含目录）实际占用的页数。
+     */
+    record GuideLayout(List<String> pages, List<TocEntry> tocEntries, int coverPageCount) {
     }
 
     public CmdSeasonGuide(AeternumSeasonsPlugin plugin, LanguageManager lang, SeasonService seasonService) {
@@ -63,7 +69,13 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
         this.plugin = plugin;
         this.lang = lang;
         this.seasonService = seasonService;
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+    }
+
+    /**
+     * 向 Bukkit 注册首次入服发书监听；由插件在启用/重载时调用，避免构造即注册导致重载后重复监听。
+     */
+    public void register() {
+        Bukkit.getPluginManager().registerEvents(this, this.plugin);
     }
 
     /**
@@ -336,24 +348,24 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
             List<TocEntry> tocEntries = this.buildTableOfContents(player, basePages);
             String cover = pages.get(0) + "\n" + this.tocText(player, tocEntries);
             String intro = "§7" + this.lang.tr(player, "guide.intro");
-            if (this.paginatePages(List.of(cover + "\n" + intro)).size() == 1) {
-                cover = cover + "\n" + intro;
-            } else {
-                pages.add(intro);
-            }
-            pages.set(0, cover);
-            List<String> finalPages = this.paginatePages(pages);
+            GuideLayout layout = composeGuidePages(pages, cover, intro, tocEntries);
+            List<String> finalPages = layout.pages();
+            List<TocEntry> finalTocEntries = layout.tocEntries();
+            int coverPageCount = layout.coverPageCount();
             List<Component> pageComponents = new ArrayList(finalPages.size());
             for (int i = 0; i < finalPages.size(); i++) {
-                if (i == 0) {
-                    pageComponents.add(this.buildCoverPageComponent(player, finalPages.get(i), tocEntries));
+                if (i < coverPageCount) {
+                    pageComponents.add(this.buildCoverPageComponent(player, finalPages.get(i), finalTocEntries));
                 } else {
                     pageComponents.add(LegacyComponentSerializer.legacySection().deserialize(finalPages.get(i)));
                 }
             }
             meta.pages(pageComponents);
             book.setItemMeta(meta);
-            player.getInventory().addItem(new ItemStack[]{book});
+            Map<Integer, ItemStack> leftover = player.getInventory().addItem(book);
+            if (!leftover.isEmpty()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), book);
+            }
             if (fromCommand) {
                 String givenMessage = this.lang.tr(player, "guide.book_given");
                 player.sendMessage("§2" + givenMessage);
@@ -384,7 +396,7 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
     /**
      * 将一组原始页文本依次交给 {@link BookPaginator} 分页（每个原始页之间强制换页）。
      */
-    private List<String> paginatePages(List<String> pages) {
+    private static List<String> paginatePages(List<String> pages) {
         BookPaginator paginator = new BookPaginator();
         boolean first = true;
 
@@ -398,6 +410,31 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
         }
 
         return paginator.build();
+    }
+
+    /**
+     * 组合封面（标题 + 目录）、简介与正文的最终分页，并按封面实际占用的页数修正目录跳转页码。
+     *
+     * <p>目录或简介过长导致封面溢出时，正文页码整体后移；简介放不进封面时仍按原行为追加到全书末尾。
+     * 返回的 {@code coverPageCount} 用于让调用方对所有封面页（而不只是第一页）绑定目录点击事件。</p>
+     */
+    static GuideLayout composeGuidePages(List<String> rawPages, String cover, String intro, List<TocEntry> tocEntries) {
+        List<String> pages = new ArrayList(rawPages);
+        String coverText = cover;
+        if (paginatePages(List.of(coverText + "\n" + intro)).size() == 1) {
+            coverText = coverText + "\n" + intro;
+        } else {
+            pages.add(intro);
+        }
+
+        int coverPageCount = paginatePages(List.of(coverText)).size();
+        List<TocEntry> finalEntries = new ArrayList(tocEntries.size());
+        for (TocEntry entry : tocEntries) {
+            finalEntries.add(new TocEntry(entry.line(), entry.page() + coverPageCount - 1));
+        }
+
+        pages.set(0, coverText);
+        return new GuideLayout(paginatePages(pages), finalEntries, coverPageCount);
     }
 
     /**

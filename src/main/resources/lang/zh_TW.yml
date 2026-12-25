@@ -273,7 +273,7 @@ event:
     end: "§7§8聚集§7 結束了。"
     mob_name: "§8凋零守衛"
 
-gguide:
+guide:
   # Título general (se usa tanto en chat como en el libro)
   title: "Aeternum 季節指南"
 
@@ -296,6 +296,8 @@ gguide:
     weather: "§0典型天氣"
     crafting: "特殊製作"
     dimensions: "維度"
+    ingredients: "§0季節食材"
+    foods: "§0季節食物"
 
   crafting: # <- Y AQUÍ DENTRO tus recetas
     advanced_composter: |
@@ -483,6 +485,97 @@ gguide:
     SUMMER: "西瓜、甘蔗、仙人掌和耐熱作物生長得最好。"
     AUTUMN: "南瓜、蘑菇和根莖類作物; 非常適合大量收割和儲存。"
     WINTER: "戶外幾乎沒有作物生長; 溫室可以繼續種植。"
+
+  crops_note: "§8非生長季仍有 10% 概率生長；溫室裡可繼續種植。"
+
+  toc:
+    title: "§0§l目錄"
+    jump: "§8點擊跳轉到第 {page} 頁"
+    events: "季節事件"
+    crops: "季節作物"
+    ingredients: "季節食材"
+    foods: "季節食物"
+    migration: "動物遷徙"
+    weather: "典型天氣"
+    stables: "馬廄和穀倉"
+    crafting: "特殊製作"
+    dimensions: "維度"
+
+  crop_name:
+    WHEAT: "小麥"
+    CARROTS: "胡蘿蔔"
+    POTATOES: "馬鈴薯"
+    BEETROOTS: "甜菜根"
+    TORCHFLOWER_CROP: "火把花"
+    PITCHER_CROP: "瓶子草"
+    MELON_STEM: "西瓜莖"
+    PUMPKIN_STEM: "南瓜莖"
+    SUGAR_CANE: "甘蔗"
+    CACTUS: "仙人掌"
+    BAMBOO: "竹子"
+    BAMBOO_SAPLING: "竹筍"
+    SWEET_BERRY_BUSH: "甜漿果叢"
+    CAVE_VINES: "洞穴藤蔓"
+    CAVE_VINES_PLANT: "洞穴藤蔓植株"
+    KELP: "海帶"
+    KELP_PLANT: "海帶植株"
+    SEA_PICKLE: "海泡菜"
+    NETHER_WART: "下界疣"
+    CHORUS_FLOWER: "紫頌花"
+    COCOA: "可可"
+    BROWN_MUSHROOM: "棕色蘑菇"
+    RED_MUSHROOM: "紅色蘑菇"
+    OAK_SAPLING: "橡樹樹苗"
+    BIRCH_SAPLING: "白樺樹苗"
+    SPRUCE_SAPLING: "雲杉樹苗"
+    JUNGLE_SAPLING: "叢林樹苗"
+    ACACIA_SAPLING: "金合歡樹苗"
+    DARK_OAK_SAPLING: "深色橡樹樹苗"
+    MANGROVE_PROPAGULE: "紅樹胎生苗"
+    CHERRY_SAPLING: "櫻花樹苗"
+
+  ingredients:
+    hint: "§7番茄和洋蔥種在耕地上；稻米種在靜止的水源裡。"
+    note: "§8番茄可生吃：2 飢餓，10% 概率獲得 10 秒飢餓。"
+
+  foods:
+    page1: |-
+      §a番茄沙拉
+      §7配方: 碗 + 2 個番茄
+      §7飢餓 4 · 飽和 4
+      §7效果: 生命恢復 6 秒
+      §6蔬菜麵包
+      §7配方: 麵包 + 番茄 + 洋蔥
+      §7飢餓 7 · 飽和 6
+      §7效果: 傷害吸收 15 秒
+    page2: |-
+      §6肉三明治
+      §7配方: 麵包 + 熟肉 + 番茄 + 洋蔥
+      §7飢餓 8 · 飽和 7
+      §7效果: 抗性提升 10 秒 + 力量 8 秒
+      §6牛肉燉飯
+      §7配方: 碗 + 熟肉 + 稻米
+      §7飢餓 10 · 飽和 8
+      §7效果: 生命恢復 10 秒 + 飽和 3 秒
+    page3: |-
+      §6咖啡
+      §7配方: 玻璃瓶 + 可可豆 + 糖
+      §7飢餓 3 · 飽和 3
+      §7效果: 解除凍結 + 速度 45 秒 + 夜視 60 秒
+      §a草本茶
+      §7配方: 玻璃瓶 + 任意花
+      §7飢餓 3 · 飽和 3
+      §7效果: 解除凍結 + 生命恢復 8 秒 + 生命提升 30 秒
+      §8花: 蒲公英、虞美人、藍花、蘭花、絨球蔥、矢車菊、雛菊
+    page4: |-
+      §d能量飲料
+      §7配方: 玻璃瓶 + 糖 + 紅石粉 + 熒石粉
+      §7飢餓 2 · 飽和 2
+      §7效果: 速度 II 25 秒 + 急迫 II 25 秒
+      §c熱巧克力
+      §7配方: 玻璃瓶 + 可可豆 + 牛奶桶
+      §7飢餓 5 · 飽和 5
+      §7效果: 解除凍結 + 抗性提升 20 秒 + 傷害吸收 II 30 秒
 
   migration:
     SPRING: "開花草地和森林中有更多的綿羊、蜜蜂和兔子。"
@@ -1088,3 +1181,8 @@ seasoncraft:
     disabled: "§cSeasonCraft 已在 config.yml 中停用。"
     only_players: "§c此指令只能由玩家使用。"
     toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"
+  recipe:
+    workbench: "§6工作檯"
+    result: "§7成品"
+    back: "§7左鍵返回 SeasonCraft"
+    next: "§7左鍵查看下一個配方"

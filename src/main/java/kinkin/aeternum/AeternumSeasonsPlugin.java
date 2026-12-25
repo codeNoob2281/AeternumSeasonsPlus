@@ -280,6 +280,10 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     private SeasonCraftCommand seasonCraft;
     /**
+     * 季节指南命令与首次入服发书监听。
+     */
+    private CmdSeasonGuide guideCommand;
+    /**
      * CustomCrops 是否已成功挂钩。
      */
     private boolean customCropsHooked = false;
@@ -546,11 +550,7 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         EventCommand ecmd = new EventCommand(this, this.eventService);
         this.getCommand("asevent").setExecutor(ecmd);
         this.getCommand("asevent").setTabCompleter(ecmd);
-        CmdSeasonGuide guideCmd = new CmdSeasonGuide(this, this.lang, this.seasons);
-        if (this.getCommand("seasonguide") != null) {
-            this.getCommand("seasonguide").setExecutor(guideCmd);
-            this.getCommand("seasonguide").setTabCompleter(guideCmd);
-        }
+        this.registerGuideCommand();
         this.registerSeasonFoodCommand();
 
         this.seasons.register();
@@ -848,6 +848,11 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         if (this.seasonCraft != null) {
             HandlerList.unregisterAll(this.seasonCraft);
             this.seasonCraft = null;
+        }
+
+        if (this.guideCommand != null) {
+            HandlerList.unregisterAll(this.guideCommand);
+            this.guideCommand = null;
         }
 
         if (this.frostMobListener != null) {
@@ -1166,12 +1171,7 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
             seasonCmd.setTabCompleter(seasonCmdImpl);
         }
 
-        CmdSeasonGuide guideCmd = new CmdSeasonGuide(this, this.lang, this.seasons);
-        PluginCommand guide = this.getCommand("seasonguide");
-        if (guide != null) {
-            guide.setExecutor(guideCmd);
-            guide.setTabCompleter(guideCmd);
-        }
+        this.registerGuideCommand();
         this.registerSeasonFoodCommand();
 
         EventCommand ecmd2 = new EventCommand(this, this.eventService);
@@ -1292,6 +1292,25 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     public SeasonFoods getSeasonFoods() {
         return this.foods;
+    }
+
+    /**
+     * 注册 /seasonguide 命令与首次入服发书监听；重载时先注销旧监听，避免首次入服重复发书。
+     */
+    private void registerGuideCommand() {
+        if (this.guideCommand != null) {
+            HandlerList.unregisterAll(this.guideCommand);
+        }
+
+        CmdSeasonGuide guideCmd = new CmdSeasonGuide(this, this.lang, this.seasons);
+        this.guideCommand = guideCmd;
+        PluginCommand guide = this.getCommand("seasonguide");
+        if (guide != null) {
+            guide.setExecutor(guideCmd);
+            guide.setTabCompleter(guideCmd);
+        }
+
+        guideCmd.register();
     }
 
     /**
