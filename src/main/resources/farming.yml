@@ -9,9 +9,9 @@ farming:
   # ES: Apariencia de los cultivos. Estos límites controlan los modelos visibles, no la cosecha.
   # EN: Crop appearance. These limits control visible models, not harvest yields.
   visuals:
-    # Requiere el pack independiente. Desactiva para usar los objetos base.
-    # EN: Requires the separate resource pack. Disable to display the base items.
-    item_models: true
+    # Requiere el pack independiente. Por defecto desactivado: usa los objetos base (sin textura rota sin pack).
+    # EN: Requires the separate resource pack. Default disabled: uses the base items (no missing texture without pack).
+    item_models: false
     # ES: viewers_only limita los modelos a chunks visibles. Ajusta los límites por chunk y para todo el servidor.
     # EN: viewers_only limits models to watched chunks. Set separate limits per chunk and across the server.
     viewers_only: true

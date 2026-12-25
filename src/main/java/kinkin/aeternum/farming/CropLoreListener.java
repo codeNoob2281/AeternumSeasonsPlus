@@ -105,7 +105,11 @@ final class CropLoreListener implements Listener {
          List<ItemStack> var10000 = event.getLoot();
          CropLoreService var10001 = this.lore;
          Objects.requireNonNull(var10001);
-         var10000.forEach(var10001::apply);
+         if (event.getEntity() instanceof Player viewer) {
+            LangAdapter.withViewer(viewer, () -> var10000.forEach(var10001::apply));
+         } else {
+            var10000.forEach(var10001::apply);
+         }
       }
    }
 

@@ -154,7 +154,11 @@ public final class FarmingModule implements Listener {
                FarmingSettings.Plant plant = pool.roll(random);
                if (plant != null) {
                   int amount = Math.min(this.items.maximumStack(plant.seed()), random.nextInt(pool.min(), pool.max() + 1));
-                  event.getLoot().add(this.items.create(plant.seed(), amount));
+                  if (event.getEntity() instanceof Player viewer) {
+                     LangAdapter.withViewer(viewer, () -> event.getLoot().add(this.items.create(plant.seed(), amount)));
+                  } else {
+                     event.getLoot().add(this.items.create(plant.seed(), amount));
+                  }
                }
             }
          }
