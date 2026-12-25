@@ -1,7 +1,7 @@
 package kinkin.aeternum.command;
 
 import kinkin.aeternum.AeternumSeasonsPlugin;
-import kinkin.aeternum.food.SeasonFoods;
+import kinkin.aeternum.legacy.food.SeasonFoods;
 import kinkin.aeternum.lang.LanguageManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -20,15 +20,15 @@ import java.util.Map;
  *
  * <p>需要 {@code aeternum.command.seasonfood} 权限（默认仅 OP）：
  * <ul>
- *     <li>{@code /seasonfood give crop_buddle} —— 发放内含番茄、洋葱、稻米种子的“特殊作物包”；</li>
- *     <li>{@code /seasonfood give food_buddle} —— 发放内含全部季节菜肴的“季节食物包”。</li>
+ *     <li>{@code /seasonfood give legacy_crop_buddle} —— 发放内含番茄、洋葱、稻米种子的“特殊作物包”；</li>
+ *     <li>{@code /seasonfood give legacy_food_buddle} —— 发放内含全部季节菜肴的“季节食物包”。</li>
  * </ul>
  * 收纳袋优先放入玩家背包，放不下时掉落在玩家脚下。</p>
  */
 public final class SeasonFoodCommand implements CommandExecutor, TabCompleter {
     private static final String PERMISSION = "aeternum.command.seasonfood";
-    private static final String CROP_BUNDLE = "crop_buddle";
-    private static final String FOOD_BUNDLE = "food_buddle";
+    private static final String CROP_BUNDLE = "legacy_crop_buddle";
+    private static final String FOOD_BUNDLE = "legacy_food_buddle";
     private static final List<String> BUNDLE_TYPES = List.of(CROP_BUNDLE, FOOD_BUNDLE);
 
     private final AeternumSeasonsPlugin plugin;

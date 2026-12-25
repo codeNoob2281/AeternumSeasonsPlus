@@ -8,6 +8,8 @@ import kinkin.aeternum.calendar.SeasonService;
 import kinkin.aeternum.hud.HudService;
 import kinkin.aeternum.world.BiomeSpoofAdapter;
 import org.bukkit.ChatColor;
+import org.bukkit.block.Block;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -389,6 +391,9 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
 
                         return true;
                     }
+                case "farming":
+                    this.handleFarming(sender, args);
+                    return true;
                 default:
                     Map<String, Object> vars = Collections.singletonMap("label", label);
                     sender.sendMessage(this.trf(sender, "cmd.season.help", vars));
@@ -435,7 +440,9 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length != 1) {
-            if (args.length == 2 && "set".equalsIgnoreCase(args[0])) {
+            if (args.length >= 2 && "farming".equalsIgnoreCase(args[0])) {
+                return this.farmingTabComplete(sender, args);
+            } else if (args.length == 2 && "set".equalsIgnoreCase(args[0])) {
                 return !sender.hasPermission("aeternum.command.set") && !sender.hasPermission("aeternum.command.base") ? Collections.emptyList() : Arrays.asList("SPRING", "SUMMER", "AUTUMN", "WINTER");
             } else if (args.length == 2 && "hud".equalsIgnoreCase(args[0])) {
                 return !sender.hasPermission("aeternum.command.hud") && !sender.hasPermission("aeternum.command.base") ? Collections.emptyList() : Arrays.asList("fixed", "variable", "off");
@@ -502,8 +509,185 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
                 out.add("month");
             }
 
+            if (sender.hasPermission("aeternum.command.base") || sender.hasPermission("aeternum.command.info")) {
+                out.add("farming");
+            }
+
             out.removeIf((sub) -> !sub.startsWith(prefix));
             return out;
+        }
+    }
+
+    /**
+     * /season farming … 的 Tab 补全：子命令、物种 ID、在线玩家、物品 ID 与 give 数量。
+     */
+    private List<String> farmingTabComplete(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("aeternum.command.base") && !sender.hasPermission("aeternum.command.info")) {
+            return Collections.emptyList();
+        }
+
+        kinkin.aeternum.farming.FarmingModule farming = this.plugin.getFarming();
+        if (farming == null) {
+            return Collections.emptyList();
+        }
+
+        if (args.length == 2) {
+            return filterPrefix(List.of("stats", "info", "give", "spawn", "generate", "stage", "mature", "guide"), args[1]);
+        }
+
+        String sub = args[1].toLowerCase(Locale.ROOT);
+        if (args.length == 3) {
+            if ("info".equals(sub) || "spawn".equals(sub)) {
+                List<String> species = new ArrayList<>(farming.speciesIds());
+                species.sort(String::compareTo);
+                return filterPrefix(species, args[2]);
+            }
+            if ("give".equals(sub)) {
+                List<String> names = new ArrayList<>();
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    names.add(player.getName());
+                }
+                return filterPrefix(names, args[2]);
+            }
+            return Collections.emptyList();
+        }
+        if (args.length == 4 && "give".equals(sub)) {
+            List<String> items = new ArrayList<>(farming.itemIds());
+            items.sort(String::compareTo);
+            return filterPrefix(items, args[3]);
+        }
+        if (args.length == 5 && "give".equals(sub)) {
+            return filterPrefix(List.of("1", "16", "64"), args[4]);
+        }
+        return Collections.emptyList();
+    }
+
+    /**
+     * 按输入前缀过滤候选子命令（忽略大小写）。
+     */
+    private static List<String> filterPrefix(List<String> candidates, String prefix) {
+        String lower = prefix.toLowerCase(Locale.ROOT);
+        List<String> out = new ArrayList<>();
+        for (String candidate : candidates) {
+            if (candidate.toLowerCase(Locale.ROOT).startsWith(lower)) {
+                out.add(candidate);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * /season farming …：新农业模块（FarmingModule）的管理子命令。
+     *
+     * <p>支持 stats / info &lt;species&gt; / give &lt;player&gt; &lt;id&gt; [amount] /
+     * spawn &lt;species&gt; / generate / stage &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;stage&gt; /
+     * mature &lt;x&gt; &lt;y&gt; &lt;z&gt; / guide。</p>
+     */
+    private void handleFarming(CommandSender sender, String[] args) {
+        if (sender instanceof Player viewer) {
+            kinkin.aeternum.farming.adapter.LangAdapter.withViewer(viewer, () -> this.handleFarming0(sender, args));
+            return;
+        }
+        this.handleFarming0(sender, args);
+    }
+
+    private void handleFarming0(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("aeternum.command.base") && !sender.hasPermission("aeternum.command.info")) {
+            this.deny(sender);
+            return;
+        }
+
+        kinkin.aeternum.farming.FarmingModule farming = this.plugin.getFarming();
+        if (farming == null) {
+            sender.sendMessage("§c[Season] Farming module is not available.");
+            return;
+        }
+
+        String sub = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "stats":
+                sender.sendMessage(farming.stats());
+                return;
+            case "info":
+                if (args.length < 3) {
+                    sender.sendMessage("§eUso: /season farming info <species>");
+                    return;
+                }
+                for (String line : farming.info(args[2])) {
+                    sender.sendMessage(line);
+                }
+                return;
+            case "give":
+                if (args.length < 4) {
+                    sender.sendMessage("§eUso: /season farming give <player> <id> [amount]");
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[2]);
+                if (target == null) {
+                    sender.sendMessage("§c[Season] Player not found: " + args[2]);
+                    return;
+                }
+                int amount = 1;
+                if (args.length >= 5) {
+                    try {
+                        amount = Math.max(1, Integer.parseInt(args[4]));
+                    } catch (NumberFormatException ignored) {
+                        amount = 1;
+                    }
+                }
+                try {
+                    target.getInventory().addItem(farming.createItem(args[3], amount));
+                } catch (RuntimeException error) {
+                    sender.sendMessage("§c[Season] Invalid farming item: " + args[3]);
+                }
+                return;
+            case "spawn":
+                if (!(sender instanceof Player spawner) || args.length < 3) {
+                    sender.sendMessage("§eUso: /season farming spawn <species>");
+                    return;
+                }
+                sender.sendMessage(farming.spawn(spawner, args[2]) ? "§a[Season] Spawned." : "§c[Season] Could not spawn.");
+                return;
+            case "generate":
+                if (!(sender instanceof Player generator)) {
+                    sender.sendMessage("§c[Season] Player only.");
+                    return;
+                }
+                sender.sendMessage(farming.generate(generator.getLocation().getChunk()));
+                return;
+            case "stage":
+                if (args.length < 6 || !(sender instanceof Player)) {
+                    sender.sendMessage("§eUso: /season farming stage <x> <y> <z> <stage>");
+                    return;
+                }
+                try {
+                    Block block = ((Player) sender).getWorld().getBlockAt(Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]));
+                    sender.sendMessage("§a[Season] " + farming.setStage(block, Integer.parseInt(args[5])).name());
+                } catch (NumberFormatException error) {
+                    sender.sendMessage("§c[Season] Invalid number.");
+                }
+                return;
+            case "mature":
+                if (args.length < 5 || !(sender instanceof Player)) {
+                    sender.sendMessage("§eUso: /season farming mature <x> <y> <z>");
+                    return;
+                }
+                try {
+                    Block block = ((Player) sender).getWorld().getBlockAt(Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]));
+                    sender.sendMessage("§a[Season] " + farming.setStage(block, -1).name());
+                } catch (NumberFormatException error) {
+                    sender.sendMessage("§c[Season] Invalid number.");
+                }
+                return;
+            case "guide":
+                if (sender instanceof Player guidePlayer) {
+                    farming.openGuide(guidePlayer, () -> { });
+                } else {
+                    sender.sendMessage("§c[Season] Player only.");
+                }
+                return;
+            default:
+                sender.sendMessage("§eUso: /season farming <stats|info|give|spawn|generate|stage|mature|guide>");
         }
     }
 }

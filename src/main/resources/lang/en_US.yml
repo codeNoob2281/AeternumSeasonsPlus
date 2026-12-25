@@ -4,1199 +4,1962 @@ season:
   AUTUMN: Autumn
   WINTER: Winter
 hud:
-  title: "Day {day}, Year {year} — {season}"
-  title_dim: "Day {day}, Year {year} — {season} — {realm}"
-
+  title: Day {day}, Year {year} — {season}
+  title_dim: Day {day}, Year {year} — {season} — {realm}
+  mode:
+    FIXED:
+      name: Fixed
+      argument: fixed
+      aliases:
+      - fixed
+      - estatico
+      - fixed
+    VARIABLE:
+      name: Variable
+      argument: variable
+      aliases:
+      - variable
+    'OFF':
+      name: Disabled
+      argument: 'off'
+      aliases:
+      - 'off'
+      - disabled
+      - desactivado
 realm:
-  frost_overworld: "Snowbound Realm"
-  heat_overworld: "Emberbound Realm"
-
-  frost_title: "&b{name}"
-  frost_subtitle: "&7Only cold biomes"
-
-  heat_title: "&c{name}"
-  heat_subtitle: "&7Survive the burning lands"
-
-  overworld_title: "&aMain world"
-  nether_title: "&cNether"
-  returned_from: "&7You have left &f{name}"
-
+  frost_overworld: Snowbound Realm
+  heat_overworld: Emberbound Realm
+  frost_title: '&b{name}'
+  frost_subtitle: '&7Only cold biomes'
+  heat_title: '&c{name}'
+  heat_subtitle: '&7Survive the burning lands'
+  overworld_title: '&aMain world'
+  nether_title: '&cNether'
+  returned_from: '&7You have left &f{name}'
+  OVERWORLD: Overworld
+  NETHER: Nether
+  HEAT: Heat Dimension
+  COLD: Cold Dimension
 log:
-  frost_world_loaded: "&a[World] Snow world '{name}' was already loaded."
-  frost_world_created: "&a[World] Snow world '{name}' created and loaded successfully."
-  frost_world_failed: "&c[World] Failed to create snow world '{name}'."
-
-  heat_world_creating: "&6[World] Creating heat world '{name}'..."
-  heat_world_loaded: "&a[World] Heat world '{name}' was already loaded."
-  heat_world_created: "&a[World] Heat world '{name}' created and loaded."
-  heat_world_failed: "&c[World] Could not create heat world '{name}'."
-
+  frost_world_loaded: '&a[World] Snow world ''{name}'' was already loaded.'
+  frost_world_created: '&a[World] Snow world ''{name}'' created and loaded successfully.'
+  frost_world_failed: '&c[World] Failed to create snow world ''{name}''.'
+  heat_world_creating: '&6[World] Creating heat world ''{name}''...'
+  heat_world_loaded: '&a[World] Heat world ''{name}'' was already loaded.'
+  heat_world_created: '&a[World] Heat world ''{name}'' created and loaded.'
+  heat_world_failed: '&c[World] Could not create heat world ''{name}''.'
+  enabled: AeternumSeasons started.
+  disabled: AeternumSeasons stopped.
+  biome_enabled: Biome visual engine started.
+  ecology_enabled: Fauna protection and villager variants started.
+  biome_packet_fallback: 'Lightweight biome packet unavailable; using limited chunk refresh. Reason: {reason}'
+  biome_backup_failed: 'Could not save biome backup of {world} at {chunk}: {reason}'
+  biome_backup_read_failed: 'Could not read biome backup of {world} at {chunk}: {reason}'
+  biome_backup_recovered: Recovered {cells} original biome cells in {world} through its generation provider.
+  biome_invalid: 'Invalid biome at {path}: {value}.'
+  crops_enabled: Crops and greenhouse module started.
+  snow_enabled: Snow accumulation and melting module started.
+  weather_enabled: Annual forecast and weather control started.
+  crafting_enabled: Core crafting system started.
+  temperature_enabled: Temperature and thermal inertia system started.
+  events_enabled: Multidimensional event engine started.
+  event_started: Event {event} started in {channel}; will end in {days} day(s).
+  event_days_remaining: 'Event {event} in {channel}: {days} day(s) remaining.'
+  event_stopped: Event {event} stopped in {channel}.
+  event_day_finished: 'Event {event} in {channel}: stopped because calendar day advanced.'
+  tornado_waiting_for_target: Tornado remains active, waiting for a surface player in this channel.
+  event_history_save_failed: 'Could not save event history: {error}'
+  weather_store_failed: 'Could not save forecast for {world} for year {year}: {reason}'
+  snow_store_failed: 'Could not save snow changes for {world} at {chunk}: {reason}'
+  config_migrated: 'Configurations updated: {files}. Previous copies: {backup}'
+  load_failed: 'Could not start AeternumSeasons: {reason}'
+  save_failed: 'Could not save calendar: {reason}'
 cmd:
   event:
-    no_permission: "&cYou don't have permission to use this command."
-    usage: "&eUsage: {cmd} <list|info|start|stop> [id] [days]"
+    no_permission: '&cYou don''t have permission to use this command.'
+    usage: '&eUsage: {cmd} <list|info|start|stop> [id] [days]'
     list:
-      header: "&6Registered events:"
-      item: "&7- &e{id}&7 (&f{name}&7)"
-      click_hint: "&8Click to view details"
-    started: "&aEvent &e{id}&a forced to start."
-    stopped: "&cActive event stopped."
-    no_such_event: "&cNo event found with id &e{id}&c."
-    no_active: "&7There is no active event right now."
-    info: "&6Active event: &e{id}&7 (&f{name}&7), &e{days}&7 day(s) remaining."
+      header: '&6Registered events:'
+      item: '&7- &e{id}&7 (&f{name}&7)'
+      click_hint: '&8Click to view details'
+    started: '&aEvent &e{id}&a forced to start.'
+    stopped: '&cActive event stopped.'
+    no_such_event: '&cNo event found with id &e{id}&c.'
+    no_active: '&7There is no active event right now.'
+    info: '&6Active event: &e{id}&7 (&f{name}&7), &e{days}&7 day(s) remaining.'
     detail:
-      header: "&6=== &f{name} &6(&e{id}&6) &7[{channel}]&6 ==="
-      seasons: "&7Seasons: &f{seasons}"
-      duration: "&7Duration: &f{min}&7-&f{max} &7day(s)"
-      desc: "&7Description: &f{desc}"
-      active: "&aStatus: &fActive&7, &e{days}&7 day(s) remaining."
-      inactive: "&7Status: &fInactive"
-
+      header: '&6=== &f{name} &6(&e{id}&6) &7[{channel}]&6 ==='
+      seasons: '&7Seasons: &f{seasons}'
+      duration: '&7Duration: &f{min}&7-&f{max} &7day(s)'
+      desc: '&7Description: &f{desc}'
+      active: '&aStatus: &fActive&7, &e{days}&7 day(s) remaining.'
+      inactive: '&7Status: &fInactive'
   seasonfood:
-    no_permission: "&cYou don't have permission to use this command."
-    usage: "&eUsage: /{label} give <crop_buddle|food_buddle>"
-    unknown_bundle: "&cUnknown bundle type &e{type}&c. Available: &f{types}"
-    disabled: "&cThe seasonal food feature is disabled in config.yml."
-    given: "&aReceived {name}&a."
-
+    no_permission: '&cYou don''t have permission to use this command.'
+    usage: '&eUsage: /{label} give <legacy_crop_buddle|legacy_food_buddle>'
+    unknown_bundle: '&cUnknown bundle type &e{type}&c. Available: &f{types}'
+    disabled: '&cThe seasonal food feature is disabled in config.yml.'
+    given: '&aReceived {name}&a.'
   season:
-    no_permission: "&cYou don't have permission to use this command."
-
+    no_permission: '&cYou don''t have permission to use this command.'
     info:
-      line: "&bSeason: {season}&7 | Day {day}/{max}&3 | Year {year}"
-      line_month: "&bSeason: {season}&7 | {month} &7| Day {day}/{max}&3 | Year {year}"
-
+      line: '&bSeason: {season}&7 | Day {day}/{max}&3 | Year {year}'
+      line_month: '&bSeason: {season}&7 | {month} &7| Day {day}/{max}&3 | Year {year}'
     set:
-      usage: "&eUsage: /{label} set <SPRING|SUMMER|AUTUMN|WINTER>"
-      invalid: "&cInvalid season."
-      success: "&6Season set to {season}."
-
+      usage: '&eUsage: /{label} set <SPRING|SUMMER|AUTUMN|WINTER>'
+      invalid: '&cInvalid season.'
+      success: '&6Season set to {season}.'
     skipday:
-      done: "&6You have skipped 1 day."
-
+      done: '&6You have skipped 1 day.'
     day:
-      usage: "&eUsage: /{label} day <1..{max}>"
-      invalid_number: "&cInvalid number."
-      success: "&6Day set to {day} (current season)."
-
+      usage: '&eUsage: /{label} day <1..{max}>'
+      invalid_number: '&cInvalid number.'
+      success: '&6Day set to {day} (current season).'
     year:
-      usage: "&eUsage: /{label} year <number>"
-      invalid_number: "&cInvalid year number."
-      success: "&aCalendar year set to &f{year}&a."
-
+      usage: '&eUsage: /{label} year <number>'
+      invalid_number: '&cInvalid year number.'
+      success: '&aCalendar year set to &f{year}&a.'
     month:
-      usage: "&eUsage: /{label} month <monthId> (options: {months})"
-      invalid: "&cInvalid month. Options: {months}"
-      disabled: "&cMonth mode is not enabled; cannot set the month."
-      success: "&6Month set to {month}."
-
+      usage: '&eUsage: /{label} month <monthId> (options: {months})'
+      invalid: '&cInvalid month. Options: {months}'
+      disabled: '&cMonth mode is not enabled; cannot set the month.'
+      success: '&6Month set to {month}.'
     reload:
-      done: "&aConfigurations reloaded."
-
+      done: '&aConfigurations reloaded.'
     hud:
-      player_only: "&cThis command can only be used by a player."
-      usage: "&eUsage: /{label} hud <fixed|variable|off>"
-      current: "&7Current mode: &b{mode}"
-      invalid: "&cInvalid mode. Use: &efixed&c, &evariable&c or &eoff&c."
+      player_only: '&cThis command can only be used by a player.'
+      usage: '&eUsage: /{label} hud <fixed|variable|off>'
+      current: '&7Current mode: &b{mode}'
+      invalid: '&cInvalid mode. Use: &efixed&c, &evariable&c or &eoff&c.'
       mode:
-        fixed: "fixed"
-        variable: "variable"
-        off: "off"
+        fixed: fixed
+        variable: variable
+        false: 'off'
       set:
-        fixed: "&aStatic HUD display enabled."
-        variable: "&aVariable HUD mode enabled."
-        off: "&aHUD disabled."
-
-    help: "&eUsage: /{label} <info| set| skipday| day| month| reload| hud>"
-
+        fixed: '&aStatic HUD display enabled.'
+        variable: '&aVariable HUD mode enabled.'
+        false: '&aHUD disabled.'
+    help: '&eUsage: /{label} <info| set| skipday| day| month| reload| hud>'
 event:
   blood_moon:
-    display_name: "&4Blood Moon"
-    title: "§4☾ Blood Moon ☾"
-    subtitle: "§cCreatures grow stronger and you cannot sleep..."
-    end: "&6The Blood Moon has faded..."
-    no_sleep: "&4You cannot sleep during a Blood Moon..."
-    mob_name: "Spawn of the Night"
-
+    display_name: '&4Blood Moon'
+    title: §4☾ Blood Moon ☾
+    subtitle: §cCreatures grow stronger and you cannot sleep...
+    end: '&6The Blood Moon has faded...'
+    no_sleep: '&4You cannot sleep during a Blood Moon...'
+    mob_name: Spawn of the Night
   heat_wave:
-    display_name: "&6Heat Wave"
-    title: "§6☀ Heat Wave ☀"
-    subtitle: "&eThe sun burns harder, seek shade or protection."
-    end: "&aThe heat wave has ended, the weather feels gentler."
-
+    display_name: '&6Heat Wave'
+    title: §6☀ Heat Wave ☀
+    subtitle: '&eThe sun burns harder, seek shade or protection.'
+    end: '&aThe heat wave has ended, the weather feels gentler.'
   winter_freeze:
-    display_name: "&bWinter Freeze"
-    title: "§b❄ Cold Snap ❄"
-    subtitle: "§fWinter turns deadly if you are not protected."
-    end: "&bThe cold snap has passed, the air feels less cutting."
-    freezing: "&3You shiver... &byou need warmth or better gear."
-    cold_but_safe: "&7You feel the cold, but your protection keeps you safe."
-
+    display_name: '&bWinter Freeze'
+    title: §b❄ Cold Snap ❄
+    subtitle: §fWinter turns deadly if you are not protected.
+    end: '&bThe cold snap has passed, the air feels less cutting.'
+    freezing: '&3You shiver... &byou need warmth or better gear.'
+    cold_but_safe: '&7You feel the cold, but your protection keeps you safe.'
   magic_storm:
-    display_name: "&5Magic Storm"
-    title: "§5⚡ Magic Storm ⚡"
-    subtitle: "&dThe sky cracks open and magic falls with the rain."
-    end: "&5The magic storm fades, leaving an eerie silence."
-    mob_name: "&bStorm-touched Creature"
-
+    display_name: '&5Magic Storm'
+    title: §5⚡ Magic Storm ⚡
+    subtitle: '&dThe sky cracks open and magic falls with the rain.'
+    end: '&5The magic storm fades, leaving an eerie silence.'
+    mob_name: '&bStorm-touched Creature'
   festival:
-    display_name: "&6Seasonal Festival"
-    end: "&6The festival ends, but the memories remain."
-    actionbar: "&6Festival Market&7 • &e{season}&8 • &7Stock changes daily"
-    trader_name: "&eFestival Merchant"
+    display_name: '&6Seasonal Festival'
+    end: '&6The festival ends, but the memories remain.'
+    actionbar: '&6Festival Market&7 • &e{season}&8 • &7Stock changes daily'
+    trader_name: '&eFestival Merchant'
     item:
-      spring: "&aSpring Flower Pot"
-      summer: "&eSummer Honey Treat"
-      autumn: "&6Autumn Pumpkin Pie"
-      winter: "&bFestive Snowball"
-      generic: "&fFestival Souvenir"
+      spring: '&aSpring Flower Pot'
+      summer: '&eSummer Honey Treat'
+      autumn: '&6Autumn Pumpkin Pie'
+      winter: '&bFestive Snowball'
+      generic: '&fFestival Souvenir'
     spring:
-      title: "§a✿ Spring Festival ✿"
-      subtitle: "&fFlowers, music and new seeds of hope. Find a village"
+      title: §a✿ Spring Festival ✿
+      subtitle: '&fFlowers, music and new seeds of hope. Find a village'
     summer:
-      title: "§e☀ Summer Festival ☀"
-      subtitle: "&fFood, laughter and warm nights. Find a village"
+      title: §e☀ Summer Festival ☀
+      subtitle: '&fFood, laughter and warm nights. Find a village'
     autumn:
-      title: "§6🍂 Autumn Festival 🍂"
-      subtitle: "&fHarvests, bonfires and stories by the fire. Find a village "
+      title: §6🍂 Autumn Festival 🍂
+      subtitle: '&fHarvests, bonfires and stories by the fire. Find a village '
     winter:
-      title: "§b❄ Winter Festival ❄"
-      subtitle: "&fLights, snow and the warmth of home. Find a village"
-
+      title: §b❄ Winter Festival ❄
+      subtitle: '&fLights, snow and the warmth of home. Find a village'
   fishing:
-    display_name: "&bFishing Festival"
-    title: "§b🎣 Fishing Festival 🎣"
-    subtitle: "&fRivers and seas hide extra treasures today."
-    end: "&bThe fishing festival has ended."
-
+    display_name: '&bFishing Festival'
+    title: §b🎣 Fishing Festival 🎣
+    subtitle: '&fRivers and seas hide extra treasures today.'
+    end: '&bThe fishing festival has ended.'
   mining:
-    display_name: "&6Mining Blessing"
-    title: "§6⛏ Mining Blessing ⛏"
-    subtitle: "&fOre veins feel more generous..."
-    end: "&6The mining blessing fades away."
-
+    display_name: '&6Mining Blessing'
+    title: §6⛏ Mining Blessing ⛏
+    subtitle: '&fOre veins feel more generous...'
+    end: '&6The mining blessing fades away.'
   tornado:
-    display_name: "&7Tornado"
-    title: "§7🌪 Tornado 🌪"
-    subtitle: "&fThe wind howls, seek shelter."
-    end: "&7The tornado slowly dissipates."
-
+    display_name: '&7Tornado'
+    title: §7🌪 Tornado 🌪
+    subtitle: '&fThe wind howls, seek shelter.'
+    end: '&7The tornado slowly dissipates.'
   restful_sleep:
-    display_name: "&dRestful Sleep"
-    title: "§d😴 Restful Sleep 😴"
-    subtitle: "&fGood sleep will grant you extra strength."
-    end: "&dYour sleep returns to normal."
-    sleeping: "&dYou settle in for a deep, restorative sleep..."
-    buffed: "&dYou wake up refreshed, feeling extra vitality."
-    lost: "&cDamage has worn you down and you lose the restorative effect."
-
+    display_name: '&dRestful Sleep'
+    title: §d😴 Restful Sleep 😴
+    subtitle: '&fGood sleep will grant you extra strength.'
+    end: '&dYour sleep returns to normal.'
+    sleeping: '&dYou settle in for a deep, restorative sleep...'
+    buffed: '&dYou wake up refreshed, feeling extra vitality.'
+    lost: '&cDamage has worn you down and you lose the restorative effect.'
   halloween:
-    title: "&6&lNight of &e&lPumpkins"
-    subtitle: "&7Monsters grow stronger and hunger for souls..."
-
+    title: '&6&lNight of &e&lPumpkins'
+    subtitle: '&7Monsters grow stronger and hunger for souls...'
   christmas:
-    title: "&b&lChristmas in Aeternum"
-    subtitle: "&7You feel the holiday spirit in the air."
-    gift_found: "&aYou feel a gift sack has appeared in your inventory..."
-    gift_bundle_name: "&bChristmas Gift Sack"
-    gift_bundle_lore_1: "&7A mysterious sack filled with &ffestive goodies&7."
-    gift_bundle_lore_2: "&7Keep it as a souvenir... or open it and enjoy the loot."
-
+    title: '&b&lChristmas in Aeternum'
+    subtitle: '&7You feel the holiday spirit in the air.'
+    gift_found: '&aYou feel a gift sack has appeared in your inventory...'
+    gift_bundle_name: '&bChristmas Gift Sack'
+    gift_bundle_lore_1: '&7A mysterious sack filled with &ffestive goodies&7.'
+    gift_bundle_lore_2: '&7Keep it as a souvenir... or open it and enjoy the loot.'
   holiday:
-    display_name: "&6Holidays"
-    end: "&7The holiday celebrations have come to an end."
-
+    display_name: '&6Holidays'
+    end: '&7The holiday celebrations have come to an end.'
   new_year:
-    display_name: "&eNew Year"
-    name: "§eNew Year"
-    title: "§e✨ New Year in Aeternum ✨"
-    subtitle: "&7The calendar marks a new beginning."
-    gift_found: "&aYou have received rockets to celebrate the New Year!"
-    end: "&7The New Year ends, but the adventure continues."
-
+    display_name: '&eNew Year'
+    name: §eNew Year
+    title: §e✨ New Year in Aeternum ✨
+    subtitle: '&7The calendar marks a new beginning.'
+    gift_found: '&aYou have received rockets to celebrate the New Year!'
+    end: '&7The New Year ends, but the adventure continues.'
   nether_fishing_derby:
-    display_name: "&cNether Fishing Derby"
-    title: "§cInfernal Derby"
-    subtitle: "§7Fish in §clava§7 for special loot."
-    end: "§7The §cInfernal Derby§7 has ended."
-
-    bite_actionbar: "§6✦ §cHell bite! §7(§fRight-click§7)"
-    no_bite_actionbar: "§7No bite… §8try again."
-    no_loot_actionbar: "§7You caught nothing… §8(bad luck)"
+    display_name: '&cNether Fishing Derby'
+    title: §cInfernal Derby
+    subtitle: §7Fish in §clava§7 for special loot.
+    end: §7The §cInfernal Derby§7 has ended.
+    bite_actionbar: §6✦ §cHell bite! §7(§fRight-click§7)
+    no_bite_actionbar: §7No bite… §8try again.
+    no_loot_actionbar: §7You caught nothing… §8(bad luck)
   piglin_market:
-    display_name: "&6Piglin Market"
-    title: "§6Piglin Market"
-    subtitle: "§7Better barters for a while."
-    end: "§7The §6Piglin Market§7 is closed."
+    display_name: '&6Piglin Market'
+    title: §6Piglin Market
+    subtitle: §7Better barters for a while.
+    end: §7The §6Piglin Market§7 is closed.
   quartz_rush:
-    display_name: "&fQuartz Rush"
-    title: "§fQuartz Rush"
-    subtitle: "§7More §fquartz§7 while mining."
-    end: "§7The §fQuartz Rush§7 ended."
+    display_name: '&fQuartz Rush'
+    title: §fQuartz Rush
+    subtitle: §7More §fquartz§7 while mining.
+    end: §7The §fQuartz Rush§7 ended.
   fungus_bloom:
-    display_name: "&dFungus Bloom"
-    title: "§dFungus Bloom"
-    subtitle: "§7Crimson/Warped drop more."
-    end: "§7The §dBloom§7 ended."
+    display_name: '&dFungus Bloom'
+    title: §dFungus Bloom
+    subtitle: §7Crimson/Warped drop more.
+    end: §7The §dBloom§7 ended.
   blaze_surge:
-    display_name: "&6Blaze Surge"
-    title: "§6Blaze Surge"
-    subtitle: "§7More rods and tougher blazes."
-    end: "§7The §6Blaze Surge§7 ended."
+    display_name: '&6Blaze Surge'
+    title: §6Blaze Surge
+    subtitle: §7More rods and tougher blazes.
+    end: §7The §6Blaze Surge§7 ended.
   magma_tides:
-    display_name: "&cMagma Tides"
-    title: "§cMagma Tides"
-    subtitle: "§7More magma cream… be careful."
-    end: "§7The §cMagma Tides§7 faded."
+    display_name: '&cMagma Tides'
+    title: §cMagma Tides
+    subtitle: §7More magma cream… be careful.
+    end: §7The §cMagma Tides§7 faded.
   ghast_alert:
-    display_name: "&fGhast Alert"
-    title: "§fGhast Alert"
-    subtitle: "§7More ghasts and extra rewards."
-    end: "§7The §fGhast Alert§7 ended."
-    ghast_name: "§fStalking Ghast"
+    display_name: '&fGhast Alert'
+    title: §fGhast Alert
+    subtitle: §7More ghasts and extra rewards.
+    end: §7The §fGhast Alert§7 ended.
+    ghast_name: §fStalking Ghast
   wither_loose:
-    display_name: "&4Wither Loose"
-    title: "§4MAX ALERT!"
-    subtitle: "§7§lWITHER LOOSE§7 in the Nether."
-    survive: "§cSURVIVE!!"
-    end: "§7The §4Wither§7 alert has ended."
-    wither_name: "§4§lWITHER LOOSE"
-    countdown_60: "§cThe Wither may appear in §f{seconds}§c seconds…"
-    countdown_40: "§c§f{seconds}§c seconds remaining…"
-    countdown_20: "§c§f{seconds}§c seconds remaining…"
-    countdown_generic: "§c§f{seconds}§c seconds remaining…"
-    idle_killed: "§7The §4Wither§7 disappeared due to inactivity..."
+    display_name: '&4Wither Loose'
+    title: §4MAX ALERT!
+    subtitle: §7§lWITHER LOOSE§7 in the Nether.
+    survive: §cSURVIVE!!
+    end: §7The §4Wither§7 alert has ended.
+    wither_name: §4§lWITHER LOOSE
+    countdown_60: §cThe Wither may appear in §f{seconds}§c seconds…
+    countdown_40: §c§f{seconds}§c seconds remaining…
+    countdown_20: §c§f{seconds}§c seconds remaining…
+    countdown_generic: §c§f{seconds}§c seconds remaining…
+    idle_killed: §7The §4Wither§7 disappeared due to inactivity...
   wither_skeleton_swarm:
-    display_name: "&8Wither Skeleton Swarm"
-    title: "§8Swarm"
-    subtitle: "§7Stronger Wither Skeletons, better loot."
-    end: "§7The §8Swarm§7 ended."
-    mob_name: "§8Wither Guard"
-
-
+    display_name: '&8Wither Skeleton Swarm'
+    title: §8Swarm
+    subtitle: §7Stronger Wither Skeletons, better loot.
+    end: §7The §8Swarm§7 ended.
+    mob_name: §8Wither Guard
 guide:
-  # Título general (se usa tanto en chat como en el libro)
-  title: "Aeternum Seasons Guide"
-
-  # Título y autor del libro escrito
-  book_title: "Aeternum Seasons Guide"
-  book_author: "Aeternum"
-  book_given: "The seasons guide has been given to you."
-
-  # Línea con la estación actual
-  current: "Current Season: {season}"
-
-  # Primer párrafo del libro
-  intro: "This guide summarizes the weather, events, crops, foods, and animal migration for each season."
-
+  title: Aeternum Seasons Guide
+  book_title: Aeternum Seasons Guide
+  book_author: Aeternum
+  book_given: The seasons guide has been given to you.
+  current: 'Current Season: {season}'
+  intro: This guide summarizes the weather, events, crops, foods, and animal migration for each season.
   section:
-    events: "§0Seasonal Events"
-    crops: "§0Crops by Season"
-    ingredients: "§0Seasonal Ingredients"
-    foods: "§0Seasonal Foods"
-    migration: "§0Animal Migration"
-    stables: "Stables and Barns"
-    weather: "§0Typical Weather"
-    crafting: "Special Crafting"
-    dimensions: "Dimensions"
+    events: §0Seasonal Events
+    crops: §0Crops by Season
+    ingredients: §0Seasonal Ingredients
+    foods: §0Seasonal Foods
+    migration: §0Animal Migration
+    stables: Stables and Barns
+    weather: §0Typical Weather
+    crafting: Special Crafting
+    dimensions: Dimensions
+  crafting:
+    advanced_composter: "§6Advanced Composter§7\n§7Recipe:\n§2[L] [H] [L]\n§2[P] [C] [P]\n§2[L] [H] [L]\n§1L = any leaf   \n§1H = hopper\n§1P = pumpkin \n§1C = composter\n"
+    harvest_hoe: "§6Harvest Hoe§7\n§7Recipe:\n§2[W] [W] [W]\n§2[E] [H] [E]\n§2[E] [E] [E]\n§1W = wheat     \n§1E = emerald\n§1H = any hoe\n"
+    farmer_boots: "§6Farmer's Boots§7\n§7Recipe:\n§2[W] [B] [W]\n§2[W] [S] [W]\n§2[W] [W] [W]\n§1W = wheat     \n§1B = boots\n§1S = shovel (stone/diamond)\n"
+    lunar_lantern: "§6Lunar Lantern§7\n§7Recipe:\n§2[R] [L] [R]\n§2[R] [E] [R]\n§2[R] [L] [R]\n§1R = redstone  \n§1L = lantern\n§1E = Ender pearl\n"
+    solar_torch: '§6Solar Torch§7
 
-  crafting: # <- Y AQUÍ DENTRO tus recetas
-    advanced_composter: |
-      §6Advanced Composter§7
       §7Recipe:
-      §2[L] [H] [L]
-      §2[P] [C] [P]
-      §2[L] [H] [L]
-      §1L = any leaf   
-      §1H = hopper
-      §1P = pumpkin 
-      §1C = composter
 
-    harvest_hoe: |
-      §6Harvest Hoe§7
-      §7Recipe:
-      §2[W] [W] [W]
-      §2[E] [H] [E]
-      §2[E] [E] [E]
-      §1W = wheat     
-      §1E = emerald
-      §1H = any hoe
-
-    farmer_boots: |
-      §6Farmer's Boots§7
-      §7Recipe:
-      §2[W] [B] [W]
-      §2[W] [S] [W]
-      §2[W] [W] [W]
-      §1W = wheat     
-      §1B = boots
-      §1S = shovel (stone/diamond)
-
-    lunar_lantern: |
-      §6Lunar Lantern§7
-      §7Recipe:
-      §2[R] [L] [R]
-      §2[R] [E] [R]
-      §2[R] [L] [R]
-      §1R = redstone  
-      §1L = lantern
-      §1E = Ender pearl
-
-    solar_torch: |
-      §6Solar Torch§7
-      §7Recipe:
       §2[B] [B] [B]
+
       §2[ ] [T] [ ]
+
       §2[ ] [F] [ ]
+
       §1B = blaze powder
+
       §1T = normal torch
+
       §1F = Sunflower
 
-    spring_bell: |
-      §dSpring Bell§7
+      '
+    spring_bell: '§dSpring Bell§7
+
       §7Recipe:
+
       §2[A] [P] [A]
+
       §2[P] [B] [P]
+
       §2[A] [P] [A]
+
       §1A = amethyst shard
+
       §1P = petal / pink flower
+
       §1B = bell
 
-    spring_boots: |
-      §dSpring Stride Boots§7
+      '
+    spring_boots: '§dSpring Stride Boots§7
+
       §7Recipe:
+
       §2[P] [P] [P]
+
       §2[P] [B] [P]
+
       §2[P] [P] [P]
+
       §1P = petal / pink flower
+
       §1B = boots
 
-    snow_boots: |
-      §6Anti-Snow Boots§7
+      '
+    snow_boots: '§6Anti-Snow Boots§7
+
       §7Recipe:
+
       §2[ ] [B] [ ]
+
       §2[ ] [S] [ ]
+
       §2[ ] [S] [ ]
+
       §1B = boots
+
       §1S = Powder Snow bucket
 
-    woodcutter_axe: |
-      §6Natural Logging Axe§7
-      §7Recipe:
-      §2[L] [A] [L]
-      §2[O] [ ] [O]
-      §2[L] [ ] [L]
-      §1L = any leaf    
-      §1O = any log
-      §1A = any axe
+      '
+    woodcutter_axe: "§6Natural Logging Axe§7\n§7Recipe:\n§2[L] [A] [L]\n§2[O] [ ] [O]\n§2[L] [ ] [L]\n§1L = any leaf    \n§1O = any log\n§1A = any axe\n"
+    frost_core: '§6Winter Core§7
 
-    frost_core: |
-      §6Winter Core§7
       §7Recipe:
+
       §2[S] [I] [S]
+
       §2[I] [B] [I]
+
       §2[S] [I] [S]
+
       §1S = Snow block
+
       §1I = Packed ice
+
       §1B = Heart of the Sea
+
       §7Right-click on a Snow Golem to upgrade it.
 
-    guardian_core: |
-      §6Guardian Core§7
+      '
+    guardian_core: '§6Guardian Core§7
+
       §7Recipe:
+
       §2[I] [B] [I]
+
       §2[B] [G] [B]
+
       §2[I] [B] [I]
+
       §1I = Iron block
+
       §1B = Iron ingot
+
       §1G = Amethyst shard
+
       §7Right-click on an Iron Golem.
 
-    fish_trap: |
-      §6Fish Trap§7
+      '
+    fish_trap: '§6Fish Trap§7
+
       §7Recipe:
+
       §2[S] [ ] [S]
+
       §2[S] [B] [S]
+
       §2[S] [ ] [S]
+
       §1S = string
+
       §1B = barrel
 
-    creature_generator: |
-      §6Creature Trap§7
+      '
+    creature_generator: '§6Creature Trap§7
+
       §7Recipe:
+
       §2[S] [I] [S]
+
       §2[I] [T] [I]
+
       §2[S] [I] [S]
+
       §1S = string
+
       §1I = iron ingot
+
       §1T = stick
 
-    Clock: |
-      §6Seasonal Clock§7
-      §7Recipe:
-      §2[ ] [B] [ ]
-      §2[ ] [R] [ ]
-      §2[ ] [ ] [ ]
-      §1B = Compass
-      §1R = Clock  
-  
-
+      '
+    Clock: "§6Seasonal Clock§7\n§7Recipe:\n§2[ ] [B] [ ]\n§2[ ] [R] [ ]\n§2[ ] [ ] [ ]\n§1B = Compass\n§1R = Clock  \n"
   dimensions:
     snowbound:
-      title: "Frozen World"
-      build: "Portal Construction:"
-      block: "Glowstone"
-      activate: "Activate it by throwing a snow ball at the portal."
-
-      warning_title: "Warning: Extreme Weather"
-      warning_1: "During snowstorms, your vision is almost completely reduced."
-      warning_2: "Only with a light source or sheltered inside a cave will you be able to see."
-      warning_3: "The cold intensifies, protect yourself well."
-
+      title: Frozen World
+      build: 'Portal Construction:'
+      block: Glowstone
+      activate: Activate it by throwing a snow ball at the portal.
+      warning_title: 'Warning: Extreme Weather'
+      warning_1: During snowstorms, your vision is almost completely reduced.
+      warning_2: Only with a light source or sheltered inside a cave will you be able to see.
+      warning_3: The cold intensifies, protect yourself well.
     emberbound:
-      title: "Portal to the Infernal World"
-      build_glitched: "Construc..."
-      block: "Block SDFSD"
-      glitch_warning: "It seems the information for this world is corrupted..."
-
+      title: Portal to the Infernal World
+      build_glitched: Construc...
+      block: Block SDFSD
+      glitch_warning: It seems the information for this world is corrupted...
   events:
-    blood_moon: "§cBlood Moon§7: stronger mobs, you cannot sleep."
-    heat_wave: "§6Heat Wave§7: the sun is exhausting if you're not in the shade."
-    winter_freeze: "§9Cold Wave§7: without proper clothing you freeze quickly."
-    magic_storm: "§9Magic Storm§7: weird weather and magical loot."
-    festival: "§6Festivals§7: villagers, trades, and decoration."
-    fishing_festival: "§9Fishing Festival§7: extra loot when fishing."
-    mining_blessing: "§6Mining Blessing§7: more minerals and better drops."
-    tornado: "§7Tornado§7: wind that drags and damages crops."
-    restful_sleep: "§9Restful Sleep§7: sleeping gives temporary extra health."
-    holiday: "§6Holidays§7: Festive decorations and celebrations."
-    new_year: "§eNew Year§7: A new year begins — fireworks and gifts."
-    nether_fishing_derby: "§cNether Fishing Derby§7: Fish in lava for special loot."
-    piglin_market: "§6Piglin Market§7: Better barters for a while."
-    quartz_rush: "§6Quartz Rush§7: More quartz while mining."
-    fungus_bloom: "§dFungus Bloom§7: Crimson/Warped drop more."
-    blaze_surge: "§6Blaze Surge§7: More blaze rods and tougher blazes."
-    magma_tides: "§cMagma Tides§7: More magma cream… be careful."
-    ghast_alert: "§6Ghast Alert§7: More ghasts and extra rewards."
-    wither_loose: "§4Wither Loose§7: A Wither is loose in the Nether — survive!"
-    wither_skeleton_swarm: "§8Wither Skeleton Swarm§7: Stronger Wither Skeletons, better loot."
-
+    blood_moon: '§cBlood Moon§7: stronger mobs, you cannot sleep.'
+    heat_wave: '§6Heat Wave§7: the sun is exhausting if you''re not in the shade.'
+    winter_freeze: '§9Cold Wave§7: without proper clothing you freeze quickly.'
+    magic_storm: '§9Magic Storm§7: weird weather and magical loot.'
+    festival: '§6Festivals§7: villagers, trades, and decoration.'
+    fishing_festival: '§9Fishing Festival§7: extra loot when fishing.'
+    mining_blessing: '§6Mining Blessing§7: more minerals and better drops.'
+    tornado: '§7Tornado§7: wind that drags and damages crops.'
+    restful_sleep: '§9Restful Sleep§7: sleeping gives temporary extra health.'
+    holiday: '§6Holidays§7: Festive decorations and celebrations.'
+    new_year: '§eNew Year§7: A new year begins — fireworks and gifts.'
+    nether_fishing_derby: '§cNether Fishing Derby§7: Fish in lava for special loot.'
+    piglin_market: '§6Piglin Market§7: Better barters for a while.'
+    quartz_rush: '§6Quartz Rush§7: More quartz while mining.'
+    fungus_bloom: '§dFungus Bloom§7: Crimson/Warped drop more.'
+    blaze_surge: '§6Blaze Surge§7: More blaze rods and tougher blazes.'
+    magma_tides: '§cMagma Tides§7: More magma cream… be careful.'
+    ghast_alert: '§6Ghast Alert§7: More ghasts and extra rewards.'
+    wither_loose: '§4Wither Loose§7: A Wither is loose in the Nether — survive!'
+    wither_skeleton_swarm: '§8Wither Skeleton Swarm§7: Stronger Wither Skeletons, better loot.'
   crops:
-    SPRING: "Wheat, carrots, potatoes, beetroot, and pumpkins prosper; a very good general growing season."
-    SUMMER: "Watermelons, sugarcane, cactus, and heat-tolerant crops grow best."
-    AUTUMN: "Pumpkins, mushrooms, and roots; ideal for large harvests and storage."
-    WINTER: "Almost nothing grows outdoors; greenhouses allow continued cultivation."
-
-  crops_note: "§8Out-of-season crops still have a 10% growth chance; greenhouses allow continued growing."
-
+    SPRING: Wheat, carrots, potatoes, beetroot, and pumpkins prosper; a very good general growing season.
+    SUMMER: Watermelons, sugarcane, cactus, and heat-tolerant crops grow best.
+    AUTUMN: Pumpkins, mushrooms, and roots; ideal for large harvests and storage.
+    WINTER: Almost nothing grows outdoors; greenhouses allow continued cultivation.
+  crops_note: §8Out-of-season crops still have a 10% growth chance; greenhouses allow continued growing.
   toc:
-    title: "§0§lContents"
-    jump: "§8Click to go to page {page}"
-    events: "Events"
-    crops: "Crops"
-    ingredients: "Ingredients"
-    foods: "Foods"
-    migration: "Migration"
-    weather: "Weather"
-    stables: "Stables"
-    crafting: "Crafting"
-    dimensions: "Dimensions"
-
+    title: §0§lContents
+    jump: §8Click to go to page {page}
+    events: Events
+    crops: Crops
+    ingredients: Ingredients
+    foods: Foods
+    migration: Migration
+    weather: Weather
+    stables: Stables
+    crafting: Crafting
+    dimensions: Dimensions
   crop_name:
-    WHEAT: "Wheat"
-    CARROTS: "Carrots"
-    POTATOES: "Potatoes"
-    BEETROOTS: "Beetroots"
-    TORCHFLOWER_CROP: "Torchflower"
-    PITCHER_CROP: "Pitcher Plant"
-    MELON_STEM: "Melon Stem"
-    PUMPKIN_STEM: "Pumpkin Stem"
-    SUGAR_CANE: "Sugar Cane"
-    CACTUS: "Cactus"
-    BAMBOO: "Bamboo"
-    BAMBOO_SAPLING: "Bamboo Sapling"
-    SWEET_BERRY_BUSH: "Sweet Berry Bush"
-    CAVE_VINES: "Cave Vines"
-    CAVE_VINES_PLANT: "Cave Vines Plant"
-    KELP: "Kelp"
-    KELP_PLANT: "Kelp Plant"
-    SEA_PICKLE: "Sea Pickle"
-    NETHER_WART: "Nether Wart"
-    CHORUS_FLOWER: "Chorus Flower"
-    COCOA: "Cocoa"
-    BROWN_MUSHROOM: "Brown Mushroom"
-    RED_MUSHROOM: "Red Mushroom"
-    OAK_SAPLING: "Oak Sapling"
-    BIRCH_SAPLING: "Birch Sapling"
-    SPRUCE_SAPLING: "Spruce Sapling"
-    JUNGLE_SAPLING: "Jungle Sapling"
-    ACACIA_SAPLING: "Acacia Sapling"
-    DARK_OAK_SAPLING: "Dark Oak Sapling"
-    MANGROVE_PROPAGULE: "Mangrove Propagule"
-    CHERRY_SAPLING: "Cherry Sapling"
-
+    WHEAT: Wheat
+    CARROTS: Carrots
+    POTATOES: Potatoes
+    BEETROOTS: Beetroots
+    TORCHFLOWER_CROP: Torchflower
+    PITCHER_CROP: Pitcher Plant
+    MELON_STEM: Melon Stem
+    PUMPKIN_STEM: Pumpkin Stem
+    SUGAR_CANE: Sugar Cane
+    CACTUS: Cactus
+    BAMBOO: Bamboo
+    BAMBOO_SAPLING: Bamboo Sapling
+    SWEET_BERRY_BUSH: Sweet Berry Bush
+    CAVE_VINES: Cave Vines
+    CAVE_VINES_PLANT: Cave Vines Plant
+    KELP: Kelp
+    KELP_PLANT: Kelp Plant
+    SEA_PICKLE: Sea Pickle
+    NETHER_WART: Nether Wart
+    CHORUS_FLOWER: Chorus Flower
+    COCOA: Cocoa
+    BROWN_MUSHROOM: Brown Mushroom
+    RED_MUSHROOM: Red Mushroom
+    OAK_SAPLING: Oak Sapling
+    BIRCH_SAPLING: Birch Sapling
+    SPRUCE_SAPLING: Spruce Sapling
+    JUNGLE_SAPLING: Jungle Sapling
+    ACACIA_SAPLING: Acacia Sapling
+    DARK_OAK_SAPLING: Dark Oak Sapling
+    MANGROVE_PROPAGULE: Mangrove Propagule
+    CHERRY_SAPLING: Cherry Sapling
   ingredients:
-    hint: "§7Tomatoes and onions grow on farmland; rice grows in still water."
-    note: "§8Tomato can be eaten raw: 2 hunger, 10% chance of 10s Hunger."
-
+    hint: §7Tomatoes and onions grow on farmland; rice grows in still water.
+    note: '§8Tomato can be eaten raw: 2 hunger, 10% chance of 10s Hunger.'
   foods:
-    page1: |-
-      §aTomato Salad
+    page1: '§aTomato Salad
+
       §7Recipe: Bowl + 2 Tomato
+
       §7Hunger 4 · Saturation 4
+
       §7Effect: Regeneration 6s
+
       §6Vegetable Bread
+
       §7Recipe: Bread + Tomato + Onion
+
       §7Hunger 7 · Saturation 6
-      §7Effect: Absorption 15s
-    page2: |-
-      §6Meat Sandwich
+
+      §7Effect: Absorption 15s'
+    page2: '§6Meat Sandwich
+
       §7Recipe: Bread + cooked meat + Tomato + Onion
+
       §7Hunger 8 · Saturation 7
+
       §7Effect: Resistance 10s + Strength 8s
+
       §6Beef Rice Stew
+
       §7Recipe: Bowl + cooked meat + Rice
+
       §7Hunger 10 · Saturation 8
-      §7Effect: Regeneration 10s + Saturation 3s
-    page3: |-
-      §6Coffee
+
+      §7Effect: Regeneration 10s + Saturation 3s'
+    page3: '§6Coffee
+
       §7Recipe: Glass Bottle + Cocoa Beans + Sugar
+
       §7Hunger 3 · Saturation 3
+
       §7Effect: Removes freezing + Speed 45s + Night Vision 60s
+
       §aHerbal Tea
+
       §7Recipe: Glass Bottle + any flower
+
       §7Hunger 3 · Saturation 3
+
       §7Effect: Removes freezing + Regeneration 8s + Health Boost 30s
-      §8Flower: dandelion, poppy, azure bluet, blue orchid, allium, cornflower, oxeye daisy
-    page4: |-
-      §dEnergy Drink
+
+      §8Flower: dandelion, poppy, azure bluet, blue orchid, allium, cornflower, oxeye daisy'
+    page4: '§dEnergy Drink
+
       §7Recipe: Glass Bottle + Sugar + Redstone + Glowstone Dust
+
       §7Hunger 2 · Saturation 2
+
       §7Effect: Speed II 25s + Haste II 25s
+
       §cHot Chocolate
+
       §7Recipe: Glass Bottle + Cocoa Beans + Milk Bucket
+
       §7Hunger 5 · Saturation 5
-      §7Effect: Removes freezing + Resistance 20s + Absorption II 30s
 
+      §7Effect: Removes freezing + Resistance 20s + Absorption II 30s'
   migration:
-    SPRING: "More sheep, bees, and rabbits in flowery meadows and forests."
-    SUMMER: "More tropical fish, dolphins, turtles, and axolotls in warm seas."
-    AUTUMN: "Foxes, wolves, and goats concentrate in taigas and mountainous areas."
-    WINTER: "Wolves and polar bears dominate cold biomes; many warm-climate animals disappear."
-
+    SPRING: More sheep, bees, and rabbits in flowery meadows and forests.
+    SUMMER: More tropical fish, dolphins, turtles, and axolotls in warm seas.
+    AUTUMN: Foxes, wolves, and goats concentrate in taigas and mountainous areas.
+    WINTER: Wolves and polar bears dominate cold biomes; many warm-climate animals disappear.
   stables:
-    winter: "Animals that are not cold-resistant may die if they don't have a stable or shelter."
-    breeding: "Breeding is less effective (or none) if they are not in a stable."
-    bonus_drops: "Animals raised or protected in stables will drop more loot (meat, feathers, wool, leather)."
-
+    winter: Animals that are not cold-resistant may die if they don't have a stable or shelter.
+    breeding: Breeding is less effective (or none) if they are not in a stable.
+    bonus_drops: Animals raised or protected in stables will drop more loot (meat, feathers, wool, leather).
   weather:
-    SPRING: "Gentle rains, mild weather, and longer days that favor crops."
-    SUMMER: "Intense sun, strong heat, and some violent storms."
-    AUTUMN: "Cool wind, cloudy skies, and abrupt temperature changes."
-    WINTER: "Frequent snow, extreme cold, and risk of freezing if you don't protect yourself."
-
-  footer: " use /seasonguide."
-
+    SPRING: Gentle rains, mild weather, and longer days that favor crops.
+    SUMMER: Intense sun, strong heat, and some violent storms.
+    AUTUMN: Cool wind, cloudy skies, and abrupt temperature changes.
+    WINTER: Frequent snow, extreme cold, and risk of freezing if you don't protect yourself.
+  footer: ' use /seasonguide.'
+  book: '&6AeternumSeasons guide'
+  summary: '&7Explore seasons, crops and recipes.'
+  use: '&eRight-click to open • /season guide book to recover'
+  given: '&aYou received the guide. Right-click to open it.'
+  owned: '&eYou already carry the guide.'
+  full: '&eFree a slot and use /season guide book or reconnect.'
+  home: '&eMain menu'
+  back: '&eBack'
+  page: ' &8({n}/{total})'
+  more: '&eMore recipes'
+  next: '&eNext page'
+  previous: '&ePrevious page'
+  garden: '&7Discover plants, harvests and dishes.'
+  recipes: '&7Browse special items and how to craft them.'
+  enable: '&aClick to enable'
+  disable: '&cClick to disable'
+  table: '&6Crafting table • Ingredients'
+  choose: '&eClick to see alternatives'
+  show: '&eClick for the crafting grid'
+  options: '&fOne of {count} options'
+  grid_item: '&fSee ingredient in grid'
+  soil: '&7Matures in {minutes} min • Water radius {radius} • Growth ×{rate}'
+  trap: '&7Fishing attempt every {min}–{max} s'
+  copy: '&7The base item determines the material.'
+  crops_hint: '&7Check seasons, planting and growth rates.'
+  glass: '&3Greenhouses'
+  glass_hint: '&7Learn how to grow out of season under glass.'
+  vanilla: '&6Minecraft • Planting'
+  extra: '&6AeternumSeasons • Growth'
+  favored: '&aIn season • {season}'
+  affected: '&cOut of season • {season}'
+  bad: '&cUnfavorable • {values}'
+  'off': '&7Outside season • Base {rate} • Bone meal {meal}'
+  light: '&7Below light {light} • Growth ×{rate} above ground'
+  underground: '&7Underground • Minimum light {light} • Growth ×{rate}'
+  rain_bonus: '&7Rain outdoors in season • +{rate} growth'
+  winter_bonus: '&bGreenhouse • All year • Winter +{rate} growth'
+  crop_detail: '&eClick to see other growth factors'
+  factors: '&2Growth factors'
+  moon: '&bLunar cycle'
+  fullmoon: '&7Full moon • Night growth +{growth} • Extra yield {yield}'
+  newmoon: '&7New moon nights block growth and bone meal.'
+  dew: '&bDew'
+  dew_hint: '&7After a clear night, soil may be moistened ({chance}).'
+  pests: '&cPests'
+  pest_seasons: '&7Growth may stall ({chance}) • {seasons}'
+  pest_refuge: '&7Keep flowers, logs or leaves within {radius} blocks.'
+  roof: '&bBuilding a roof'
+  clearance: '&71. Leave at least {n} air blocks above each crop.'
+  column: '&72. The first block above that gap must be approved glass.'
+  limits: '&73. Each column is checked separately. No walls or fixed size.'
+  trellis: '&7For vines and fruit trees, cover the support or canopy.'
+  lighting: '&eLight and crops'
+  lighting_hint: '&7Keep vanilla conditions and light. Click for crop thresholds.'
+  no_rain: '&7No outdoor rain bonus. Low light can still slow growth.'
+  check: '&eRight-click a vanilla crop with this item to inspect it.'
+  valid: '&aAccepted roof material'
+  seasons: '&2Seasons'
+  seasons_hint: '&7View the four seasons and survival tips.'
+  dates: '&6Calendar and events'
+  dates_hint: '&eClick to explore periods and activities'
+  today: '&a{period} • Day {day}/{days} • Year {year}'
+  active: '&aActive • {event} &a• Days left: {days}'
+  period: '&7{name} • {days} days • Day/night {day}/{night} min'
+  duration: '&7{world} • {days} days per year'
+  offset: '&7Seasonal adjustment • {value} °C'
+  when: '&7{world} • {seasons}'
+  length: '&7Duration {min}–{max} days • Minimum players {players}'
+  interval: '&7Random draw every {s} s • Attempt {chance}'
+  daily: '&7Daily chance of an event draw • {chance}'
+  blood_moon: '&7Watch for the new moon.'
+  new_year: '&7At the turn of the year.'
+  christmas: '&7Scheduled during winter.'
+  halloween: '&7Scheduled during autumn.'
+  life: '&3Life in the world'
+  life_hint: '&7Explore other active features.'
+  hud: '&6Calendar display'
+  colors: '&aSeasonal landscapes'
+  colors_hint: '&7Seasonal biome changes affect landscape colors.'
+  snow: '&bSeasonal snow'
+  snow_hint: '&7Snow can cover exposed ground in winter.'
+  temperature: '&6Body temperature'
+  range: '&7Stable range • {min} to {max} °C'
+  warmth: '&7Seek shade in heat and warm up near a fire in cold weather.'
+  fauna: '&aWildlife'
+  fauna_hint: '&7Natural spawns take the original biome into account.'
+  villagers: '&aVillagers'
+  villagers_hint: '&7Villager variants follow the original biome.'
+  tip:
+    SPRING: '&7Spring brings new growth. Plan your first sowing.'
+    SUMMER: '&7Summer is the warm season. Keep your crops watered.'
+    AUTUMN: '&7Harvest before winter and store food.'
+    WINTER: '&7The cold season is a good time to check your food supply.'
+  plant:
+    field: '&7Use tilled soil and light 9+. Water nearby speeds growth.'
+    stem: '&7Farmland, light 9+ and a free dirt block beside the stem.'
+    berries: '&7Plant on dirt or grass with light 9+ above.'
+    jungle: '&7Attach to the side of a jungle log.'
+    bank: '&7Dirt or sand next to water. Leave space above.'
+    sand: '&7Use sand and keep solid blocks away from the sides.'
+    bamboo: '&7Plant on soil or sand. Keep light 9+ at the top.'
+    ceiling: '&7Hang from a ceiling. Leave space below for vines.'
+    soul: '&7Use soul sand. Bone meal has no effect.'
+    end: '&7Plant on end stone with open space to branch.'
+    kelp: '&7Grow underwater with water above the tip.'
+    pickle: '&7Use bone meal underwater on living coral blocks.'
+    shade: '&7Keep light below 13 or use mycelium or podzol.'
+    square: '&7Plant a 2×2 square on soil with light 9+ and headroom.'
+    mangrove: '&7Use mud or soil with plenty of space for roots.'
+    sapling: '&7Plant on soil with light 9+ and room for leaves.'
+    other: '&7Follow the planting rules for this species.'
+  crop:
+    WHEAT: '&aWheat'
+    CARROTS: '&aCarrots'
+    POTATOES: '&aPotatoes'
+    BEETROOTS: '&aBeetroot'
+    TORCHFLOWER_CROP: '&aTorchflower'
+    PITCHER_CROP: '&aPitcher plant'
+    MELON_STEM: '&aMelon'
+    PUMPKIN_STEM: '&aPumpkin'
+    SUGAR_CANE: '&aSugar cane'
+    CACTUS: '&aCactus'
+    BAMBOO: '&aBamboo'
+    BAMBOO_SAPLING: '&aBamboo shoot'
+    SWEET_BERRY_BUSH: '&aSweet berries'
+    CAVE_VINES: '&aGlow berries'
+    CAVE_VINES_PLANT: '&aCave vines'
+    KELP: '&aKelp'
+    KELP_PLANT: '&aKelp stalk'
+    SEA_PICKLE: '&aSea pickle'
+    NETHER_WART: '&aNether wart'
+    CHORUS_FLOWER: '&aChorus flower'
+    COCOA: '&aCocoa'
+    BROWN_MUSHROOM: '&aBrown mushroom'
+    RED_MUSHROOM: '&aRed mushroom'
+    OAK_SAPLING: '&aOak sapling'
+    BIRCH_SAPLING: '&aBirch sapling'
+    SPRUCE_SAPLING: '&aSpruce sapling'
+    JUNGLE_SAPLING: '&aJungle sapling'
+    ACACIA_SAPLING: '&aAcacia sapling'
+    DARK_OAK_SAPLING: '&aDark oak sapling'
+    MANGROVE_PROPAGULE: '&aMangrove propagule'
+    CHERRY_SAPLING: '&aCherry sapling'
+  material:
+    ANY_AXE: Any axe
+    ANY_HOE: Any hoe
+    ANY_BOOTS: Any boots
+    ANY_SHOVEL: Any shovel
+    LEAVES: Leaves
+    NATURAL_LOGS: Natural logs
+    CLOCK: Clock
+    AMETHYST_SHARD: Amethyst shard
+    BARREL: Barrel
+    BELL: Bell
+    BLAZE_POWDER: Blaze powder
+    BONE_MEAL: Bone meal
+    HEART_OF_THE_SEA: Heart of the sea
+    IRON_INGOT: Iron ingot
+    COMPOSTER: Composter
+    DIRT: Dirt
+    EMERALD: Emerald
+    ENDER_PEARL: Ender pearl
+    PINK_PETALS: Pink petals
+    SUNFLOWER: Sunflower
+    HOPPER: Hopper
+    IRON_BLOCK: Iron block
+    PACKED_ICE: Packed ice
+    LANTERN: Lantern
+    REDSTONE: Redstone dust
+    ROTTEN_FLESH: Rotten flesh
+    POWDER_SNOW_BUCKET: Powder snow bucket
+    SNOW_BLOCK: Snow block
+    STRING: String
+    TORCH: Torch
+  month: '&7{month} • {season}'
+  exposure: '&7Requires an exposed player on the surface.'
+  annual_limit: '&7Up to {n} times per year'
+  season_limit: '&7Up to {n} times per season'
+  day_limit: '&7Up to {n} days per season'
 item:
   snow_step_boots:
-    name: "&bSnowstep Boots"
-    lore1: "&7Allows you to walk on &fPowder Snow"
-    lore2: "&7without sinking or getting stuck."
-
+    name: '&bSnowstep Boots'
+    lore1: '&7Allows you to walk on &fPowder Snow'
+    lore2: '&7without sinking or getting stuck.'
   labrador_boots:
-    name: "&aLabrador Boots"
-    lore1: "&7You don't trample &6tilled soil&7 when jumping."
-    lore2: "&7You move faster on &6farmland&7."
-    lore3: "&7Sometimes grants &aextra seeds&7 when harvesting."
-
+    name: '&aLabrador Boots'
+    lore1: '&7You don''t trample &6tilled soil&7 when jumping.'
+    lore2: '&7You move faster on &6farmland&7.'
+    lore3: '&7Sometimes grants &aextra seeds&7 when harvesting.'
   spring_stride_boots:
-    name: "&dSpring Stride"
-    lore1: "&7A lighter, &dblooming&7 leap."
-    lore2: "&7Upon landing, your step makes &fflowers&7 bloom."
-    lore3: "&7Perfect for exploring springtime meadows."
-
+    name: '&dSpring Stride'
+    lore1: '&7A lighter, &dblooming&7 leap.'
+    lore2: '&7Upon landing, your step makes &fflowers&7 bloom.'
+    lore3: '&7Perfect for exploring springtime meadows.'
   solar_torch:
-    name: "&eSolar Torch"
-    lore1: "&7A torch blessed by the &6sun&7."
-    lore2: "&7In summer, it speeds up crop growth."
-    lore3: "&7At night, it weakens nearby mobs."
-
+    name: '&eSolar Torch'
+    lore1: '&7A torch blessed by the &6sun&7.'
+    lore2: '&7In summer, it speeds up crop growth.'
+    lore3: '&7At night, it weakens nearby mobs.'
   advanced_composter:
-    name: "&6Advanced Composter"
-    lore1: "&7Processes compost &etwice as fast&7."
-    lore2: "&7Has a chance to yield &fextra bone meal&7."
-    lore3: "&7Works even better in &6autumn&7."
-
+    name: '&6Advanced Composter'
+    lore1: '&7Processes compost &etwice as fast&7.'
+    lore2: '&7Has a chance to yield &fextra bone meal&7.'
+    lore3: '&7Works even better in &6autumn&7.'
   spring_bell:
-    name: "&dSpring Bell"
-    lore1: "&7When rung, it makes nearby crops bloom."
-    lore2: "&7Calms and blesses nearby &ebees&7."
-    lore3: "&7Its magic is stronger in &aspring&7."
-
+    name: '&dSpring Bell'
+    lore1: '&7When rung, it makes nearby crops bloom.'
+    lore2: '&7Calms and blesses nearby &ebees&7.'
+    lore3: '&7Its magic is stronger in &aspring&7.'
   lunar_lantern:
-    name: "&9Lunar Lantern"
-    lore1: "&7Glows with a &9bluish&7 light at night."
-    lore2: "&7Boosts growth of &3mushrooms&7 and dark plants."
-    lore3: "&7Adds a gentle &bnocturnal clarity&7 for travelers."
-
+    name: '&9Lunar Lantern'
+    lore1: '&7Glows with a &9bluish&7 light at night.'
+    lore2: '&7Boosts growth of &3mushrooms&7 and dark plants.'
+    lore3: '&7Adds a gentle &bnocturnal clarity&7 for travelers.'
   harvest_hoe:
-    name: "&6Harvest Hoe"
-    lore1: "&7Harvests crops &ein area&7, only when mature."
-    lore2: "&7Auto-replants using &fseeds&7 in inventory."
-    lore3: "&7Consumes durability per crop harvested."
-
+    name: '&6Harvest Hoe'
+    lore1: '&7Harvests crops &ein area&7, only when mature.'
+    lore2: '&7Auto-replants using &fseeds&7 in inventory.'
+    lore3: '&7Consumes durability per crop harvested.'
   natural_tree_axe:
-    name: "&2Natural Tree Axe"
-    lore1: "&7Fells & entire trees&7 with a single swing."
-    lore2: "&7Only affects connected logs, preserving the forest."
-    lore3: "&7Consumes durability per log chopped."
-
+    name: '&2Natural Tree Axe'
+    lore1: '&7Fells & entire trees&7 with a single swing.'
+    lore2: '&7Only affects connected logs, preserving the forest.'
+    lore3: '&7Consumes durability per log chopped.'
   frost_core:
-    name: "&bWinter Core"
-    lore1: "&7Empowers a Snow Golem."
-    lore2: "&7Its power increases even more in winter."
-    lore3: "&eRight-click a Snow Golem."
-    lore4: "&aWinter:&7 more health and stronger snowballs."
-    lore5: "&7Does not leave snow on the ground and doesn’t die to weather."
-
+    name: '&bWinter Core'
+    lore1: '&7Empowers a Snow Golem.'
+    lore2: '&7Its power increases even more in winter.'
+    lore3: '&eRight-click a Snow Golem.'
+    lore4: '&aWinter:&7 more health and stronger snowballs.'
+    lore5: '&7Does not leave snow on the ground and doesn’t die to weather.'
   guardian_core:
-    name: "&6Guardian Core"
-    lore1: "&7Imbues an Iron Golem"
-    lore2: "&7with power tied to the seasons."
-    lore3: "&eRight-click an Iron Golem."
-    lore4: "&aWinter:&7 much more health and damage."
-    lore5: "&eSummer:&7 immune to fire and burns enemies."
-
+    name: '&6Guardian Core'
+    lore1: '&7Imbues an Iron Golem'
+    lore2: '&7with power tied to the seasons.'
+    lore3: '&eRight-click an Iron Golem.'
+    lore4: '&aWinter:&7 much more health and damage.'
+    lore5: '&eSummer:&7 immune to fire and burns enemies.'
   everfrost_shard:
-    name: "&bEverfrost Shard"
-    lore_line1: "&7A fragment of &bGlacialis&7' power."
-    lore_line2: "&7Used to forge armor that resists infernal heat."
-
+    name: '&bEverfrost Shard'
+    lore_line1: '&7A fragment of &bGlacialis&7'' power.'
+    lore_line2: '&7Used to forge armor that resists infernal heat.'
   glacialis_core:
-    name: "&3Glacialis Core"
-    lore_line1: "&7It pulses with unnatural cold."
-    lore_line2: "&7Key to forging armor against heat."
-
+    name: '&3Glacialis Core'
+    lore_line1: '&7It pulses with unnatural cold.'
+    lore_line2: '&7Key to forging armor against heat.'
   heat_armor:
     helmet:
-      name: "&bEverfrost Helm"
-      lore_line1: "&7Forged with the power of &bGlacialis&7."
-      lore_line2: "&7Helps resist the infernal heat."
+      name: '&bEverfrost Helm'
+      lore_line1: '&7Forged with the power of &bGlacialis&7.'
+      lore_line2: '&7Helps resist the infernal heat.'
     chest:
-      name: "&bEverfrost Chestplate"
-      lore_line1: "&7Eternal frost guards your heart."
-      lore_line2: "&7Helps resist the infernal heat."
+      name: '&bEverfrost Chestplate'
+      lore_line1: '&7Eternal frost guards your heart.'
+      lore_line2: '&7Helps resist the infernal heat.'
     legs:
-      name: "&bEverfrost Greaves"
-      lore_line1: "&7Let you stride across embers."
-      lore_line2: "&7Helps resist the infernal heat."
+      name: '&bEverfrost Greaves'
+      lore_line1: '&7Let you stride across embers.'
+      lore_line2: '&7Helps resist the infernal heat.'
     boots:
-      name: "&bEverfrost Boots"
-      lore_line1: "&7Leave footprints over lava."
-      lore_line2: "&7Helps resist the infernal heat."
-
+      name: '&bEverfrost Boots'
+      lore_line1: '&7Leave footprints over lava.'
+      lore_line2: '&7Helps resist the infernal heat.'
+  season_clock:
+    name: '&6Season Clock'
+    lore1: '&7Right-click to check the forecast.'
 golem:
   frostbound:
-    name: "&bWinterbound Golem"
-
+    name: '&bWinterbound Golem'
   guardian:
-    name: "&6Guardian Golem"
-
+    name: '&6Guardian Golem'
   upgrade:
-    too_many: "&cThis chunk already has the maximum number of upgraded golems (&e{max}&c)."
-    frost_ok: "&bYour Snow Golem is now a &fWinterbound Golem&b."
-    guardian_ok: "&6Your Iron Golem is now a &fGuardian Golem&6."
-    wrong_target: "&7You can only use this core on an appropriate golem."
-
+    too_many: '&cThis chunk already has the maximum number of upgraded golems (&e{max}&c).'
+    frost_ok: '&bYour Snow Golem is now a &fWinterbound Golem&b.'
+    guardian_ok: '&6Your Iron Golem is now a &fGuardian Golem&6.'
+    wrong_target: '&7You can only use this core on an appropriate golem.'
+    already_upgraded: '&eThis golem already has a seasonal upgrade.'
 boss:
   glacialis:
-    name: "&bGlacialis, Heart of Winter"
-    spawn: "&b[Glacialis]&7 An ancient cold awakens in the &fFrozen World&7..."
-    defeated: "&b[Glacialis]&7 has been defeated. &7His frozen shards are scattered in the snow."
-
+    name: '&bGlacialis, Heart of Winter'
+    spawn: '&b[Glacialis]&7 An ancient cold awakens in the &fFrozen World&7...'
+    defeated: '&b[Glacialis]&7 has been defeated. &7His frozen shards are scattered in the snow.'
 frost_guide:
-  book_title: "Frozen World Guide"
-  book_author: "Cartographer of Aeternum Seasons"
+  book_title: Frozen World Guide
+  book_author: Cartographer of Aeternum Seasons
+  page1: '§9Everfrost Realm
 
-  page1: |
-    §9Everfrost Realm
     §7You have crossed the glowstone portal and arrived
-    in a realm of endless winter.
-    
-    §1You can build your base, mine and explore,
-    §4but remember the enemies are stronger§7.
-  
 
-  page2: |
-    §9Dangers of the ice
-    
+    in a realm of endless winter.
+
+
+    §1You can build your base, mine and explore,
+
+    §4but remember the enemies are stronger§7.
+
+    '
+  page2: '§9Dangers of the ice
+
+
     §7In the Everfrost Realm almost every enemy has
+
     frozen variants.
-    
+
+
     §4Keep moving and always carry
+
     good armor and food.
 
-  page3: |
-    §9Glacialis, Heart of Winter
-    
+    '
+  page3: '§9Glacialis, Heart of Winter
+
+
     §7This boss is the reason this dimension is
+
     trapped in an eternal winter.
+
     §4Glacialis appears at night in the Everfrost Realm,
+
     every §628 days§7.
+
     His loot is special for the Everfrost armor.
 
-  page4: |
-    §6Everfrost Helm
+    '
+  page4: '§6Everfrost Helm
+
     §7Recipe:
+
     §2[S] [S] [S]
+
     §2[S] [C] [S]
+
     §2[ ] [H] [ ]
-    
+
+
     §1S = Eternal Ice Shard
+
     §1C = Glacialis Core
+
     §1H = Diamond Helmet
-    
+
+
     §7The Everfrost Helm is the first piece to
+
     face the infernal heat.
 
-  page5: |
-    §6Everfrost Chestplate
+    '
+  page5: '§6Everfrost Chestplate
+
     §7Recipe:
+
     §2[ ] [C] [ ]
+
     §2[S] [A] [S]
+
     §2[S] [ ] [S]
-    
+
+
     §1S = Eternal Ice Shard
+
     §1C = Glacialis Core
+
     §1A = Diamond Chestplate
-    
+
+
     §7The Everfrost Chestplate reinforces your body.
 
-  page6: |
-    §6Everfrost Greaves
+    '
+  page6: '§6Everfrost Greaves
+
     §7Recipe:
+
     §2[S] [C] [S]
+
     §2[S] [A] [S]
+
     §2[S] [A] [S]
-    
+
+
     §1S = Eternal Ice Shard
+
     §1C = Glacialis Core
+
     §1A = Diamond Leggings
-    
+
+
     §7They are meant for scorching terrain.
 
-  page7: |
-    §6Everfrost Boots
+    '
+  page7: '§6Everfrost Boots
+
     §7Recipe:
+
     §2[ ] [C] [ ]
+
     §2[S] [A] [S]
+
     §2[S] [ ] [S]
-    
+
+
     §1S = Eternal Ice Shard
+
     §1C = Glacialis Core
+
     §1A = Diamond Boots
-    
+
+
     §7The boots are essential to
+
     endure the heat.
 
-  page8: |
-    §4The next dimension
-    §7A forgotten world and §Devoured by the Nether§7 
-    that leads to a realm of infernal heat.
-    
-    §7There the enemies are even stronger, with
-    health and damage multiplied.
-    
-    §7With the full Everfrost set
-    you will be ready for the infernal flames.
+    '
+  page8: "§4The next dimension\n§7A forgotten world and §Devoured by the Nether§7 \nthat leads to a realm of infernal heat.\n\n§7There the enemies are even stronger, with\nhealth and damage multiplied.\n\n§7With the full Everfrost set\nyou will be ready for the infernal flames.\n"
+  page9: '§4Emberbound Realm
 
-  page9: |
-    §4Emberbound Realm
     §7Construction:
+
     §2[W] [W] [W] [W]
+
     §2[W] [ ] [ ]  [W]
+
     §2[W] [ ] [ ]  [W]
+
     §2[W] [ ] [ ]  [W]
+
     §2[W] [W] [W] [W]
-    
+
+
     §1W = Nether Wart Block
+
     §1Light it with a flint and steel
 
-  page10: |
-    §4The Emberbound Realm
+    '
+  page10: '§4The Emberbound Realm
+
     You can only reach this place with the Everfrost armor.
+
     If you decide to enter without it, you will burn to death.
 
+    '
 guide_heat:
-  book_title: "Emberbound Survival Guide"
-  book_author: "Aeternum Archives"
+  book_title: Emberbound Survival Guide
+  book_author: Aeternum Archives
+  page1: '§4§lEMBERBOUND REALM
 
-  page1: |
-    §4§lEMBERBOUND REALM
     §cYou have crossed into the Emberbound Realm.
 
+
     §6Here the air burns, the stone bleeds fire
+
     and nothing wants you to stay alive.
+
     §4This realm may be the end of your journey…
+
     §c…or the place where you are reborn in flames.
 
-  page2: |
-    §6§lBASIC SURVIVAL
+    '
+  page2: '§6§lBASIC SURVIVAL
+
 
     §8• §cThe constant heat §6will consume you
+
     without proper protection.
+
     §8• §6Never come without §afood§6, §ablocks §6and
+
     §apotions §6ready.
+
     §8• §cDo not come alone §6if you still don’t know
+
     the secrets of this realm.
 
-  page3: |
-    §3§lWINTERFORGE ARMOR
+    '
+  page3: '§3§lWINTERFORGE ARMOR
+
 
     §6Only the full §1Everfrost §6set can withstand
+
     the extreme climate.
+
     §cWithout the set§6, fire and lava
+
     will melt you without mercy.
+
     §1With it§6, you can walk through the flames
+
     as if they were solid stone.
 
-  page4: |
-    §4§lCREATURES OF THE REALM
+    '
+  page4: '§4§lCREATURES OF THE REALM
+
 
     §8• §6Mobs here are approximately
+
     §c4 times stronger.
+
     §8• §6They have §cmore health§6, §cmore damage §6and almost
+
     all of them deal §cfire damage§6.
+
     §8• §6There are fiery variants.
+
     §cif you underestimate them, you die.
 
-  page5: |
-    §6§lLOOT AND RISK
+    '
+  page5: '§6§lLOOT AND RISK
+
 
     §8• §6Ruins and towers hide gear with
+
     enchantments far above normal.
+
     §8• §6It is the best loot in §5Aeternum§6
+
     §aIf you’ve made it this far, you’ve already proved your courage.
+
     §2Now prove you are capable
+
     of returning alive.
 
+    '
 items:
   food:
-    grows_in: "Grows in: {seasons}"
-
+    grows_in: 'Grows in: {seasons}'
     winter_bread:
-      name: "&bWinter Bread"
-      lore_1: "&7A warm loaf baked for harsh winters."
-      lore_2: "&7Slightly improves your resistance to cold."
-
+      name: '&bWinter Bread'
+      lore_1: '&7A warm loaf baked for harsh winters.'
+      lore_2: '&7Slightly improves your resistance to cold.'
     everfrost_ice_cream:
-      name: "&bEverfrost Ice Cream"
-      lore_1: "&7A sweet treat brought from the Frost Realm."
-      lore_2: "&7Heals a bit and helps endure ice storms."
-
+      name: '&bEverfrost Ice Cream'
+      lore_1: '&7A sweet treat brought from the Frost Realm.'
+      lore_2: '&7Heals a bit and helps endure ice storms.'
     tomato:
-      name: "&cTomato"
-      lore_1: "&7A fresh, juicy tomato."
-      lore_2: "&7Great for salads and sandwiches."
-
+      name: '&cTomato'
+      lore_1: '&7A fresh, juicy tomato.'
+      lore_2: '&7Great for salads and sandwiches.'
     onion:
-      name: "&eOnion"
-      lore_1: "&7A strong-smelling onion."
-      lore_2: "&7Perfect for stews and breads."
-
+      name: '&eOnion'
+      lore_1: '&7A strong-smelling onion.'
+      lore_2: '&7Perfect for stews and breads.'
     rice:
-      name: "&fRice"
-      lore_1: "&7Small grains of rice."
-      lore_2: "&7A staple ingredient for hearty meals."
-
+      name: '&fRice'
+      lore_1: '&7Small grains of rice.'
+      lore_2: '&7A staple ingredient for hearty meals.'
     tomato_salad:
-      name: "&aTomato Salad"
-      lore_1: "&7A light, refreshing salad."
-      lore_2: "&7Restores some health and hunger."
-
+      name: '&aTomato Salad'
+      lore_1: '&7A light, refreshing salad.'
+      lore_2: '&7Restores some health and hunger.'
     vegetable_bread:
-      name: "&6Vegetable Bread"
-      lore_1: "&7Bread stuffed with seasonal veggies."
-      lore_2: "&7Very filling and gives a small buff."
-
+      name: '&6Vegetable Bread'
+      lore_1: '&7Bread stuffed with seasonal veggies.'
+      lore_2: '&7Very filling and gives a small buff.'
     meat_sandwich:
-      name: "&6Meat Sandwich"
-      lore_1: "&7Bread, meat, tomato and onion."
-      lore_2: "&7A solid meal for adventurers."
-
+      name: '&6Meat Sandwich'
+      lore_1: '&7Bread, meat, tomato and onion.'
+      lore_2: '&7A solid meal for adventurers.'
     beef_rice_stew:
-      name: "&6Beef & Rice Stew"
-      lore_1: "&7A hearty stew with beef and rice."
-      lore_2: "&7Greatly restores hunger and grants minor buffs."
-
+      name: '&6Beef & Rice Stew'
+      lore_1: '&7A hearty stew with beef and rice.'
+      lore_2: '&7Greatly restores hunger and grants minor buffs.'
     coffee:
-      name: "&6Coffee"
-      lore_1: "&7Hot, bitter and energizing."
-      lore_2: "&7Warms you up and sharpens your senses."
-
+      name: '&6Coffee'
+      lore_1: '&7Hot, bitter and energizing.'
+      lore_2: '&7Warms you up and sharpens your senses.'
     herbal_tea:
-      name: "&aHerbal Tea"
-      lore_1: "&7Calming infusion of forest herbs."
-      lore_2: "&7Gently restores health and eases the cold."
-
+      name: '&aHerbal Tea'
+      lore_1: '&7Calming infusion of forest herbs.'
+      lore_2: '&7Gently restores health and eases the cold.'
     energy_drink:
-      name: "&dEnergy Drink"
-      lore_1: "&7Sweet, fizzy and packed with sugar."
-      lore_2: "&7Gives a quick burst of speed and focus."
-
+      name: '&dEnergy Drink'
+      lore_1: '&7Sweet, fizzy and packed with sugar.'
+      lore_2: '&7Gives a quick burst of speed and focus.'
     hot_chocolate:
-      name: "&cHot Chocolate"
-      lore_1: "&7Warm cup of cocoa and milk."
-      lore_2: "&7Perfect to endure cold winter nights."
-
+      name: '&cHot Chocolate'
+      lore_1: '&7Warm cup of cocoa and milk.'
+      lore_2: '&7Perfect to endure cold winter nights.'
     season_clock:
-      name: "&6Season Clock"
-      lore_1: "&7Right click to see the calendar"
-      lore_2: "&7events and upcoming weather"
-
+      name: '&6Season Clock'
+      lore_1: '&7Right click to see the calendar'
+      lore_2: '&7events and upcoming weather'
   bundle:
     crop_bundle:
-      name: "&aSpecial Crop Bundle"
+      name: '&aSpecial Crop Bundle'
     food_bundle:
-      name: "&6Seasonal Food Bundle"
-
+      name: '&6Seasonal Food Bundle'
 clock:
   use:
-    header: "&6[Season Clock]"
-    date: "&7Day &e{day}&7/&e{max} &7— &a{season} &7(Year {year})"
-
-    active_event: "&7Active event: &d{event} &7({days} day(s) left)"
-    no_active_event: "&7Active event: &fNone"
-
+    header: '&6[Season Clock]'
+    date: '&7Day &e{day}&7/&e{max} &7— &a{season} &7(Year {year})'
+    active_event: '&7Active event: &d{event} &7({days} day(s) left)'
+    no_active_event: '&7Active event: &fNone'
     next_events:
-      blocked_by_active: "&7Possible tomorrow: &8(an event is already active)"
-      none: "&7Possible tomorrow: &fNone"
-      single: "&7Tomorrow: &b{event}"
-
-    weather_line: "&7Weather: {state} &7— change in ~{minutes}m"
-
+      blocked_by_active: '&7Possible tomorrow: &8(an event is already active)'
+      none: '&7Possible tomorrow: &fNone'
+      single: '&7Tomorrow: &b{event}'
+    weather_line: '&7Weather: {state} &7— change in ~{minutes}m'
   weather:
-    raining: "&9Raining"
-    clear: "&fClear"
-
-
+    raining: '&9Raining'
+    clear: '&fClear'
+  forecast: '&6Weather tomorrow &7» &f{weather}'
+  clear: Clear
+  rain: Rain
+  thunder: Thunderstorms
+  unknown: Forecast unavailable
+  inactive: '&7Active event: &fNone'
+  running: '&7Possible tomorrow: &8(an event is already active)'
+  none: '&7Possible tomorrow: &fNone'
+  possible: '&7Possible tomorrow: &f{event}'
 guide_food:
-  title: "&6Aeternum Cookbook"
-  author: "&aWandering Chef"
+  title: '&6Aeternum Cookbook'
+  author: '&aWandering Chef'
+  page1: '&0&lAeternum Cookbook
 
-  page1: |
-    &0&lAeternum Cookbook
 
     &0This small book gathers
+
     &0some of the favourite
+
     &0recipes from farmers
+
     &0and travellers.
+
 
     &0New seasonal crops:
 
+
     &cTomato&0 – juicy and
+
     &0fresh, great in salads
+
     &0and sandwiches.
 
+
     &6Onion&0 – strong smell
+
     &0but perfect for stews
+
     &0and breads.
 
+
     &6Rice&0 – grown in water.
+
     &0Plant the seeds in
+
     &0shallow ponds to get
+
     &0rice stalks.
 
-  page2: |
-    &0&lBasic dishes
+    '
+  page2: '&0&lBasic dishes
+
 
     &6Tomato Salad&0
+
     &7Bowl + 2x Tomato
+
     &0A light salad that
+
     &0restores some hunger
+
     &0and gives a bit of
+
     &0regeneration.
 
+
     &6Vegetable Bread&0
+
     &7Bread + Tomato + Onion
+
     &0A filling bread stuffed
+
     &0with seasonal veggies.
+
     &0Gives a small shield of
+
     &0absorption hearts.
 
+
     &6Meat Sandwich&0
+
     &7Bread + cooked meat +
+
     &7Tomato + Onion
+
     &0A hearty sandwich that
+
     &0grants resistance and
+
     &0extra strength.
 
-  page3: |
-    &0&lRice and stews
+    '
+  page3: '&0&lRice and stews
+
 
     &6Rice planting&0
+
     &0Rice seeds can be planted
+
     &0on still water. They grow
+
     &0as tall stalks, like kelp.
 
+
     &0Breaking the stalk yields
+
     &0more rice seeds to plant
+
     &0again.
 
+
     &6Beef Rice Stew&0
+
     &7Bowl + cooked meat +
+
     &7Rice
+
     &0A warm stew that fills a
+
     &0lot of hunger, restores
+
     &0health over time and
+
     &0briefly boosts saturation.
 
-  page4: |
-    &0&lDrinks
+    '
+  page4: '&0&lDrinks
+
 
     &6Coffee&0
+
     &7Bottle + Cocoa + Sugar
+
     &0Hot and bitter. Removes
+
     &0freezing, grants speed
+
     &0and night vision for a
+
     &0while.
 
+
     &6Herbal Tea&0
+
     &7Bottle + forest flower
+
     &0Calming infusion that
+
     &0gently heals, helps
+
     &0against the cold and
+
     &0gives a small health
+
     &0boost.
 
+
     &6Energy Drink&0
+
     &7Bottle + Sugar + Redstone
+
     &7+ Glowstone dust
+
     &0Very sweet and fizzy.
+
     &0Grants strong speed and
+
     &0haste for a short time.
 
+
     &6Hot Chocolate&0
+
     &7Bottle + Cocoa + Milk
+
     &0Perfect for winter
+
     &0nights. Warms you up,
+
     &0blocks freezing and gives
+
     &0resistance and absorption.
 
-  page5: |-
-    &6Rich Farmland&0
-    Recipe for rich fertilizer:
-
-      §2[T] [R] [R]
-      §2[W] [W] [B]
-      §2[B] [B] [B]
-
-    T = Dirt
-    R = Rotten Flesh
-    W = Wheat
-    B = Bone Meal
-
-    &7Legends say a wandering cook discovered how to make his crops grow much faster thanks to a special fertilizer.&0
-    &cFollow this recipe to prepare the raw compost:&0
-    &7if you leave it in water for two days,
-    it will turn into a rich soil perfect for farming.&0   
-
+    '
+  page5: "&6Rich Farmland&0\nRecipe for rich fertilizer:\n\n  §2[T] [R] [R]\n  §2[W] [W] [B]\n  §2[B] [B] [B]\n\nT = Dirt\nR = Rotten Flesh\nW = Wheat\nB = Bone Meal\n\n&7Legends say a wandering cook discovered how to make his crops grow much faster thanks to a special fertilizer.&0\n&cFollow this recipe to prepare the raw compost:&0\n&7if you leave it in water for two days,\nit will turn into a rich soil perfect for farming.&0   "
 crop:
   lore:
-    grows_in: "Grows in: {seasons}"
-    any_season: "&7Grows in any season"
-    greenhouse_light: "&8Underground greenhouse: light {light}+"
-
+    grows_in: 'Grows in: {seasons}'
+    any_season: '&7Grows in any season'
+    greenhouse_light: '&8Underground greenhouse: light {light}+'
+    underground_light: '&8Underground: light {light}+'
+    separator: ', '
+  status:
+    protected: '&a✓ Crop protected by greenhouse — {season}'
+    unprotected: '&c✗ Crop without greenhouse protection — {season}'
 villager:
-  lazy_tag: "&7[&6Lazy&7]"
-
-
+  lazy_tag: '&7[&6Lazy&7]'
 greenhouse_debug_protected: This crop is protected by the greenhouse (%season%).
 greenhouse_debug_not_protected: This crop is NOT protected by the greenhouse (%season%).
 greenhouse_debug_unclaimed: No one has claimed this block.
-
 farming:
   compost:
-    raw_name: "&aRaw Compost"
-    raw_lore_1: "&7Wet mix of dirt and organic remains."
-    raw_lore_2: "&7Leave it next to water for 2 days."
-    ready_name: "&2Rich Fertilized Soil"
-    ready_lore_1: "&7Crops here grow &ax2 &7faster."
-    ready_lore_2: "&7Farmland won't break when stepped on."
-    ready_message: "&aYour compost has turned into rich fertilized soil."
-
+    raw_name: '&aRaw Compost'
+    raw_lore_1: '&7Wet mix of dirt and organic remains.'
+    raw_lore_2: '&7Leave it next to water for 2 days.'
+    ready_name: '&2Rich Fertilized Soil'
+    ready_lore_1: '&7Crops here grow &ax2 &7faster.'
+    ready_lore_2: '&7Farmland won''t break when stepped on.'
+    ready_message: '&aYour compost has turned into rich fertilized soil.'
+  interact:
+    early: '&6Early harvest ({stage}/{max}). Wait for a larger yield.'
+    protected_ripe: '&bProtected crop ({stage}/{max}). Full harvest.'
+    full: '&aFull harvest ({stage}/{max}).'
+    early_season: '&6Harvest now ({stage}/{max}) or wait for the right season.'
+    tomato_ripe: '&aRipe tomato ({stage}/{max}). Break the plant for seeds and tomatoes.'
+    growing: '&eStill growing &7({stage}/{max})'
+    advanced: '&aStage {stage}/{max}'
+    season: '&eWait for the right season or use a greenhouse.'
+    light: '&eNeeds more light.'
+    ripe: '&aRipe fruit. Pick it with an empty hand.'
+  guide:
+    fertilize_tree: '&7Use bone meal on the leaf holding the fruit.'
+    pick_vine: '&7Right-click the vine or its support with an empty hand.'
+    title: '&2Garden and kitchen'
+    hint: '&a/season guide &7• Seeds, harvests and recipes'
+    wild: '&7Look for this plant in the wild.'
+    biomes: '&7• {values}'
+    grows: '&aGrows in &f{values}'
+    flowers: '&dFlowers in &f{values}'
+    ripe: '&6Ripens in &f{values}'
+    glass: '&bUse a greenhouse to grow out of season.'
+    tree: '&7Right-click the leaf holding a ripe fruit to pick it.'
+    pick: '&7Right-click to harvest and keep the plant.'
+    break: '&7Break the mature crop and replant.'
+    early: '&6Early harvest ({stage}/{max}) &f{amount}'
+    off_season: '&7Off-season &f{amount}'
+    protected_yield: '&bRipe in a greenhouse &f{amount}'
+    drops: '&7Break when ripe for &f{count} × {seed} &7+ {amount} × {produce}'
+    used: '&8› &7{name}'
+    ordered: '&eCraft left to right, three slots per row'
+    loot_village: '&eFound in village chests'
+    loot_dungeon: '&eFound in monster room chests'
+    square: '&eCraft in a 2x2 square'
+    table: '&eCrafting table, any arrangement'
+    ingredient: '&7{count} × &f{name}'
+    nutrition: '&6Hunger +{food} &7• Saturation {sat}'
+    bonus: '&b{name} {level} for {time} s'
+    cooldown: '&7Shared bonus cooldown • {time} s'
+    source:
+      apple: '&7Break an apple-bearing oak leaf to get the sapling.'
+      banana: '&7Break a banana-bearing jungle leaf to get the sapling.'
+      grape: '&7Break wild vines below leaves for cuttings.'
+      tomato: '&7Break a wild tomato plant for seeds.'
+      onion: '&7Break a wild onion and save a bulb.'
+      rice: '&7Break wild rice near water for seeds.'
+      herbs: '&7Break wild herbs for seeds.'
+    plant:
+      TREE_FRUIT: '&7Plant on dirt with room for the canopy.'
+      VINE: '&7Plant underneath a log, planks or leaves.'
+      FARMLAND: '&7Plant on tilled soil.'
+      WET_FARMLAND: '&7Plant on farmland within 4 blocks of water.'
+    effect:
+      speed: Speed
+      haste: Haste
+      regeneration: Regeneration
+      resistance: Resistance
+      absorption: Absorption
+      jump_boost: Jump boost
+      water_breathing: Water breathing
+    vanilla:
+      APPLE: Apple
+      BREAD: Bread
+      COOKED_BEEF: Steak
+      COOKED_CHICKEN: Cooked chicken
+      COOKED_COD: Cooked cod
+      BOWL: Bowl
+      SUGAR: Sugar
+      GLASS_BOTTLE: Glass bottle
+      STICK: Stick
+      WATER_BUCKET: Water bucket
+      MILK_BUCKET: Milk bucket
+    biome:
+      plains: Plains
+      forest: Forest
+      birch_forest: Birch forest
+      jungle: Jungle
+      sparse_jungle: Sparse jungle
+      bamboo_jungle: Bamboo jungle
+      windswept_hills: Windswept hills
+      meadow: Meadow
+      river: River
+      swamp: Swamp
+      mangrove_swamp: Mangrove swamp
+  command:
+    disabled: '&cThe farming module is disabled.'
+    usage: '&eUsage: /season farming guide | stats | generate | info <id> | spawn <id> | give <player> <id> [amount] | stage <x> <y> <z> <stage> | mature <x> <y> <z>'
+    player_not_found: '&cThe online player was not found.'
+    invalid_amount: '&cThe amount is invalid for this item.'
+    given: '&aGave {amount} × {id} to {player}.'
+    stats: '&a{plants} tracked plants • {chunks} cached chunks • {displays} displays • {micros} µs per growth batch'
+    unknown_species: '&cUnknown species.'
+    generated: '&aNatural generation added {count} plants in this chunk. Previously processed areas are preserved.'
+    spawned: '&aPlant added.'
+    spawn_failed: '&cCheck the species, support block, water and build permissions.'
+    stage_usage: '&eUse: /season farming stage <x> <y> <z> <stage> or /season farming mature <x> <y> <z>'
+    stage_updated: '&aPlant growth stage updated.'
+    invalid_stage: '&cThat growth stage is not valid for this plant.'
+    not_found: '&cNo registered plant was found at those coordinates.'
+    invalid_block: '&cThe plant block no longer matches its saved data.'
+    chunk_unloaded: '&cThat chunk is not loaded.'
+    storage_error: '&cCould not save the plant; check the server log.'
+  item:
+    apple_sapling: '&fApple sapling'
+    banana_sapling: '&eBanana sapling'
+    grape_cutting: '&dGrape cutting'
+    tomato_seed: '&fTomato seeds'
+    rice_seed: '&fRice seeds'
+    herb_seed: '&fHerb seeds'
+    banana: '&eBanana'
+    grape: '&dGrapes'
+    tomato: '&cTomato'
+    onion: '&fOnion'
+    rice: '&fRice'
+    herbs: '&aAromatic herbs'
+    beef_sandwich: '&fBeef sandwich'
+    chicken_sandwich: '&fChicken sandwich'
+    fish_sandwich: '&fFish sandwich'
+    tomato_onion_salad: '&fTomato and onion salad'
+    beef_rice_stew: '&fBeef and rice stew'
+    chicken_rice_stew: '&fChicken and rice stew'
+    fish_rice_stew: '&fFish and rice stew'
+    onion_soup: '&fOnion soup'
+    tomato_soup: '&fTomato soup'
+    vegetable_rice: '&fVegetable rice'
+    fruit_salad: '&fFruit salad'
+    banana_bread: '&fBanana bread'
+    grape_jam: '&fGrape jam'
+    meat_vegetable_skewer: '&fMeat and vegetable skewer'
+    herb_tea: '&fHerbal tea'
+    grape_tea: '&fGrape tea'
+    grape_juice: '&fGrape juice'
+    apple_juice: '&fApple juice'
+    banana_smoothie: '&fBanana smoothie'
+    herb_apple_infusion: '&fHerbal apple infusion'
+  error:
+    visual: '&cCould not update crop models • {reason}'
+    invalid_item: '&cUnknown farming ingredient: {id}.'
+    storage: 'Could not save crops: {reason}'
+  log:
+    recipe_conflict: 'Could not register farming recipe {recipe}: its key is already in use.'
+    language_unavailable: 'Could not load recipe names for {language}: {reason}'
+  migration:
+    rice_removed: '&eThe old rice at this location has been removed and a &fnew rice seed&e has been returned to you. Please replant it on wet farmland.'
 fishtrap:
   item:
-    name: "&bFish Trap"
-    lore: "&7Place it touching water to catch loot."
+    name: '&bFish Trap'
+    lore: '&7Place it touching water to catch loot.'
   gui:
-    title: "&8Fish Trap"
+    title: '&8Fish Trap'
   msg:
-    placed: "&aTrap placed."
-    broken: "&cTrap picked up."
-    not_in_water: "&cMust touch water to work."
-
+    placed: '&aTrap placed.'
+    broken: '&cTrap picked up.'
+    not_in_water: '&cMust touch water to work.'
+  message:
+    placed: '&aFish trap placed.'
+    broken: '&eFish trap retrieved.'
+    not_in_water: '&cThe trap must touch a water block to function.'
+  slot:
+    blocked: '&8Slot blocked'
 generator:
   item:
-    name: "&dCreature Trap"
-    lore1: "&7Uses: &f{uses}"
-    lore2: "&7Creature: &f{mob}"
-    lore3: "&8Generates eggs over time"
+    name: '&dCreature Trap'
+    lore1: '&7Uses: &f{uses}'
+    lore2: '&7Creature: &f{mob}'
+    lore3: '&8Generates eggs over time'
   gui:
-    title: "&8Homemade Trap"
+    title: '&8Homemade Trap'
   captured:
-    name: "&bCaptured Egg &7({mob})"
-    lore1: "&7Creature: &f{mob}"
-    lore2: "&8Cannot be thrown"
+    name: '&bCaptured Egg &7({mob})'
+    lore1: '&7Creature: &f{mob}'
+    lore2: '&8Cannot be thrown'
   msg:
-    placed: "&aTrap placed. Uses: &f{uses}"
-    not_allowed: "&cYou cannot use vanilla eggs in this trap."
-    broken: "&cThe trap wore out and broke."
-
+    placed: '&aTrap placed. Uses: &f{uses}'
+    not_allowed: '&cYou cannot use vanilla eggs in this trap.'
+    broken: '&cThe trap wore out and broke.'
 fauna:
   barn:
-    breed_fail: "&cThey need to be in a &ebarn/stable&c to breed well."
+    breed_fail: '&cThey need to be in a &ebarn/stable&c to breed well.'
   winter:
-    died: "&bThe winter cold killed an unsheltered animal..."
+    died: '&bThe winter cold killed an unsheltered animal...'
   horse:
-    tired: "&eYour horse is tired..."
+    tired: '&eYour horse is tired...'
   horse_bag:
-    title: "&8Horse Saddlebag"
-    no_armor: "&cThis horse doesn't have a saddlebag (needs armor)."
-    need_saddle: "&cYou need to put a saddle on the horse first."
-
+    title: '&8Horse Saddlebag'
+    no_armor: '&cThis horse doesn''t have a saddlebag (needs armor).'
+    need_saddle: '&cYou need to put a saddle on the horse first.'
 temperature:
   actionbar:
-    celsius: "&e[ {temp} °C ]"
-    fahrenheit: "&e[ {temp} °F ]"
-
+    celsius: '&e[ {temp} °C ]'
+    fahrenheit: '&e[ {temp} °F ]'
 month:
-  january: "January"
-  february: "February"
-  march: "March"
-  april: "April"
-  may: "May"
-  june: "June"
-  july: "July"
-  august: "August"
-  september: "September"
-  october: "October"
-  november: "November"
-  december: "December"
-
+  january: January
+  february: February
+  march: March
+  april: April
+  may: May
+  june: June
+  july: July
+  august: August
+  september: September
+  october: October
+  november: November
+  december: December
 seasoncraft:
   menu:
     status:
-      "on": "§aON"
-      "off": "§cOFF"
-    hint: "§8Left-click: Recipes | Right-click: Toggle"
+      'on': §aON
+      'off': §cOFF
+    hint: '§8Left-click: Recipes | Right-click: Toggle'
   msg:
-    no_permission: "§cYou don't have permission to use this command."
-    disabled: "§cSeasonCraft is disabled in config.yml."
-    only_players: "§cThis command can only be used by a player."
-    toggled: "§bSeasonCraft§7: §e{name}§7 -> {state}"
+    no_permission: §cYou don't have permission to use this command.
+    disabled: §cSeasonCraft is disabled in config.yml.
+    only_players: §cThis command can only be used by a player.
+    toggled: '§bSeasonCraft§7: §e{name}§7 -> {state}'
   recipe:
-    workbench: "§6Crafting Table"
-    result: "§7Result"
-    back: "§7Left-click to return to SeasonCraft"
-    next: "§7Left-click for next recipe"
+    workbench: §6Crafting Table
+    result: §7Result
+    back: §7Left-click to return to SeasonCraft
+    next: §7Left-click for next recipe
+command:
+  season_usage: '&eUsage: /season <info|set|day|year|month|biomes|snow|reload> [value] [channel]'
+  snow_usage: '&eUsage: /season snow inspect (target snow)'
+  snow_no_target: '&eTarget a nearby snow block and repeat the command.'
+  snow_yes: 'yes'
+  snow_no: 'no'
+  snow_unavailable: unavailable
+  snow_inspect_status: '&bSnow: module {module}, season {season}, queue {queue}, position {place}, biome ready {ready}, chunk covered {done}.'
+  snow_processing: processing
+  snow_not_queued: not queued
+  snow_inspect_block: '&bBlock {x},{y},{z}: {type}; current biome {current}; saved {original}; generation {generated}.'
+  snow_inspect_protection: '&bProtections: player {player}, structure {structure}; exposed surface {exposed}.'
+  hud_usage: '&eUsage: /seasonhud <fixed|variable|off>'
+  no_permission: '&cYou do not have permission.'
+  player_only: '&cThis command can only be used by a player.'
+  channel_required: '&cSpecify the OVERWORLD, NETHER, HEAT, or COLD channel.'
+  channel_unavailable: '&cThat channel is not enabled.'
+  world_disabled: '&cAeternumSeasons is disabled in this world.'
+  date: '&b{realm}&7: Day &f{day}&7, Year &f{year}&7 — &f{season}&7 — &f{period}'
+  updated: '&aCalendar updated.'
+  biomes_restoring: '&aBiome restoration started with the configured budget.'
+  biomes_enabled: '&aSeasonal biome changes enabled.'
+  biomes_disabled: '&eSeasonal biome changes disabled. Current colors will be preserved.'
+  biome_backup_enabled: '&aCreation of new biome backups to disk enabled.'
+  biome_backup_disabled: '&eExternal biome backup disabled. Essential backup within each chunk will remain active.'
+  biomes_usage: '&eUsage: /season biomes <on|off|restore|backup on|off>'
+  biomes_options:
+  - 'on'
+  - 'off'
+  - restore
+  - backup
+  toggle_options:
+  - 'on'
+  - 'off'
+  biomes_on_aliases:
+  - 'on'
+  - enable
+  - activar
+  biomes_off_aliases:
+  - 'off'
+  - disable
+  - desactivar
+  biomes_restore_aliases:
+  - restore
+  - restaurate
+  - restaurar
+  biomes_backup_aliases:
+  - backup
+  - respaldo
+  config_save_failed: '&cCould not save changes to climate.yml: {reason}'
+  reloaded: '&aAeternumSeasons configuration and modules reloaded.'
+  hud_mode: '&aHUD Mode: &f{mode}'
+  invalid_number: '&cPlease enter a valid integer.'
+  invalid_value: '&cInvalid value: {value}.'
+crafting:
+  menu:
+    title: '&8Seasonal Recipes'
+    enabled: '&a✔ Recipe enabled'
+    disabled: '&c✘ Recipe disabled'
+    click: '&7Click to toggle status.'
+  command:
+    usage: '&eUsage: /seasoncraft [on|off|reload]'
+    options:
+    - 'on'
+    - 'off'
+    - reload
+    on_aliases:
+    - 'on'
+    - enable
+    - activar
+    off_aliases:
+    - 'off'
+    - disable
+    - desactivar
+    reload_aliases:
+    - reload
+    - recargar
+    players_only: '&cOpen the panel in-game. From console use on, off, or reload.'
+    enabled: '&aThe crafting system has been enabled.'
+    disabled: '&eThe crafting system has been disabled and its recipes removed.'
+    recipe_enabled: '&aRecipe enabled: &f{recipe}&a.'
+    recipe_disabled: '&eRecipe disabled and removed: &f{recipe}&e.'
+    reload_failed: '&cCould not update crafting.yml: {reason}'
+  recipes:
+    harvest_hoe: Harvest Hoe
+    natural_tree_axe: Natural Tree Axe
+    snow_step_boots: Snow-Step Boots
+    spring_stride_boots: Spring Stride Boots
+    labrador_boots: Farmer Boots
+    solar_torch: Solar Torch
+    lunar_lantern: Lunar Lantern
+    season_clock: Season Clock
+    spring_bell: Spring Bell
+    advanced_composter: Advanced Composter
+    frost_core: Winter Core
+    guardian_core: Guardian Core
+    fish_trap: Fish Trap
+    fertilized_soil: Raw Compost
+  log:
+    recipe_conflict: Could not register recipe {recipe}; another recipe uses the same key.
+    invalid_soil: 'Ignored invalid fertilized soil entry: {entry}.'
+    soil_save_failed: 'Could not save fertilized soil: {reason}'
+    invalid_block: 'Ignored invalid special block: {entry}.'
+    block_save_failed: 'Could not save special blocks: {reason}'
+    solar_torch_save_failed: 'Could not save solar torches: {reason}'
+    lunar_lantern_save_failed: 'Could not save lunar lanterns: {reason}'
+    spring_bell_save_failed: 'Could not save spring bells: {reason}'
+    advanced_composter_save_failed: 'Could not save advanced composters: {reason}'
+    season_resolve_failed: 'Could not resolve current season: {reason}'
+  effect:
+    frost_core_applied: '&bThe snow golem was granted the power of the Winter Core.'
+    guardian_core_applied: '&6The iron golem was granted the power of the Guardian Core.'
+events:
+  broadcast: '&6[Event in {channel}] &f{name} &7— {objective}'
+  end_notice: The event has ended.
+  channels:
+    OVERWORLD: Overworld
+    NETHER: Nether
+    HEAT: warm lands
+    COLD: cold lands
+  command:
+    usage: '&eUsage: /seasonevent <list|status|start|stop>'
+    start_usage: '&eUsage: /seasonevent start <event> [channel] [days]'
+    no_permission: '&cYou do not have permission to manage events.'
+    channel_required: '&cSpecify the OVERWORLD, NETHER, HEAT, or COLD channel.'
+    invalid_duration: '&cDuration must be an integer between 1 and 366 days.'
+    not_registered: '&cThat event is not registered in the specified channel.'
+    none_active: '&eThere is no active event in that channel.'
+    none_name: none
+    list: '&6Registered events: &f{events}'
+    started: '&aEvent &f{event}&a started in &f{channel}&a.'
+    stopped: '&eEvent stopped in &f{channel}&e.'
+    status: '&6Channel &f{channel}&6 — active event: &f{event}&6 — days remaining: &f{days}'
+  blood_moon:
+    objective: Survive empowered creatures; beds will not protect you.
+    title: §4☾ Blood Moon ☾
+    subtitle: §cCreatures grow stronger and you will not be able to sleep...
+    start: '&4The Blood Moon has begun.'
+    end: '&6The Blood Moon has ended...'
+    mob_name: Night Spawn
+    no_sleep: '&4You cannot sleep during the Blood Moon...'
+  heat_wave:
+    objective: Seek shade and avoid heat exhaustion.
+    title: §6☀ Heat Wave ☀
+    subtitle: §eThe sun burns stronger, find shade or protection.
+    start: '&6A heat wave covers the dimension.'
+    end: '&aThe heat wave has ended, the weather feels milder.'
+    water_relief: '&bWater protects you from the heat for a few minutes.'
+  winter_freeze:
+    objective: Bundle up and get close to fire to withstand the cold.
+    title: §b❄ Cold Snap ❄
+    subtitle: §fWinter becomes deadly if you don't keep warm.
+    start: '&bA cold snap covers the dimension.'
+    end: '&bThe cold snap has passed, the air feels less sharp.'
+  magic_storm:
+    objective: Face the rain creatures and claim their enchanted loot.
+    title: '&5⚡ Magic Storm ⚡'
+    subtitle: '&dThe sky opens up and magic falls with the rain.'
+    start: '&dThe magic storm has begun.'
+    end: '&5The magic storm fades, leaving a strange silence.'
+    mob_name: '&bStorm Creature'
+  season_festival:
+    objective: Talk to any villager to discover seasonal trades.
+    title: §6✦ Village Festival ✦
+    subtitle: '&fTalk to villagers to discover the temporary market.'
+    start: '&6The Village Festival has begun.'
+    end: '&6The festival ends, but the memories remain.'
+    market_title: '&6Festival Market: &f{role}'
+    opened: '&aYou opened the temporary market; villager profession and trades were unaltered.'
+    roles:
+      farmer: Farmer
+      artisan: Artisan
+      alchemist: Alchemist
+      explorer: Explorer
+      librarian: Librarian
+      armorer: Armorer
+      fletcher: Fletcher
+      cleric: Cleric
+    spring:
+      title: §a✿ Spring Festival ✿
+      subtitle: '&fFlowers, music, and new seeds of hope.'
+    summer:
+      title: §e☀ Summer Festival ☀
+      subtitle: '&fFood, laughter, and warm nights. Find a village.'
+    autumn:
+      title: §6🍂 Autumn Festival 🍂
+      subtitle: '&fHarvests, bonfires, and stories by the fire.'
+    winter:
+      title: §b❄ Winter Festival ❄
+      subtitle: '&fLights, snow, and home warmth.'
+  fishing_festival:
+    objective: Fish as much as you can and seek special treasures.
+    title: §b🎣 Fishing Festival 🎣
+    subtitle: '&fRivers and seas hide treasures today.'
+    start: '&bThe Fishing Festival has begun.'
+    end: '&bThe fishing festival has ended.'
+    catch_count: '&bFestival catches: &f{count}'
+  mining_blessing:
+    objective: Mine ores to gain extra resources and experience.
+    title: §6⛏ Mining Blessing ⛏
+    subtitle: '&fVeins seem more generous...'
+    start: '&6The Mining Blessing has begun.'
+    end: '&6The mining blessing fades away.'
+  tornado:
+    objective: Take shelter and protect exposed crops from the wind.
+    title: §7🌪 Tornado 🌪
+    subtitle: '&fThe wind roars, seek shelter.'
+    start: '&7A tornado has formed.'
+    end: '&7The tornado slowly dissipates.'
+    warning: '&cWarning! A tornado approaches: protect your crops and seek shelter.'
+  restful_sleep:
+    objective: Sleep to wake up with renewed energy.
+    title: §d😴 Restful Sleep 😴
+    subtitle: '&fA good sleep will give you extra strength.'
+    start: '&dRestful Sleep has begun.'
+    end: '&dYour sleep returns to normal.'
+    received: '&aYou woke up completely refreshed.'
+  christmas:
+    objective: Receive and open your magic gift sack.
+    title: '&b&lChristmas in Aeternum'
+    subtitle: '&7You feel the holiday spirit in the air.'
+    start: '&cChristmas has arrived on a special day this winter!'
+    end: '&7The festivities have ended.'
+    gift: '&aA mysterious sack of gifts appeared for you...'
+    sack_name: '&bChristmas Gift Sack'
+    sack_lore: '&7Open it to discover a Christmas surprise.'
+    sack_opened: '&bYou opened the sack; magic chose your gift.'
+    sack_empty: '&cThis sack does not contain a valid reward. Check events.yml.'
+  halloween:
+    objective: Survive two days and visit villagers wearing a pumpkin.
+    title: '&6Day of the Dead'
+    subtitle: '&7Monsters grow stronger...'
+    start: '&6Halloween night transforms the creatures.'
+    end: '&7The festivities have ended.'
+    trick_or_treat: '&6Trick or treat! The villager gives you a surprise.'
+  new_year:
+    objective: Celebrate the beginning of the new year in your dimension.
+    title: §e✨ New Year in Aeternum ✨
+    subtitle: '&7The calendar marks a new beginning.'
+    start: '&eHappy New Year! A new cycle begins in this dimension.'
+    end: '&7New Year ends, but the adventure continues.'
+  nether_fishing_derby:
+    objective: Cast your rod into lava and reel in treasures when it bites.
+    title: §cInfernal Derby
+    subtitle: §7Fish in §clava§7 for special loot.
+    start: '&cThe Infernal Derby has begun.'
+    end: §7The §cInfernal Derby§7 has ended.
+    catch: '&6You pulled a reward out of the lava.'
+    bite_actionbar: §6✦ §cInfernal bite! §7(§fRight click§7)
+    no_bite_actionbar: §7Nothing bit… §8try again.
+    no_loot_actionbar: §7You caught nothing… §8(unlucky)
+    retry_actionbar: '&eTry again! You can cast your line once more.'
+  piglin_market:
+    objective: Trade gold with Piglins to get special rewards.
+    title: §6Piglin Market
+    subtitle: §7Enhanced bartering for a while.
+    start: '&6The Piglin Market has opened.'
+    end: §7The §6Piglin Market§7 has closed.
+  quartz_rush:
+    objective: Mine quartz to take advantage of generous veins.
+    title: §fQuartz Rush
+    subtitle: §7More §fquartz§7 when mining.
+    start: '&fThe Quartz Rush has begun.'
+    end: §7The §fQuartz Rush§7 has ended.
+  fungus_bloom:
+    objective: Gather Nether fungi before magma tides rise.
+    title: §dFungus Bloom
+    subtitle: §7Crimson/Warped yield more drops.
+    start: '&dThe Fungus Bloom has begun.'
+    end: §7The §dFungus Bloom§7 has ended.
+  blaze_surge:
+    objective: Defeat Blazes to get more rods and powder.
+    title: §6Blaze Surge
+    subtitle: §7More rods and Blazes are more active.
+    start: '&6The Blaze Surge has begun.'
+    end: §7The §6Blaze Surge§7 has ended.
+  magma_tides:
+    objective: Find the Magma Core in an open area and defeat it.
+    title: §cMagma Tides
+    subtitle: §7More magma cream… watch out.
+    start: '&cThe Magma Tides have begun.'
+    end: §7The §cMagma Tides§7 have receded.
+    boss_name: '&cMagma Tides Core'
+    boss_waiting: '&cThe Magma Core is searching for an open chamber to spawn...'
+  ghast_alert:
+    objective: Hunt Stalking Ghasts for better loot.
+    title: §fGhast Alert
+    subtitle: §7More ghasts and extra rewards.
+    start: '&fThe Ghast Alert has begun.'
+    end: §7The §fGhast Alert§7 has ended.
+    ghast_name: §fStalking Ghast
+  wither_loose:
+    objective: Flee or defeat the Wither before it gets too close.
+    title: §4MAXIMUM ALERT!
+    subtitle: §7§lWITHER LOOSE§7 in the Nether.
+    start: '&4Maximum alert has begun.'
+    end: §7The §4Wither§7 alert has ended.
+    entity_name: §4§lWITHER LOOSE
+    survive: §cSURVIVE!!
+    countdown: §cThe Wither may spawn in §f{seconds}§c seconds…
+    idle_killed: §7The §4Wither§7 despawned due to inactivity…
+    spawn_retry: '&cThe Wither is still looking for an open area. Stay alert...'
+  wither_skeleton_swarm:
+    objective: Withstand the skeleton swarm and collect their loot.
+    title: §8Swarm
+    subtitle: §7Stronger Wither Skeletons and better loot.
+    start: '&8The Swarm has begun.'
+    end: §7The §8Swarm§7 has ended.
+    mob_name: §8Wither Guardian
+error:
+  temperature: Invalid temperature configuration at {path}.
+  config: Invalid configuration at {path}.
+  calendar: Invalid calendar at {path}.
+  language: Invalid language at {path}.
+  hud: Invalid HUD at {path}.
+  scheduler: Could not use compatible server scheduler.
+  climate: Invalid climate configuration at {path}.
+  crops: Invalid crop configuration at {path}.
+  snow: Invalid snow configuration at {path}.
+  weather: Invalid weather configuration at {path}.
+  crafting: Invalid crafting configuration at {path}.
+  events: Invalid event configuration at {path}.

@@ -1,1 +1,0 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/wheat"},"overrides":[{"predicate":{"custom_model_data":20111},"model":"aeternumseasons:item/farming/rice"},{"predicate":{"custom_model_data":20112},"model":"aeternumseasons:item/farming/herbs"},{"predicate":{"custom_model_data":20113},"model":"aeternumseasons:item/legacy/wheat"}]}

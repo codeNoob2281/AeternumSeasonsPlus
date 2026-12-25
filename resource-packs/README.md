@@ -5,7 +5,7 @@
 ## 原则
 
 - **代码和材质包分开管理、同一个版本一起发布。**
-- git 里只保存解包后的文本/贴图（`pack.mcmeta`、`assets/`、`legacy/`、`custom_mappings/`、`manifest.json`），
+- git 里只保存解包后的文本/贴图（`pack.mcmeta`、`assets/`、`custom_mappings/`、`manifest.json`），
   zip / mcpack 都是**生成物**，放在 `dist/` 并由 `.gitignore` 忽略。
 - 这样单个物品模型、贴图或映射的改动都能 diff / review，而发布时仍然提供开箱即用的 zip。
 
@@ -16,8 +16,7 @@ resource-packs/
 ├── farming-java/                       # Java 版资源包源（解包后）
 │   ├── pack.mcmeta                     # pack_format 34，兼容 34–104
 │   ├── pack.png
-│   ├── assets/aeternumseasons/...      # 物品模型定义（1.21.5+ 新物品模型格式）
-│   └── legacy/assets/...               # 旧格式 overlay，按 custom_model_data 覆盖原版物品
+│   └── assets/aeternumseasons/...      # 物品模型定义（26.4 新物品模型格式）
 ├── farming-bedrock/                    # Geyser / Bedrock 包源
 │   ├── custom_mappings/
 │   │   └── aeternumseasons-farming.json
@@ -58,10 +57,13 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 **材质包必须与插件一起升级。** 物品模型依赖插件写入的 `CustomModelData`：
 
-- Java `legacy/` overlay 使用 `20101–21604` 段，以及 4.8.0 季节食物的 `2301–2313` 段；
-- Bedrock `custom_mappings` 使用 `20101+` 段（含 `custom_model_data` 条目）；
+- Java 现代物品定义：新农业物品用 `item_model = aeternumseasons:farming/<id>` 直连（CMD `20101–20132` 仍写
+  `custom_model_data` 供 Geyser/Bedrock 契约）；legacy 季节食物保留 `2301–2313` 的 `range_dispatch`；
+- Bedrock `custom_mappings` 使用 `20101+` 段（含 `custom_model_data` 条目），并保留 2301–2313 的 `legacy` 条目；
 - 插件端 `SeasonFoods` 等类也写死了 CMD（如 `2301–2313`、作物显示棒 `990100+`）；
 - 四本指南书使用 `22001–22004`（见下）。
+
+> 路线 A（26.4 起）已**整体删除 `legacy/` overlay**：不再维护 pack_format 34–42 的旧格式 `overrides`。
 
 任何一端调整 ID 而另一端没跟上，物品就会显示成原版模型。因此：
 
@@ -89,9 +91,6 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 - 现代格式（1.21.5+）：`assets/minecraft/items/written_book.json` 用 `range_dispatch` 匹配
   `custom_model_data` 的 `floats[0]`，`22001–22004` 各用一张封面，`>=22005` 及无 CMD 回退到
   原版 `minecraft:item/written_book`。
-- 旧格式（overlay，pack_format 34–42）：`legacy/assets/minecraft/models/item/written_book.json`
-  用 `overrides` 的 `custom_model_data` 谓词切换。
-
 因此**只有这四本书变样，其他成书仍是原版外观**；客户端没装材质包时也会回退到原版成书。
 
 ### 获取指令
@@ -126,7 +125,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 - 现代格式：`assets/minecraft/items/<底材>.json` 用 `range_dispatch` 匹配 `custom_model_data`，
   未匹配的 CMD 回退原版模型（与指南书封面同一套机制）；
-- 旧格式 overlay：`legacy/assets/minecraft/models/item/<底材>.json` 同步追加 `2301–2313` 的 `overrides`；
+- 旧格式 overlay 已随路线 A 整体删除；仅保留现代 `range_dispatch` 的 2301–2313 分派；
 - Bedrock：`custom_mappings/aeternumseasons-farming.json` 追加对应的 `legacy` 条目
   （`custom_model_data` 2301–2313），并补齐 `textures/items/aeternum_*.png` 与 `item_texture.json`；
 - 新增菜品贴图位于 `assets/aeternumseasons/textures/item/farming/`，由包内既有美术改名/调色得到；

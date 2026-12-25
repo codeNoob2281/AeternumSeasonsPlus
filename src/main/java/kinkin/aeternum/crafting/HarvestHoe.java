@@ -1,7 +1,7 @@
 package kinkin.aeternum.crafting;
 
 import kinkin.aeternum.AeternumSeasonsPlugin;
-import kinkin.aeternum.food.SeasonFoods;
+import kinkin.aeternum.legacy.food.SeasonFoods;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;

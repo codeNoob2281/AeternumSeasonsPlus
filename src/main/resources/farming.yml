@@ -1,0 +1,305 @@
+# La lógica está en el plugin; los identificadores visuales pertenecen al pack.
+# EN: The plugin handles gameplay. Visual identifiers refer to the resource pack.
+farming:
+  enabled: true
+  # ES: Escribe en disabled los mundos donde no quieres agricultura personalizada. [] deja la lista vacía.
+  # EN: List worlds without custom farming under disabled. [] leaves the list empty.
+  worlds:
+    disabled: []
+  # ES: Apariencia de los cultivos. Estos límites controlan los modelos visibles, no la cosecha.
+  # EN: Crop appearance. These limits control visible models, not harvest yields.
+  visuals:
+    # Requiere el pack independiente. Desactiva para usar los objetos base.
+    # EN: Requires the separate resource pack. Disable to display the base items.
+    item_models: true
+    # ES: viewers_only limita los modelos a chunks visibles. Ajusta los límites por chunk y para todo el servidor.
+    # EN: viewers_only limits models to watched chunks. Set separate limits per chunk and across the server.
+    viewers_only: true
+    displays_per_chunk: 32
+    displays_total: 512
+  # ES: Frecuencia de revisión del crecimiento. A 20 TPS, 100 ticks son 5 segundos.
+  # EN: Growth check interval. At 20 TPS, 100 ticks equal 5 seconds.
+  growth:
+    interval_ticks: 100
+    # Cantidad fija para plataneros. Los manzanos usan su propio rango.
+    # EN: Fixed bunch count for banana trees. Apple trees use their own range.
+    fruits_per_tree: 2
+    # ES: min y max incluyen ambos extremos. Son frutos colgantes por árbol nuevo, no objetos por cosecha.
+    # EN: Both endpoints are included. These are hanging fruits per new tree, not items per harvest.
+    apple_fruits_per_tree: {min: 1, max: 4}
+    # Máximo por tick de trabajo. Cada planta espera interval_ticks entre revisiones.
+    # EN: Maximum plants processed per work tick. Each plant waits interval_ticks between checks.
+    plants_per_interval: 128
+  # ES: Generación silvestre. Ajusta cuántos chunks se revisan por intervalo y cuántos intentos se hacen en cada uno.
+  # EN: Wild plants. Set chunks checked per interval and placement attempts per chunk.
+  natural_generation:
+    enabled: true
+    chunks_per_interval: 2
+    attempts_per_chunk: 12
+    # Evita zonas con uso prolongado; los chunks procesados no se vuelven a poblar.
+    # EN: Skip long-inhabited areas. Previously processed chunks are not repopulated.
+    max_inhabited_ticks: 12000
+  # IDs persistentes: no dependen del nombre traducido ni del modelo visual.
+  # EN: Item IDs persist independently of translated names and visual models.
+  # ES: material es el objeto base, model identifica su aspecto y name_key apunta a los archivos de idioma.
+  # EN: material is the base item, model identifies its appearance and name_key points to the language files.
+  items:
+    apple_sapling: {material: OAK_SAPLING, model: 20101, name_key: farming.item.apple_sapling}
+    banana_sapling: {material: JUNGLE_SAPLING, model: 20102, name_key: farming.item.banana_sapling}
+    grape_cutting: {material: GLOW_BERRIES, model: 20103, name_key: farming.item.grape_cutting}
+    tomato_seed: {material: WHEAT_SEEDS, model: 20104, name_key: farming.item.tomato_seed}
+    rice_seed: {material: WHEAT_SEEDS, model: 20105, name_key: farming.item.rice_seed}
+    herb_seed: {material: WHEAT_SEEDS, model: 20106, name_key: farming.item.herb_seed}
+    banana: {material: APPLE, model: 20107, name_key: farming.item.banana}
+    grape: {material: APPLE, model: 20108, name_key: farming.item.grape}
+    tomato: {material: APPLE, model: 20109, name_key: farming.item.tomato}
+    onion: {material: POTATO, model: 20110, name_key: farming.item.onion}
+    rice: {material: WHEAT, model: 20111, name_key: farming.item.rice}
+    herbs: {material: WHEAT, model: 20112, name_key: farming.item.herbs}
+  # ES: Comidas y bebidas. Para cambiar los beneficios, edita effect dentro de cada alimento.
+  # EN: Food and drinks. Edit each item's effect to change its benefits.
+  foods:
+    # Roll once after eating raw produce. Set chance to 0 to disable.
+    # ES: Al comer tomate o plátano crudo se calcula el riesgo de veneno. Usa chance en 0 para desactivarlo.
+    # ES: duration_ticks controla la duración del veneno. 0.02 equivale a un riesgo del 2 %.
+    # EN: duration_ticks sets poison duration. A chance of 0.02 means a 2% risk.
+    spoilage: {chance: 0.02, duration_ticks: 60}
+    # ES: Tiempo compartido entre beneficios de comida. 600 ticks equivalen a 30 segundos a 20 TPS.
+    # EN: Shared cooldown between food bonuses. At 20 TPS, 600 ticks equal 30 seconds.
+    bonus_cooldown_ticks: 600
+    # ES: nutrition repone hambre y saturation ajusta la saciedad. always_eat permite comer sin hambre.
+    # EN: nutrition restores hunger and saturation adjusts fullness. always_eat allows eating at full hunger.
+    # ES: En effect, duration_ticks indica la duración. A 20 TPS, 400, 600 y 800 ticks son 20, 30 y 40 segundos.
+    # EN: Under effect, duration_ticks sets the duration. At 20 TPS, 400, 600 and 800 ticks equal 20, 30 and 40 seconds.
+    # ES: amplifier empieza en 0 para nivel I. Si omites effect, el alimento no otorga un beneficio especial.
+    # EN: amplifier starts at 0 for level I. Omit effect to give the food no special bonus.
+    items:
+      beef_sandwich: {material: BREAD, model: 20113, name_key: farming.item.beef_sandwich, nutrition: 8, saturation: 0.8, always_eat: false, effect: {type: resistance, duration_ticks: 600, amplifier: 0}}
+      chicken_sandwich: {material: BREAD, model: 20114, name_key: farming.item.chicken_sandwich, nutrition: 7, saturation: 0.8, always_eat: false, effect: {type: speed, duration_ticks: 600, amplifier: 0}}
+      fish_sandwich: {material: BREAD, model: 20115, name_key: farming.item.fish_sandwich, nutrition: 7, saturation: 0.8, always_eat: false, effect: {type: water_breathing, duration_ticks: 700, amplifier: 0}}
+      tomato_onion_salad: {material: MUSHROOM_STEW, model: 20116, name_key: farming.item.tomato_onion_salad, nutrition: 6, saturation: 0.7, always_eat: false}
+      beef_rice_stew: {material: MUSHROOM_STEW, model: 20117, name_key: farming.item.beef_rice_stew, nutrition: 10, saturation: 0.9, always_eat: false, effect: {type: absorption, duration_ticks: 700, amplifier: 0}}
+      chicken_rice_stew: {material: MUSHROOM_STEW, model: 20118, name_key: farming.item.chicken_rice_stew, nutrition: 9, saturation: 0.9, always_eat: false, effect: {type: regeneration, duration_ticks: 400, amplifier: 0}}
+      fish_rice_stew: {material: MUSHROOM_STEW, model: 20119, name_key: farming.item.fish_rice_stew, nutrition: 9, saturation: 0.9, always_eat: false, effect: {type: water_breathing, duration_ticks: 800, amplifier: 0}}
+      onion_soup: {material: MUSHROOM_STEW, model: 20120, name_key: farming.item.onion_soup, nutrition: 6, saturation: 0.7, always_eat: false, effect: {type: haste, duration_ticks: 600, amplifier: 0}}
+      tomato_soup: {material: MUSHROOM_STEW, model: 20121, name_key: farming.item.tomato_soup, nutrition: 6, saturation: 0.8, always_eat: false}
+      vegetable_rice: {material: MUSHROOM_STEW, model: 20122, name_key: farming.item.vegetable_rice, nutrition: 8, saturation: 0.8, always_eat: false}
+      fruit_salad: {material: MUSHROOM_STEW, model: 20123, name_key: farming.item.fruit_salad, nutrition: 7, saturation: 0.7, always_eat: false, effect: {type: speed, duration_ticks: 500, amplifier: 0}}
+      banana_bread: {material: BREAD, model: 20124, name_key: farming.item.banana_bread, nutrition: 7, saturation: 0.8, always_eat: false, effect: {type: jump_boost, duration_ticks: 600, amplifier: 0}}
+      grape_jam: {material: HONEY_BOTTLE, model: 20125, name_key: farming.item.grape_jam, nutrition: 5, saturation: 0.8, always_eat: false}
+      meat_vegetable_skewer: {material: COOKED_BEEF, model: 20126, name_key: farming.item.meat_vegetable_skewer, nutrition: 9, saturation: 0.8, always_eat: false, effect: {type: resistance, duration_ticks: 500, amplifier: 0}}
+      herb_tea: {material: POTION, model: 20127, name_key: farming.item.herb_tea, nutrition: 2, saturation: 0.3, always_eat: true, effect: {type: haste, duration_ticks: 500, amplifier: 0}}
+      grape_tea: {material: POTION, model: 20128, name_key: farming.item.grape_tea, nutrition: 3, saturation: 0.4, always_eat: true}
+      grape_juice: {material: POTION, model: 20129, name_key: farming.item.grape_juice, nutrition: 3, saturation: 0.4, always_eat: true, effect: {type: speed, duration_ticks: 500, amplifier: 0}}
+      apple_juice: {material: POTION, model: 20130, name_key: farming.item.apple_juice, nutrition: 3, saturation: 0.4, always_eat: true}
+      banana_smoothie: {material: POTION, model: 20131, name_key: farming.item.banana_smoothie, nutrition: 4, saturation: 0.5, always_eat: true, effect: {type: jump_boost, duration_ticks: 500, amplifier: 0}}
+      herb_apple_infusion: {material: POTION, model: 20132, name_key: farming.item.herb_apple_infusion, nutrition: 3, saturation: 0.4, always_eat: true, effect: {type: regeneration, duration_ticks: 400, amplifier: 0}}
+  # ES: Cada ingrediente ocupa una casilla de fabricación. Los recipientes conservan el comportamiento normal del juego.
+  # Every ingredient occupies one crafting-grid slot; vanilla containers keep their normal remainder.
+  # One extra stack at most when vanilla generates chest loot.
+  # ES: Al generar el botín de un cofre, el juego añade como máximo una pila extra.
+  # ES: village corresponde a aldeas y dungeon a mazmorras. chance es la probabilidad por cofre, de 0 a 1.
+  # EN: village covers villages and dungeon covers monster rooms. chance is the probability per chest from 0 to 1.
+  # ES: species enumera las plantas posibles. min y max limitan la cantidad de semillas de la especie elegida.
+  # EN: species lists eligible plants. min and max set how many planting items the selected species provides.
+  loot:
+    village: {enabled: true, chance: 0.35, min: 1, max: 3, species: [tomato, onion, rice, herbs]}
+    dungeon: {enabled: true, chance: 0.50, min: 1, max: 2, species: [tomato, onion, rice, herbs, grape, banana]}
+
+  # ES: Usa vanilla: para materiales de Minecraft y farm: para objetos del plugin. amount es la cantidad fabricada.
+  # EN: Use vanilla: for Minecraft materials and farm: for plugin items. amount is the number crafted.
+  # ES: Repite un ingrediente para ocupar varias casillas. Cuatro manzanas forman un cuadrado de 2×2.
+  # EN: Repeat an ingredient for multiple slots. Four apples form a 2×2 square.
+  recipes:
+    apple_sapling: {enabled: true, result: apple_sapling, amount: 1, ingredients: ['vanilla:APPLE', 'vanilla:APPLE', 'vanilla:APPLE', 'vanilla:APPLE']}
+    beef_sandwich: {enabled: true, result: beef_sandwich, amount: 1, ingredients: ['vanilla:BREAD', 'vanilla:COOKED_BEEF', 'farm:tomato']}
+    chicken_sandwich: {enabled: true, result: chicken_sandwich, amount: 1, ingredients: ['vanilla:BREAD', 'vanilla:COOKED_CHICKEN', 'farm:tomato']}
+    fish_sandwich: {enabled: true, result: fish_sandwich, amount: 1, ingredients: ['vanilla:BREAD', 'vanilla:COOKED_COD', 'farm:tomato']}
+    tomato_onion_salad: {enabled: true, result: tomato_onion_salad, amount: 1, ingredients: ['vanilla:BOWL', 'farm:tomato', 'farm:onion']}
+    beef_rice_stew: {enabled: true, result: beef_rice_stew, amount: 1, ingredients: ['vanilla:BOWL', 'farm:rice', 'vanilla:COOKED_BEEF', 'farm:herbs']}
+    chicken_rice_stew: {enabled: true, result: chicken_rice_stew, amount: 1, ingredients: ['vanilla:BOWL', 'farm:rice', 'vanilla:COOKED_CHICKEN', 'farm:herbs']}
+    fish_rice_stew: {enabled: true, result: fish_rice_stew, amount: 1, ingredients: ['vanilla:BOWL', 'farm:rice', 'vanilla:COOKED_COD', 'farm:herbs']}
+    onion_soup: {enabled: true, result: onion_soup, amount: 1, ingredients: ['vanilla:BOWL', 'farm:onion', 'farm:herbs']}
+    tomato_soup: {enabled: true, result: tomato_soup, amount: 1, ingredients: ['vanilla:BOWL', 'farm:tomato', 'farm:herbs']}
+    vegetable_rice: {enabled: true, result: vegetable_rice, amount: 1, ingredients: ['vanilla:BOWL', 'farm:rice', 'farm:tomato', 'farm:onion']}
+    fruit_salad: {enabled: true, result: fruit_salad, amount: 1, ingredients: ['vanilla:BOWL', 'vanilla:APPLE', 'farm:banana', 'farm:grape']}
+    banana_bread: {enabled: true, result: banana_bread, amount: 1, ingredients: ['vanilla:BREAD', 'farm:banana', 'vanilla:SUGAR']}
+    grape_jam: {enabled: true, result: grape_jam, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'farm:grape', 'farm:grape', 'vanilla:SUGAR']}
+    meat_vegetable_skewer: {enabled: true, result: meat_vegetable_skewer, amount: 1, ingredients: ['vanilla:STICK', 'vanilla:COOKED_BEEF', 'farm:tomato', 'farm:onion']}
+    herb_tea: {enabled: true, result: herb_tea, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'farm:herbs']}
+    grape_tea: {enabled: true, result: grape_tea, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'farm:herbs', 'farm:grape']}
+    grape_juice: {enabled: true, result: grape_juice, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'farm:grape', 'farm:grape']}
+    apple_juice: {enabled: true, result: apple_juice, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'vanilla:APPLE']}
+    banana_smoothie: {enabled: true, result: banana_smoothie, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:MILK_BUCKET', 'farm:banana']}
+    herb_apple_infusion: {enabled: true, result: herb_apple_infusion, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'farm:herbs', 'vanilla:APPLE']}
+  # Early yield applies one stage before maturity. Set early to 0 to disable.
+  # ES: La cosecha anticipada se permite una fase antes de la madurez. Usa early en 0 para desactivarla.
+  # Breaks also return seed_drop. Harvesting a reusable plant leaves its roots.
+  # ES: Romper la planta también devuelve seed_drop. Recoger el fruto de una planta reutilizable conserva la planta.
+  plants:
+    # ES: Campos comunes a todas las especies. seed es lo que se planta y produce es lo que se recoge.
+    # EN: Fields shared by all species. seed is the planting item and produce is the harvested item.
+    apple:
+      enabled: true
+      kind: TREE_FRUIT
+      seed: apple_sapling
+      produce: vanilla:apple
+      # ES: La fase inicial es 0. stages es la fase madura y regrowth_stage es la fase después de recoger el fruto.
+      # EN: Growth starts at 0. stages is the ripe stage and regrowth_stage is the stage after picking.
+      stages: 5
+      regrowth_stage: 2
+      # ES: reusable permite recoger sin arrancar la planta. growth_ticks es el tiempo base por fase.
+      # EN: reusable allows picking without uprooting the plant. growth_ticks is the base time per stage.
+      reusable: true
+      growth_ticks: 12000
+      # ES: flower_seasons controla la floración, seasons el crecimiento y fruit_seasons la maduración.
+      # EN: flower_seasons controls flowering, seasons controls growth and fruit_seasons controls ripening.
+      flower_seasons: [SPRING,SUMMER,AUTUMN]
+      seasons: [SPRING, SUMMER, AUTUMN]
+      fruit_seasons: [SUMMER, AUTUMN]
+      # ES: Para plantas silvestres, elige biomas, probabilidad por intento y límite por chunk.
+      # EN: For wild plants, choose biomes, chance per attempt and the limit per chunk.
+      biomes: [PLAINS, FOREST, BIRCH_FOREST]
+      natural_chance: 0.04
+      max_per_chunk: 2
+      # ES: Semillas o plantones al romper. Esta cantidad se suma a los productos de harvest.
+      # EN: Seeds or saplings returned on break. This amount is added to the produce from harvest.
+      seed_drop: 1
+      # ES: early fija la cosecha anticipada y off_season la de frutos maduros fuera de temporada.
+      # EN: early sets the early yield and off_season sets the ripe yield outside the fruiting season.
+      harvest:
+        early: 1
+        off_season: 1
+        # ES: optimal es el rango en temporada. greenhouse lo sustituye en invernadero, sin sumar ambos.
+        # EN: optimal is the in-season range. greenhouse replaces that range under glass. The two do not stack.
+        optimal: {min: 2, max: 3}
+        greenhouse: {min: 2, max: 3}
+    banana:
+      enabled: true
+      kind: TREE_FRUIT
+      seed: banana_sapling
+      produce: banana
+      stages: 5
+      regrowth_stage: 2
+      reusable: true
+      growth_ticks: 10000
+      # ES: Multiplicador por estación. 0.5 reduce la velocidad a la mitad y 0 pausa el crecimiento exterior.
+      # EN: Seasonal multiplier. 0.5 halves the speed and 0 pauses outdoor growth.
+      growth_rates: {WINTER: 0.5}
+      seasons: [SPRING, SUMMER, AUTUMN, WINTER]
+      fruit_seasons: [SPRING, SUMMER, AUTUMN, WINTER]
+      biomes: [JUNGLE, SPARSE_JUNGLE, BAMBOO_JUNGLE]
+      natural_chance: 0.035
+      max_per_chunk: 2
+      seed_drop: 1
+      harvest:
+        early: 1
+        off_season: 1
+        optimal: {min: 2, max: 3}
+        greenhouse: {min: 2, max: 3}
+    grape:
+      enabled: true
+      kind: VINE
+      seed: grape_cutting
+      produce: grape
+      stages: 5
+      regrowth_stage: 2
+      reusable: true
+      growth_ticks: 9000
+      flower_seasons: [SPRING, SUMMER]
+      seasons: [SPRING, SUMMER, AUTUMN]
+      fruit_seasons: [SUMMER, AUTUMN]
+      biomes: [FOREST, PLAINS, WINDSWEPT_HILLS, JUNGLE, SPARSE_JUNGLE]
+      natural_chance: 0.025
+      max_per_chunk: 2
+      seed_drop: 1
+      harvest:
+        early: 1
+        off_season: 1
+        optimal: {min: 3, max: 4}
+        greenhouse: {min: 3, max: 4}
+    tomato:
+      enabled: true
+      kind: FARMLAND
+      growth_rates: {AUTUMN: 0.5}
+      seed: tomato_seed
+      produce: tomato
+      stages: 5
+      regrowth_stage: 2
+      reusable: true
+      growth_ticks: 6000
+      seasons: [SPRING, SUMMER, AUTUMN]
+      fruit_seasons: [SUMMER, AUTUMN]
+      biomes: [PLAINS, FOREST, MEADOW]
+      natural_chance: 0.025
+      max_per_chunk: 3
+      seed_drop: 1
+      harvest:
+        early: 1
+        off_season: 1
+        optimal: {min: 2, max: 3}
+        greenhouse: {min: 2, max: 3}
+    onion:
+      enabled: true
+      kind: FARMLAND
+      seed: onion
+      produce: onion
+      stages: 4
+      regrowth_stage: 0
+      reusable: false
+      growth_ticks: 6000
+      seasons: [SPRING, SUMMER, AUTUMN]
+      fruit_seasons: [SUMMER, AUTUMN]
+      biomes: [PLAINS, MEADOW]
+      natural_chance: 0.025
+      max_per_chunk: 3
+      seed_drop: 1
+      harvest:
+        early: 1
+        off_season: 1
+        optimal: {min: 2, max: 3}
+        greenhouse: {min: 2, max: 3}
+    rice:
+      enabled: true
+      kind: WET_FARMLAND
+      # ES: Luz mínima para crecer. El arroz también necesita agua cerca de la tierra de cultivo.
+      # EN: Minimum light for growth. Rice also needs water near the farmland.
+      minimum_light: 7
+      seed: rice_seed
+      produce: rice
+      stages: 4
+      regrowth_stage: 0
+      reusable: false
+      growth_ticks: 7000
+      seasons: [SPRING, SUMMER, AUTUMN]
+      fruit_seasons: [AUTUMN]
+      biomes: [RIVER, SWAMP, MANGROVE_SWAMP]
+      natural_chance: 0.02
+      max_per_chunk: 3
+      seed_drop: 1
+      harvest:
+        early: 1
+        off_season: 1
+        optimal: {min: 2, max: 3}
+        greenhouse: {min: 2, max: 3}
+    herbs:
+      enabled: true
+      kind: FARMLAND
+      growth_rates: {AUTUMN: 0.5}
+      seed: herb_seed
+      produce: herbs
+      stages: 3
+      regrowth_stage: 1
+      reusable: true
+      growth_ticks: 5000
+      seasons: [SPRING, SUMMER, AUTUMN]
+      fruit_seasons: [SPRING, SUMMER, AUTUMN]
+      biomes: [PLAINS, FOREST, MEADOW]
+      natural_chance: 0.035
+      max_per_chunk: 3
+      seed_drop: 1
+      harvest:
+        early: 1
+        off_season: 1
+        optimal: {min: 2, max: 3}
+        greenhouse: {min: 2, max: 3}

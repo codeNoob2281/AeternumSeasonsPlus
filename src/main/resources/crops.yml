@@ -1,102 +1,287 @@
+# ES: Reglas para cultivos normales. Las especies personalizadas se ajustan en farming.yml.
+# EN: Rules for vanilla crops. Configure custom species in farming.yml.
 seasonal_crops:
   enabled: true                     # Cultivos estacionales / Seasonal crops
-  rain_growth_bonus: 1.0            # Bono por lluvia / Rain growth bonus
+  # EN: An in-season rain bonus of 1.0 doubles a growth attempt.
+  rain_growth_bonus: 1.0            # +1.0 duplica un intento de crecimiento bajo lluvia y en temporada
+  # EN: Outdoor growth chance outside the growing season. 0.10 means 10%.
+  off_season_growth_chance: 0.10    # Probabilidad de crecimiento exterior fuera de temporada
+  # EN: Chance that bone meal works outside the growing season.
+  bone_meal_off_season_chance: 0.15 # Eficiencia del polvo de hueso fuera de temporada
+  # EN: Growth rate underground when light is sufficient.
+  underground_slow_multiplier: 0.80 # Velocidad de cultivos subterráneos con luz suficiente
+  # EN: Low light slows growth without invalidating a greenhouse.
+  low_light_multiplier: 0.70        # La luz baja reduce la velocidad, pero no invalida un invernadero
+  # EN: Default light level for crops without their own requirement.
+  required_light: 4                 # Luz base si un cultivo no define su propio valor
 
-  off_season_growth_chance: 0.1     # 0.1 = 10% de probabilidad de crecer si está fuera de temporada 0.0 = no crece
-  # 0.1 =  10% chance of growing if it is out of season 0.0 = no growth
+  # El pulso cubre cultivos con poca luz que Minecraft vanilla no intenta crecer.
+  # Siempre se ejecuta con presupuesto y en la región propietaria del bloque.
+  # EN: Check poorly lit crops that vanilla skips. Limit each batch and run it in the block's owning region.
+  synthetic_growth:
+    interval_ticks: 100
+    crops_per_interval: 48
 
-  underground_slow_multiplier: 0.8  # Mult. bajo tierra / Underground multiplier
-  low_light_multiplier: 0.7         # Mult. luz baja / Low light multiplier
-  required_light: 4                 # Luz requerida / Required light
-
+  # ES: Invernaderos. Deja aire entre el cultivo y el techo. block_types enumera los cristales válidos.
+  # EN: Greenhouses. Leave air between crops and roof. block_types lists accepted glass blocks.
   greenhouse:
-    enabled: true                   # Invernaderos / Greenhouses
-    max_roof_height: 4              # Altura máx. techo / Max roof height
-    radius: 7                       # Radio invernadero / Greenhouse radius
-    min_glass_count: 16             # Cristal mínimo / Min glass count
-    require_core: false             # Requiere núcleo / Require core
-    core_block: GLASS               # Bloque del núcleo / Core block type
-    winter_bonus: 1.0               # Bono de invierno / Winter bonus
-
-    block_types: # Tipos de cristal / Glass block types
+    enabled: true
+    # EN: Minimum clearance. A value of 2 requires two air blocks between crop and glass.
+    clearance_blocks: 2             # Altura mínima: dos bloques libres entre cultivo y cristal
+    winter_bonus: 1.0
+    block_types:
       - GLASS
       - WHITE_STAINED_GLASS
       - LIGHT_BLUE_STAINED_GLASS
-
+    # ES: Activa la comprobación con el objeto indicado en stick.
+    # EN: Enable greenhouse checks with the item selected by stick.
     debug:
-      enabled: true                 # Modo depuración / Debug mode
-      stick: STICK                  # Item de debug / Debug item
+      enabled: true
+      stick: STICK
 
+  # ES: Ajusta el crecimiento y la doble cosecha en luna llena, y la pausa nocturna en luna nueva.
+  # EN: Tune full moon growth and double yields, and pause growth on new moon nights.
+  moon:
+    full_moon_growth_bonus: 0.15
+    full_moon_double_yield_chance: 0.15
+    new_moon_freezes_at_night: true
+
+  # ES: Probabilidad de rocío. Los valores de chance van de 0 a 1.
+  # EN: Dew chance. Chance values range from 0 to 1.
+  dew:
+    enabled: true
+    chance: 0.35
+
+  # ES: Plagas. Elige estaciones, radio de búsqueda de refugio y probabilidad de impedir el crecimiento.
+  # EN: Pests. Choose active seasons, refuge search radius and the chance of blocking growth.
+  pests:
+    enabled: true
+    seasons: [SPRING, SUMMER]
+    refuge_radius: 5
+    growth_block_chance: 0.20
+    particles: true
+    particle_count: 4
+
+  # light: luz aconsejada en exterior/invernadero.
+  # greenhouse_light: luz mínima para cultivar bajo tierra (por defecto, light + 4).
+  # EN: light is the recommended light outdoors and in greenhouses.
+  # EN: greenhouse_light is the underground minimum. It defaults to light plus 4, capped at 15.
   crops:
+    # ES: En cada cultivo, seed indica el objeto de siembra y allowed_seasons las estaciones favorables.
+    # EN: For each crop, seed is the planting item and allowed_seasons lists favorable seasons.
     WHEAT:
-      allowed_seasons: [ SPRING, SUMMER ]            # Trigo / Wheat
+      seed: WHEAT_SEEDS
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     CARROTS:
-      allowed_seasons: [ SPRING, SUMMER, AUTUMN ]    # Zanahorias / Carrots
+      seed: CARROT
+      allowed_seasons: [SPRING, SUMMER, AUTUMN]
+      light: 4
+      greenhouse_light: 8
     POTATOES:
-      allowed_seasons: [ SPRING, SUMMER ]            # Patatas / Potatoes
+      seed: POTATO
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     BEETROOTS:
-      allowed_seasons: [ SPRING, AUTUMN ]            # Remolachas / Beetroots
+      seed: BEETROOT_SEEDS
+      allowed_seasons: [SPRING, AUTUMN]
+      light: 4
+      greenhouse_light: 8
     TORCHFLOWER_CROP:
-      allowed_seasons: [ SPRING ]                    # Flor antorcha / Torchflower
+      seed: TORCHFLOWER_SEEDS
+      allowed_seasons: [SPRING]
+      light: 4
+      greenhouse_light: 8
     PITCHER_CROP:
-      allowed_seasons: [ SPRING, SUMMER ]            # Planta jarra / Pitcher plant
+      seed: PITCHER_POD
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     MELON_STEM:
-      allowed_seasons: [ SUMMER ]                    # Sandía / Melon
+      seed: MELON_SEEDS
+      allowed_seasons: [SUMMER]
+      light: 4
+      greenhouse_light: 8
     PUMPKIN_STEM:
-      allowed_seasons: [ AUTUMN ]                    # Calabaza / Pumpkin
+      seed: PUMPKIN_SEEDS
+      allowed_seasons: [AUTUMN]
+      light: 4
+      greenhouse_light: 8
     SUGAR_CANE:
-      allowed_seasons: [ SPRING, SUMMER ]            # Caña azúcar / Sugar cane
+      seed: SUGAR_CANE
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     CACTUS:
-      allowed_seasons: [ SUMMER ]                    # Cactus / Cactus
+      seed: CACTUS
+      allowed_seasons: [SUMMER]
+      light: 4
+      greenhouse_light: 8
     BAMBOO:
-      allowed_seasons: [ SPRING, SUMMER ]            # Bambú / Bamboo
+      seed: BAMBOO
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     BAMBOO_SAPLING:
-      allowed_seasons: [ SPRING, SUMMER ]            # Brote bambú / Bamboo sapling
+      seed: BAMBOO
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     SWEET_BERRY_BUSH:
-      allowed_seasons: [ SPRING, AUTUMN ]            # Bayas dulces / Sweet berries
+      seed: SWEET_BERRIES
+      allowed_seasons: [SPRING, AUTUMN]
+      light: 4
+      greenhouse_light: 8
     CAVE_VINES:
-      allowed_seasons: [ SUMMER, AUTUMN ]            # Enredaderas cueva / Cave vines
+      seed: GLOW_BERRIES
+      allowed_seasons: [SUMMER, AUTUMN]
+      light: 4
+      greenhouse_light: 8
     CAVE_VINES_PLANT:
-      allowed_seasons: [ SUMMER, AUTUMN ]            # Planta cueva / Cave vines plant
+      seed: GLOW_BERRIES
+      allowed_seasons: [SUMMER, AUTUMN]
+      light: 4
+      greenhouse_light: 8
     KELP:
-      allowed_seasons: [ SPRING, SUMMER ]            # Algas / Kelp
+      seed: KELP
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     KELP_PLANT:
-      allowed_seasons: [ SPRING, SUMMER ]            # Planta algas / Kelp plant
+      seed: KELP
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     SEA_PICKLE:
-      allowed_seasons: [ SUMMER ]                    # Pepino de mar / Sea pickle
+      seed: SEA_PICKLE
+      allowed_seasons: [SUMMER]
+      light: 4
+      greenhouse_light: 8
     NETHER_WART:
-      allowed_seasons: [ AUTUMN, WINTER ]            # Verruga Nether / Nether wart
+      seed: NETHER_WART
+      allowed_seasons: [AUTUMN, WINTER]
+      light: 4
+      greenhouse_light: 8
     CHORUS_FLOWER:
-      allowed_seasons: [ SPRING, SUMMER ]            # Flor Chorus / Chorus flower
+      seed: CHORUS_FLOWER
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     COCOA:
-      allowed_seasons: [ SUMMER ]                    # Cacao / Cocoa
+      seed: COCOA_BEANS
+      allowed_seasons: [SUMMER]
+      light: 4
+      greenhouse_light: 8
     BROWN_MUSHROOM:
-      allowed_seasons: [ SUMMER, WINTER ]            # Champiñón marrón / Brown mushroom
+      seed: BROWN_MUSHROOM
+      allowed_seasons: [SUMMER, WINTER]
+      light: 4
+      greenhouse_light: 8
     RED_MUSHROOM:
-      allowed_seasons: [ SUMMER, WINTER ]            # Champiñón rojo / Red mushroom
+      seed: RED_MUSHROOM
+      allowed_seasons: [SUMMER, WINTER]
+      light: 4
+      greenhouse_light: 8
     OAK_SAPLING:
-      allowed_seasons: [ SPRING, SUMMER ]            # Brote roble / Oak sapling
+      seed: OAK_SAPLING
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     BIRCH_SAPLING:
-      allowed_seasons: [ SPRING, SUMMER ]            # Brote abedul / Birch sapling
+      seed: BIRCH_SAPLING
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     SPRUCE_SAPLING:
-      allowed_seasons: [ AUTUMN, WINTER ]            # Brote abeto / Spruce sapling
+      seed: SPRUCE_SAPLING
+      allowed_seasons: [AUTUMN, WINTER]
+      light: 4
+      greenhouse_light: 8
     JUNGLE_SAPLING:
-      allowed_seasons: [ SPRING, SUMMER ]            # Brote jungla / Jungle sapling
+      seed: JUNGLE_SAPLING
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     ACACIA_SAPLING:
-      allowed_seasons: [ SPRING, SUMMER ]            # Brote acacia / Acacia sapling
+      seed: ACACIA_SAPLING
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     DARK_OAK_SAPLING:
-      allowed_seasons: [ SPRING, AUTUMN ]            # Brote roble oscuro / Dark oak
+      seed: DARK_OAK_SAPLING
+      allowed_seasons: [SPRING, AUTUMN]
+      light: 4
+      greenhouse_light: 8
     MANGROVE_PROPAGULE:
-      allowed_seasons: [ SPRING, SUMMER ]            # Propágulo mangle / Mangrove
+      seed: MANGROVE_PROPAGULE
+      allowed_seasons: [SPRING, SUMMER]
+      light: 4
+      greenhouse_light: 8
     CHERRY_SAPLING:
-      allowed_seasons: [ SPRING ]                    # Brote cerezo / Cherry sapling
+      seed: CHERRY_SAPLING
+      allowed_seasons: [SPRING]
+      light: 4
+      greenhouse_light: 8
 
-season_foods:
-  loot:
-    zombies:
-      drop_chance: 0.10              # 0.10 = 10%; usa 0.0 para desactivar y 1.0 para garantizar el drop
-      # 0.10 = 10%; use 0.0 to disable and 1.0 to guarantee the drop
+# Vegetación generada al usar polvo de hueso sobre el terreno.
+# Los materiales de versiones nuevas se omiten automáticamente en versiones anteriores.
+# EN: Vegetation generated by using bone meal on the ground. Older servers skip unsupported materials.
+seasonal_bone_meal:
+  enabled: true
+  # ES: Radio en bloques, número de intentos y probabilidad de colocar vegetación por intento.
+  # EN: Radius in blocks, number of attempts and placement chance per attempt.
+  radius: 3
+  attempts: 24
+  placement_chance: 0.55
+  normal_grass_chance: 0.30       # Probabilidad de pasto que suelta semillas / Seed grass chance
+  particle_count: 15              # Partículas vanilla del polvo de hueso / Vanilla bone meal particles
 
+  # ES: Agrupa los biomas por tipo de terreno y define qué puede aparecer en cada estación.
+  # EN: Group biomes by terrain and choose what can appear in each season.
+  palettes:
+    BEACH:
+      biomes: [BEACH, SNOWY_BEACH, STONY_SHORE]
+      ground: [SAND, RED_SAND]
+      cactus_chance: 0.0
+      seasons:
+        SPRING: [DEAD_BUSH, SHORT_DRY_GRASS]
+        SUMMER: [DEAD_BUSH, SHORT_DRY_GRASS, TALL_DRY_GRASS]
+        AUTUMN: [DEAD_BUSH, SHORT_DRY_GRASS]
+        WINTER: [DEAD_BUSH]
+
+    DESERT:
+      biomes: [DESERT]
+      ground: [SAND, RED_SAND]
+      cactus_chance: 0.14
+      seasons:
+        SPRING: [DEAD_BUSH, SHORT_DRY_GRASS]
+        SUMMER: [DEAD_BUSH, SHORT_DRY_GRASS, TALL_DRY_GRASS]
+        AUTUMN: [DEAD_BUSH, SHORT_DRY_GRASS]
+        WINTER: [DEAD_BUSH]
+
+    BADLANDS:
+      biomes: [BADLANDS, ERODED_BADLANDS, WOODED_BADLANDS]
+      ground: [RED_SAND, SAND]
+      cactus_chance: 0.10
+      seasons:
+        SPRING: [DEAD_BUSH, SHORT_DRY_GRASS]
+        SUMMER: [DEAD_BUSH, SHORT_DRY_GRASS, TALL_DRY_GRASS]
+        AUTUMN: [DEAD_BUSH, SHORT_DRY_GRASS]
+        WINTER: [DEAD_BUSH]
+
+    DEFAULT:
+      biomes: []
+      ground: [GRASS_BLOCK]
+      cactus_chance: 0.0
+      seasons:
+        SPRING: [DANDELION, POPPY, BLUE_ORCHID, ALLIUM, AZURE_BLUET, PINK_TULIP, WHITE_TULIP, WILDFLOWERS, PINK_PETALS, BUSH]
+        SUMMER: [SHORT_GRASS, FERN, OXEYE_DAISY, CORNFLOWER, SUNFLOWER, FIREFLY_BUSH, WILDFLOWERS, BUSH]
+        AUTUMN: [FERN, ORANGE_TULIP, RED_TULIP, LEAF_LITTER, SHORT_DRY_GRASS, BUSH]
+        WINTER: [FERN, SHORT_GRASS]
+
+# === AeternumSeasonsPlus 保留项：legacy CompostService 配置（原 crops.yml 第 100–114 行） ===
 farming:
   compost:
     enabled: true                   # Sistema de compost / Compost system
