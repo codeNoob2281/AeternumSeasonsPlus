@@ -15,14 +15,14 @@
 
 ```powershell
 mvn -o -q -DskipTests compile     # 日常编译检查（最快）
-mvn -o test                       # 单元测试（JUnit 5，3 个测试类）
+mvn -o test                       # 单元测试（JUnit 5，5 个测试类）
 mvn -o clean package              # 打包，产物 target/AeternumSeasons-<version>.jar
 ```
 
 - 依赖版本固定在 `pom.xml`，且全部是 `provided`：`paper-api 26.4.1.build.76-alpha`、`worldguard-bukkit 7.0.17`、`worldedit-bukkit 7.4.2`、`placeholderapi 2.11.7`、`custom-crops 3.6.40`。
 - WorldGuard / WorldEdit 暂不升级（新版未经兼容性验证），升级前先确认服务端行为。
 - CI（`.github/workflows/build.yml`）：push/PR 到 `master` 时用 Zulu JDK 25 构建并跑测试；push `v*-release` tag 才创建 GitHub Release（jar + 材质包）。版本降级检查只在 `master` push 时执行。
-- 单元测试在 `src/test/java`，目前覆盖季节指南布局、生物群系备份编解码、生物群系分区数据；改动相关逻辑时补测试并跑 `mvn -o test`。
+- 单元测试在 `src/test/java`，目前覆盖季节指南布局、旧版作物迁移器、旧版兑换表、生物群系备份编解码、生物群系分区数据；改动相关逻辑时补测试并跑 `mvn -o test`。
 
 ## 协作规则
 
@@ -44,7 +44,7 @@ src/main/java/kinkin/aeternum/
 ├── events/                      # 季节随机事件（血月、热浪、寒潮、节日……）
 ├── frost/ heat/ dimension/      # 霜界、热界两个自定义维度及其环境/怪物/传送门
 ├── fauna/                       # 鱼笼、生物生成器、马厩、动物 AI
-├── legacy/                      # 从上游保留的旧版食物/堆肥/作物监听（仅仍在使用的部分）
+├── legacy/                      # 旧版食物/堆肥兼容层（LegacyFoodCatalog/LegacyFoodListener/LegacyExchangeNpc、CompostService）
 ├── items/ weather/ temperature/ hud/ portal/ world/ lang/ util/ compat/ command/
 src/main/resources/
 ├── config.yml calendar.yml climate.yml crops.yml farming.yml crafting.yml
@@ -80,7 +80,7 @@ dist/                            # 材质包生成物（gitignore）
   - 指南与菜单：`FarmingGuide`、`FarmingFoodService` 配套的 `guide/GuideMenu`、`GuideMenuListener`、`CropLoreService`、`VillagerCropInventory`。
   - 值对象/策略：`FarmingYield`、`FarmingHarvestPolicy`、`FarmingPlantLifecycle`、`FarmingWildCrop`、`FarmingInteraction`、`CropRule`、`CropGrowthPolicy`、`GreenhouseDetector`、`CropPosition`、`CropEnvironment`、`FarmingChunkData`、`FarmingChunkStore`。
 - 适配层 `farming.adapter.*`：`CalendarAdapter`（季节快照）、`PluginSettingsAdapter`（世界开关）、`SchedulerAdapter`（Paper/Folia 区域调度，**不要直接假设全局线程**）、`LandAccessAdapter`（WorldGuard 等领地权限）、`BiomeAdapter`、`CompostAdapter`、`LangAdapter`（逐玩家翻译，`withViewer` 设置当前查看者）、`BedrockAdapter`、`CalendarSnapshot`。
-- `FarmingModule` 对外 API（`openGuide`、`enabled`、`itemIds`、`speciesIds`、`stats`、`info`、`generate`、`spawn`、`createItem`、`itemStackLimit`、`owns`、`setStage`、`start`、`stop`）由主类/命令调用；改签名前先全局搜索调用方。
+- `FarmingModule` 对外 API（`openGuide`、`enabled`、`itemIds`、`speciesIds`、`speciesSeasons`、`speciesStages`、`stats`、`info`、`generate`、`spawn`、`createItem`、`itemStackLimit`、`owns`、`setStage`、`importLegacyPlant`、`start`、`stop`）由主类/命令调用；改签名前先全局搜索调用方。`CropDataMigrator`（`/seasonfood migratelegacy`）是一次性旧数据迁移入口；`/seasonfood legacy_exchange_npc summon|remove` 通过 `LegacyExchangeNpc` 召唤/移除附近旧物兑换村民（旧版种子种植由 `LegacyFoodListener` 拦截）。
 - 农业配置：`farming.yml` 管自定义植物/物品/食物/配方/战利品/视觉模型（注释里说明字段含义）；`crops.yml` 管原版作物季节规则、温室、月光、害虫、骨粉植被与旧版堆肥配置。改配置键时要同步 `FarmingSettings`/`CropSettings` 的读取路径与默认值。
 - **源码风格**：本模块已从反编译代码整理为源码风格，后续改动保持这一标准：
   - 4 空格缩进、K&R 大括号、`if (`/`for (`/`catch (` 带空格；

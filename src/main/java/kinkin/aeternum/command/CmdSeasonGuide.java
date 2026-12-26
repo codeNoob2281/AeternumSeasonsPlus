@@ -3,6 +3,7 @@ package kinkin.aeternum.command;
 import kinkin.aeternum.AeternumSeasonsPlugin;
 import kinkin.aeternum.calendar.Season;
 import kinkin.aeternum.calendar.SeasonService;
+import kinkin.aeternum.farming.FarmingModule;
 import kinkin.aeternum.lang.LanguageManager;
 import kinkin.aeternum.util.BookPaginator;
 import net.kyori.adventure.text.Component;
@@ -25,10 +26,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 季节指南命令与首次入服引导。
@@ -200,11 +201,12 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
             }
             sb = new StringBuilder();
             sb.append("§0").append(this.lang.tr(player, "guide.section.ingredients")).append("\n\n");
+            FarmingModule farming = this.plugin.getFarming();
             for (String cropId : new String[]{"tomato", "onion", "rice"}) {
-                sb.append("§7• ").append(this.lang.tr(player, "items.food." + cropId + ".name")).append(" §7— §0");
-                EnumSet<Season> cropSeasons = this.plugin.getSeasonFoods() == null ? null : this.plugin.getSeasonFoods().getArtificialCropGrowthSeasons(cropId);
+                sb.append("§7• ").append(this.lang.tr(player, "farming.item." + cropId)).append(" §7— §0");
+                Set<Season> cropSeasons = farming == null ? Set.of() : farming.speciesSeasons(cropId);
                 String seasonText = "";
-                if (cropSeasons != null) {
+                if (!cropSeasons.isEmpty()) {
                     List<String> seasonNames = new ArrayList();
                     for (Season cropSeason : cropSeasons) {
                         seasonNames.add(this.lang.tr(player, "season." + cropSeason.name()));
@@ -463,6 +465,9 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
         for (TocEntry entry : entries) {
             sb.append('\n').append(entry.line());
         }
+        if (this.plugin.getFarming() != null && this.plugin.getFarming().enabled()) {
+            sb.append('\n').append(this.lang.tr(player, "guide.toc.farming"));
+        }
         return sb.toString();
     }
 
@@ -482,6 +487,12 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
                                     this.lang.trf(player, "guide.toc.jump", Map.of("page", entry.page())))));
                     break;
                 }
+            }
+            if (normalizeForMatch(line).equals(normalizeForMatch(this.lang.tr(player, "guide.toc.farming")))) {
+                lineComponent = lineComponent
+                        .clickEvent(ClickEvent.runCommand("/season farming guide"))
+                        .hoverEvent(HoverEvent.showText(LegacyComponentSerializer.legacySection().deserialize(
+                                this.lang.tr(player, "guide.garden"))));
             }
             lines.add(lineComponent);
         }

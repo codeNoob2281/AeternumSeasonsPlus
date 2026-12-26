@@ -96,10 +96,17 @@ cmd:
       inactive: '&7状态: &f未激活'
   seasonfood:
     no_permission: '&c你没有权限使用此命令。'
-    usage: '&e用法: /{label} give <legacy_crop_buddle|legacy_food_buddle>'
+    usage: '&e用法: /{label} give <legacy_crop_buddle|legacy_food_buddle> | /{label} migratelegacy | /{label} legacy_exchange_npc <summon|remove>'
     unknown_bundle: '&c未知的收纳袋类型 &e{type}&c，可用: &f{types}'
     disabled: '&c季节食物功能已在 config.yml 中禁用。'
     given: '&a已获得 {name}&a。'
+    migrate:
+      confirm: '&e此操作会把 seasonfoods_crops.yml 中的旧版番茄/洋葱作物迁移到新的农业模块，并清理旧版水稻，且无法撤销。请在 60 秒内再次输入 &f/{label} migratelegacy &e确认。'
+      already_done: '&e旧版作物数据迁移已经完成。报告：&fdata/legacy_crop_migration_report.yml'
+      usage: '&e用法: /{label} migratelegacy [confirm]'
+      running: '&e旧版作物数据迁移正在运行。'
+      done: '&a旧版作物数据迁移完成：已迁移 &f{migrated}&a 株作物，清理 &f{rice}&a 个水稻基座，失败 &f{failed}&a 条。报告：&f{report}'
+      error: '&c旧版作物数据迁移失败：{reason}'
   season:
     no_permission: '&c你没有权限使用此命令。'
     info:
@@ -598,6 +605,7 @@ guide:
     stables: 马厩和谷仓
     crafting: 特殊制作
     dimensions: 维度
+    farming: §2农业指南（点击打开）
   crop_name:
     WHEAT: 小麦
     CARROTS: 胡萝卜
@@ -2047,3 +2055,24 @@ error:
   crafting: Invalid crafting configuration at {path}.
   events: Invalid event configuration at {path}.
 
+legacy:
+  exchange:
+    npc_name: '&6旧物兑换村民'
+    summoned: '&a已召唤旧物兑换村民。'
+    removed: '&a已移除附近 {count} 个旧物兑换村民。'
+    none_nearby: '&7附近没有旧物兑换村民。'
+    unknown_action: '&c未知的旧物兑换操作 &e{action}&c，请使用 summon 或 remove。'
+    usage: '&e用法: /{label} legacy_exchange_npc <summon|remove>'
+    unavailable: '&c农业模块已禁用，旧物兑换不可用。'
+    title: '&0旧物兑换'
+    old: '&7旧版：{name}'
+    new: '&7新版：{name}'
+    click_one: '&e左键：兑换 1 个'
+    click_all: '&eShift+左键：兑换该种全部'
+    no_item: '&c你背包里没有 {name} 可兑换。'
+    success: '&a已将 {old}&a 兑换为 {new}&a。'
+    all_title: '&6一键全部兑换'
+    all_lore: '&7将背包里所有可兑换的旧版种子和旧版食物换成新版。'
+    all_none: '&7背包里没有可兑换的旧版物品。'
+    all_done: '&a已兑换 &f{count}&a 个旧版物品。'
+    plant_disabled: '&e旧版种子已禁止种植，请前往旧物兑换村民处兑换新版。'

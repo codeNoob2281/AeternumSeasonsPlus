@@ -60,7 +60,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 - Java 现代物品定义：新农业物品用 `item_model = aeternumseasons:farming/<id>` 直连（CMD `20101–20132` 仍写
   `custom_model_data` 供 Geyser/Bedrock 契约）；legacy 季节食物保留 `2301–2313` 的 `range_dispatch`；
 - Bedrock `custom_mappings` 使用 `20101+` 段（含 `custom_model_data` 条目），并保留 2301–2313 的 `legacy` 条目；
-- 插件端 `SeasonFoods` 等类也写死了 CMD（如 `2301–2313`、作物显示棒 `990100+`）；
+- 插件端 `LegacyFoodCatalog` 等类也写死了 CMD（如 `2301–2313`、旧作物显示棒 `990100+`）；
 - 四本指南书使用 `22001–22004`（见下）。
 
 > 路线 A（26.4 起）已**整体删除 `legacy/` overlay**：不再维护 pack_format 34–42 的旧格式 `overrides`。
@@ -110,7 +110,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 ## 季节食物与作物外观（4.8.0）
 
-`SeasonFoods` 写入的是 `CustomModelData 2301–2313`，与上游 1.0-BETA 包的 `201xx` 段不同。
+`LegacyFoodCatalog` 写入的是 `CustomModelData 2301–2313`，与上游 1.0-BETA 包的 `201xx` 段不同。
 1.21.4+ 客户端只读 `assets/minecraft/items/<底材>.json` 或 `item_model` 组件，不再读取
 `legacy/` 里的 `overrides`，所以为 6 种底材补充了按 `custom_model_data` 分派的现代物品定义：
 

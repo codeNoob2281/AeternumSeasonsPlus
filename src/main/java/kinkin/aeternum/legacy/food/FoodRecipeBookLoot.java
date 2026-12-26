@@ -33,7 +33,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * 按各自概率向战利品中加入一本“食物配方书”。配方书的标题、作者与各页内容均通过
  * {@link LanguageManager} 按玩家语言本地化，并借助 {@link BookPaginator} 自动分页。</p>
  *
- * <p>依赖 {@link SeasonFoods} 所配套的 {@link VillageFoodLoot} 判定村庄宝箱。</p>
+ * <p>依赖 {@link VillageFoodLoot} 判定村庄宝箱。</p>
  *
  * <p>玩家右键手中的食物配方书时，直接打开 {@code /season farming guide} 的作物指南界面。</p>
  */
@@ -241,7 +241,7 @@ public final class FoodRecipeBookLoot implements Listener {
 
         event.setCancelled(true);
         if (this.plugin.getFarming() != null) {
-            this.plugin.getFarming().openGuide(event.getPlayer(), () -> {});
+            this.plugin.getFarming().openGuide(event.getPlayer(), () -> event.getPlayer().performCommand("seasonguide"));
         }
     }
 

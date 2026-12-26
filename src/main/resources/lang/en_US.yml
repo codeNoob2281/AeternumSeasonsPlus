@@ -96,10 +96,17 @@ cmd:
       inactive: '&7Status: &fInactive'
   seasonfood:
     no_permission: '&cYou don''t have permission to use this command.'
-    usage: '&eUsage: /{label} give <legacy_crop_buddle|legacy_food_buddle>'
+    usage: '&eUsage: /{label} give <legacy_crop_buddle|legacy_food_buddle> | /{label} migratelegacy | /{label} legacy_exchange_npc <summon|remove>'
     unknown_bundle: '&cUnknown bundle type &e{type}&c. Available: &f{types}'
     disabled: '&cThe seasonal food feature is disabled in config.yml.'
     given: '&aReceived {name}&a.'
+    migrate:
+      confirm: '&eThis will migrate legacy tomato/onion crops from seasonfoods_crops.yml to the new farming module and clear legacy rice. This cannot be undone. Run &f/{label} migratelegacy &eagain within 60 seconds to confirm.'
+      already_done: '&eThe legacy crop migration has already been completed. Report: &fdata/legacy_crop_migration_report.yml'
+      usage: '&eUsage: /{label} migratelegacy [confirm]'
+      running: '&eThe legacy crop migration is already running.'
+      done: '&aLegacy crop migration finished: &f{migrated}&a crops migrated, &f{rice}&a rice bases cleared, &f{failed}&a failed. Report: &f{report}'
+      error: '&cThe legacy crop migration could not complete: {reason}'
   season:
     no_permission: '&cYou don''t have permission to use this command.'
     info:
@@ -501,6 +508,7 @@ guide:
     stables: Stables
     crafting: Crafting
     dimensions: Dimensions
+    farming: §2Farming Guide (click to open)
   crop_name:
     WHEAT: Wheat
     CARROTS: Carrots
@@ -1963,3 +1971,25 @@ error:
   weather: Invalid weather configuration at {path}.
   crafting: Invalid crafting configuration at {path}.
   events: Invalid event configuration at {path}.
+
+legacy:
+  exchange:
+    npc_name: '&6Legacy Exchange'
+    summoned: '&aSummoned the legacy exchange NPC.'
+    removed: '&aRemoved {count} nearby legacy exchange NPC(s).'
+    none_nearby: '&7No legacy exchange NPC nearby.'
+    unknown_action: '&cUnknown legacy exchange action &e{action}&c. Use summon or remove.'
+    usage: '&eUsage: /{label} legacy_exchange_npc <summon|remove>'
+    unavailable: '&cThe legacy exchange is unavailable because the farming module is disabled.'
+    title: '&0Legacy Exchange'
+    old: '&7Old: {name}'
+    new: '&7New: {name}'
+    click_one: '&eLeft click: exchange 1'
+    click_all: '&eShift+left click: exchange all'
+    no_item: '&cYou have no {name} to exchange.'
+    success: '&aExchanged {old}&a for {new}&a.'
+    all_title: '&6Exchange all'
+    all_lore: '&7Convert every legacy seed and dish in your inventory.'
+    all_none: '&7Nothing in your inventory can be exchanged.'
+    all_done: '&aExchanged &f{count}&a legacy items for new items.'
+    plant_disabled: '&eLegacy seeds can no longer be planted. Visit the legacy exchange NPC to convert them.'

@@ -179,12 +179,17 @@ final class FarmingPlantListener implements Listener {
 
     /** 种子标识到原版承载方块材质的映射。 */
     static boolean isCarrier(Material material, String seed) {
+        return material == carrierFor(seed);
+    }
+
+    /** 种子标识到原版承载方块材质的映射。 */
+    static Material carrierFor(String seed) {
         return switch (seed) {
-            case "apple_sapling" -> material == Material.OAK_SAPLING;
-            case "banana_sapling" -> material == Material.JUNGLE_SAPLING;
-            case "grape_cutting" -> material == Material.CAVE_VINES;
-            case "onion" -> material == Material.POTATOES;
-            default -> material == Material.WHEAT;
+            case "apple_sapling" -> Material.OAK_SAPLING;
+            case "banana_sapling" -> Material.JUNGLE_SAPLING;
+            case "grape_cutting" -> Material.CAVE_VINES;
+            case "onion" -> Material.POTATOES;
+            default -> Material.WHEAT;
         };
     }
 

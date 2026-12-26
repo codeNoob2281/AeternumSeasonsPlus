@@ -1,7 +1,7 @@
 package kinkin.aeternum.crafting;
 
 import kinkin.aeternum.AeternumSeasonsPlugin;
-import kinkin.aeternum.legacy.food.SeasonFoods;
+import kinkin.aeternum.farming.FarmingModule;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
@@ -21,7 +21,6 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 丰收锄（Harvest Hoe）。
@@ -33,7 +32,8 @@ import java.util.concurrent.ThreadLocalRandom;
  *     <li>玩家用丰收锄破坏成熟作物时，会以该方块为中心一次性收割周围 5x5 范围内的成熟作物；</li>
  *     <li>收割时会尝试消耗玩家背包中的种子自动补种，并消耗锄的耐久。</li>
  * </ul>
- * 依赖 {@link AeternumSeasonsPlugin} 与 {@link SeasonFoods} 提供语言文本、自定义作物支持。</p>
+ * 依赖 {@link AeternumSeasonsPlugin} 提供语言文本；farming 模块拥有的作物由
+ * {@link FarmingModule} 自己的破坏流程结算，本类不参与。</p>
  */
 public final class HarvestHoe implements Listener {
     private final AeternumSeasonsPlugin plugin;
@@ -200,6 +200,9 @@ public final class HarvestHoe implements Listener {
             ItemStack hoe = player.getInventory().getItemInMainHand();
             if (this.isHarvestHoe(hoe)) {
                 Block center = event.getBlock();
+                if (this.isFarmingPlant(center)) {
+                    return;
+                }
                 BlockData blockData = center.getBlockData();
                 if (blockData instanceof Ageable) {
                     Ageable ageableCenter = (Ageable) blockData;
@@ -261,14 +264,7 @@ public final class HarvestHoe implements Listener {
                 Block block = target.block;
                 int seedsLeft = target.canReplant ? (Integer) availableForPlant.getOrDefault(target.seed, 0) : 0;
                 boolean replant = seedsLeft > 0;
-                SeasonFoods seasonFoods = this.plugin.getSeasonFoods();
-                Collection<ItemStack> drops;
-                if (target.artificialCropId != null && seasonFoods != null) {
-                    ItemStack customDrop = seasonFoods.createArtificialCropDrop(target.artificialCropId, player, 2 + ThreadLocalRandom.current().nextInt(4));
-                    drops = customDrop != null ? List.of(customDrop) : List.of();
-                } else {
-                    drops = block.getDrops(hoe, player);
-                }
+                Collection<ItemStack> drops = block.getDrops(hoe, player);
 
                 block.setType(Material.AIR, false);
 
@@ -278,9 +274,7 @@ public final class HarvestHoe implements Listener {
                     }
                 }
 
-                if (target.artificialCropId != null && seasonFoods != null) {
-                    seasonFoods.finishArtificialHarvest(block, target.artificialCropId, replant);
-                } else if (replant) {
+                if (replant) {
                     block.setType(target.cropType, false);
                     BlockData blockData = block.getBlockData();
                     if (blockData instanceof Ageable) {
@@ -310,30 +304,31 @@ public final class HarvestHoe implements Listener {
      * 若方块为成熟作物，则将其加入待收割列表，并记录作物类型、种子与能否补种的信息。
      */
     private void addIfMature(List<HarvestTarget> out, Block block) {
+        if (this.isFarmingPlant(block)) {
+            return;
+        }
         BlockData blockData = block.getBlockData();
         if (blockData instanceof Ageable age) {
             if (this.isMature(age)) {
                 Material crop = block.getType();
-                SeasonFoods seasonFoods = this.plugin.getSeasonFoods();
-                String artificialCropId = seasonFoods != null ? seasonFoods.getArtificialCropId(block) : null;
-                if (artificialCropId != null) {
-                    Material seedMaterial = seasonFoods.getArtificialSeedMaterial(artificialCropId);
-                    if (seedMaterial != null) {
-                        Block below = block.getRelative(0, -1, 0);
-                        out.add(new HarvestTarget(block, crop, new SeedKey(seedMaterial, artificialCropId), below.getType() == Material.FARMLAND, artificialCropId));
-                    }
+                Material seed = this.seedForCrop(crop);
+                if (seed == null) {
+                    out.add(new HarvestTarget(block, crop, new SeedKey(Material.AIR), false));
                 } else {
-                    Material seed = this.seedForCrop(crop);
-                    if (seed == null) {
-                        out.add(new HarvestTarget(block, crop, new SeedKey(Material.AIR, (String) null), false, (String) null));
-                    } else {
-                        Block below = block.getRelative(0, -1, 0);
-                        boolean can = this.canReplantOn(crop, below.getType());
-                        out.add(new HarvestTarget(block, crop, new SeedKey(seed, (String) null), can, (String) null));
-                    }
+                    Block below = block.getRelative(0, -1, 0);
+                    boolean can = this.canReplantOn(crop, below.getType());
+                    out.add(new HarvestTarget(block, crop, new SeedKey(seed), can));
                 }
             }
         }
+    }
+
+    /**
+     * 判断方块是否为 farming 模块拥有的作物（这些作物由该模块的破坏监听统一结算）。
+     */
+    private boolean isFarmingPlant(Block block) {
+        FarmingModule farming = this.plugin.getFarming();
+        return farming != null && farming.owns(block);
     }
 
     /**
@@ -424,16 +419,7 @@ public final class HarvestHoe implements Listener {
      * 判断物品是否与指定种子标识匹配（区分自定义作物种子与普通种子）。
      */
     private boolean matchesSeed(ItemStack stack, SeedKey seed) {
-        if (stack != null && stack.getType() == seed.material) {
-            SeasonFoods seasonFoods = this.plugin.getSeasonFoods();
-            if (seed.artificialCropId != null) {
-                return seasonFoods != null && seasonFoods.isArtificialSeed(stack, seed.artificialCropId);
-            } else {
-                return seasonFoods == null || !seasonFoods.isAnyArtificialSeed(stack);
-            }
-        } else {
-            return false;
-        }
+        return stack != null && stack.getType() == seed.material;
     }
 
     /**
@@ -461,18 +447,17 @@ public final class HarvestHoe implements Listener {
     }
 
     /**
-     * 种子标识：作物对应的种子材料，以及可选的（自定义）作物 id。
+     * 种子标识：作物对应的种子材料。
      */
-    private record SeedKey(Material material, String artificialCropId) {
+    private record SeedKey(Material material) {
         private SeedKey {
         }
     }
 
     /**
-     * 单个待收割方块的上下文：方块本体、作物类型、种子标识、能否补种、自定义作物 id。
+     * 单个待收割方块的上下文：方块本体、作物类型、种子标识与能否补种。
      */
-    private record HarvestTarget(Block block, Material cropType, SeedKey seed, boolean canReplant,
-                                 String artificialCropId) {
+    private record HarvestTarget(Block block, Material cropType, SeedKey seed, boolean canReplant) {
         private HarvestTarget {
         }
     }

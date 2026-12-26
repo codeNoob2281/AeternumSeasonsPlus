@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import kinkin.aeternum.calendar.Season;
 import kinkin.aeternum.farming.adapter.CalendarAdapter;
 import kinkin.aeternum.farming.adapter.PluginSettingsAdapter;
 import kinkin.aeternum.farming.adapter.CompostAdapter;
@@ -22,6 +23,8 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -183,6 +186,18 @@ public final class FarmingModule implements Listener {
         return this.settings.plants().keySet();
     }
 
+    /** 返回某物种允许生长的季节集合；未知物种返回空集合。 */
+    public Set<Season> speciesSeasons(String id) {
+        FarmingSettings.Plant species = this.settings.plants().get(id);
+        return species == null ? Set.of() : species.seasons();
+    }
+
+    /** 返回某物种的最终阶段序号（成熟阶段）；未知物种返回 -1。 */
+    public int speciesStages(String id) {
+        FarmingSettings.Plant species = this.settings.plants().get(id);
+        return species == null ? -1 : species.stages();
+    }
+
     public String stats() {
         return this.lang.text("farming.command.stats", Map.of("plants", this.growth.size(), "chunks", this.store.loadedChunks(), "displays", this.trees.displays.count(), "micros", this.growth.meanMicros()));
     }
@@ -278,6 +293,61 @@ public final class FarmingModule implements Listener {
 
     public StageResult setStage(Block block, int requestedStage) {
         return this.stages.set(block, requestedStage);
+    }
+
+    /**
+     * 把旧版耕地作物（tomato/onion）按新物种阶段导入本模块的区块存储。
+     *
+     * <p>旧版载体方块（tomato 为 BEETROOTS、onion 为 WHEAT）会替换为上游对应的载体
+     * （WHEAT / POTATOES），并按 {@code stage} 同步 Ageable 年龄；成功后把该植株加入成长调度。
+     * 仅用于一次性迁移器，不对外日常调用。</p>
+     *
+     * @return 写入并 flush 成功且 {@link #owns(Block)} 为 true 时返回 true
+     */
+    public boolean importLegacyPlant(Block block, String speciesId, int stage) {
+        if (!this.settings.enabled()) {
+            return false;
+        }
+        FarmingSettings.Plant species = this.settings.plants().get(speciesId);
+        if (species == null || species.kind() != FarmingSettings.Kind.FARMLAND || stage < 0 || stage > species.stages()) {
+            return false;
+        }
+        BlockData previousState = block.getBlockData();
+        try {
+            FarmingChunkData data = this.store.load(block.getChunk());
+            FarmingChunkData.Position position = new FarmingChunkData.Position(block.getX() & 15, block.getY(), block.getZ() & 15);
+            FarmingChunkData.Plant previousPlant = data.get(position);
+            data.put(position, new FarmingChunkData.Plant(speciesId, stage, 0L, false, false));
+            try {
+                this.store.dirty(block.getChunk());
+                this.store.flush(block.getChunk());
+            } catch (IOException ioError) {
+                if (previousPlant == null) {
+                    data.remove(position);
+                } else {
+                    data.put(position, previousPlant);
+                }
+                this.plugin.getLogger().warning(this.lang.text("farming.error.storage", Map.of("reason", String.valueOf(ioError.getMessage()))));
+                return false;
+            }
+            if (!this.owns(block)) {
+                return false;
+            }
+            block.setType(FarmingPlantListener.carrierFor(species.seed()), false);
+            BlockData state = block.getBlockData();
+            if (!(state instanceof Ageable ageable)) {
+                block.setBlockData(previousState, false);
+                return false;
+            }
+            ageable.setAge(stage * ageable.getMaximumAge() / species.stages());
+            block.setBlockData(ageable, false);
+            this.growth.track(block);
+            return true;
+        } catch (RuntimeException | IOException error) {
+            block.setBlockData(previousState, false);
+            this.plugin.getLogger().warning(this.lang.text("farming.error.storage", Map.of("reason", String.valueOf(error.getMessage()))));
+            return false;
+        }
     }
 
     /** 启用模块：注册全部监听器并启动后台服务；监听器注册顺序保持现状。 */

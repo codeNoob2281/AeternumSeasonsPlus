@@ -681,7 +681,7 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
                 return;
             case "guide":
                 if (sender instanceof Player guidePlayer) {
-                    farming.openGuide(guidePlayer, () -> { });
+                    farming.openGuide(guidePlayer, () -> guidePlayer.performCommand("seasonguide"));
                 } else {
                     sender.sendMessage("§c[Season] Player only.");
                 }
