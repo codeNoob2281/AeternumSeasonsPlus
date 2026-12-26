@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20107,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/banana"
+        }
+      },
+      {
+        "threshold": 20108,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/grape"
+        }
+      },
+      {
+        "threshold": 20109,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/tomato"
+        }
+      },
+      {
+        "threshold": 20110,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/apple"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/apple"
+    }
+  }
+}

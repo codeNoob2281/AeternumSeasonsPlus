@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20110,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/onion"
+        }
+      },
+      {
+        "threshold": 20111,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/potato"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/potato"
+    }
+  }
+}

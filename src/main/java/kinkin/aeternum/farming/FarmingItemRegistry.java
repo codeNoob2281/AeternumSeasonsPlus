@@ -26,7 +26,7 @@ import org.bukkit.plugin.Plugin;
  * <p>每个自定义物品都在 {@link ItemMeta} 的 PersistentDataContainer 中，以插件命名空间下的
  * {@code farming_item_v1} 键保存字符串物品 ID；{@link #matches(ItemStack, String)} 通过材质与该 ID
  * 判定归属，原版苹果 {@code vanilla:apple} 则没有身份标签。模型数字在同一材质内必须唯一，
- * 创建物品时同时写入 CustomModelData 与可选的资源包 item model。
+ * 创建物品时写入 CustomModelData，由材质包现代物品定义的 range_dispatch 挑选模型。
  */
 final class FarmingItemRegistry {
     /** 持久化身份键：PDC 中以字符串保存农业物品 ID，键名带版本号以隔离旧数据格式。 */
@@ -41,8 +41,18 @@ final class FarmingItemRegistry {
     /** 食物属性目录，创建物品时把对应属性写入 {@link ItemMeta}。 */
     private final FarmingFoodCatalog foods;
 
-    /** 是否启用资源包物品模型（由配置的 visuals 开关设置）。 */
+    /** 是否启用资源包物品模型（由配置的 visuals 开关设置）：关闭时物品不写模型数据，只显示底材。 */
     private boolean models;
+
+    /** 物种 ID 到作物展示纸片 custom_model_data 起始值的映射；需与材质包 paper.json 的 threshold 一致。 */
+    private static final Map<String, Integer> DISPLAY_MODEL_STARTS = Map.of(
+            "apple", 20201,
+            "banana", 20207,
+            "grape", 20213,
+            "tomato", 20219,
+            "onion", 20225,
+            "rice", 20230,
+            "herbs", 20235);
 
     /** 切换模型展示；由 {@link FarmingModule} 在加载配置后调用。 */
     void models(boolean enabled) {
@@ -53,19 +63,18 @@ final class FarmingItemRegistry {
         return this.models;
     }
 
-    /**
-     * 为物品设置资源包 item model；模型路径按 {@code farming/<path>} 约定对应材质包中的定义。
-     * 未启用模型时不写入，保留物品原有的模型数据。
-     */
-    private void applyModel(ItemMeta meta, String path) {
-        if (this.models) {
-            meta.setItemModel(new NamespacedKey("aeternumseasons", "farming/" + path));
+    /** 返回作物展示纸片的 custom_model_data：物种起始值加阶段，对应材质包 paper.json 的分派。 */
+    static int displayModel(String speciesId, int stage) {
+        Integer start = DISPLAY_MODEL_STARTS.get(speciesId);
+        if (start == null) {
+            throw new IllegalArgumentException("Unknown display species: " + speciesId);
         }
+        return start + stage;
     }
 
     /**
-     * 生成作物展示用的物品：启用模型时返回带 {@code plants/<物种ID>_<阶段>} item model 的纸片，
-     * 否则直接返回一个产物物品。
+     * 生成作物展示用的物品：启用模型时返回写入 {@code custom_model_data} 的纸片，由材质包
+     * {@code paper.json} 的 range_dispatch 挑选对应阶段模型；否则直接返回一个产物物品。
      */
     ItemStack visual(FarmingSettings.Plant species, int stage) {
         if (!this.models) {
@@ -74,7 +83,7 @@ final class FarmingItemRegistry {
 
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
-        this.applyModel(meta, "plants/" + species.id() + "_" + stage);
+        meta.setCustomModelData(displayModel(species.id(), stage));
         item.setItemMeta(meta);
         return item;
     }
@@ -161,8 +170,8 @@ final class FarmingItemRegistry {
     /**
      * 创建指定数量的农业物品。
      *
-     * <p>先校验数量范围，原版苹果直接返回原版物品；其他物品依次写入展示名称、CustomModelData、
-     * 可选的 item model、PDC 身份标签与食物组件，最后一次性回写 ItemMeta。
+     * <p>先校验数量范围，原版苹果直接返回原版物品；其他物品依次写入展示名称、CustomModelData
+     * （仅在启用 item_models 时）、PDC 身份标签与食物组件，最后一次性回写 ItemMeta。
      *
      * @throws IllegalArgumentException 数量不在 1..最大堆叠数内
      * @throws NullPointerException 物品 ID 未注册（沿用 {@code Unknown farming item} 消息）
@@ -179,8 +188,9 @@ final class FarmingItemRegistry {
         ItemStack item = new ItemStack(definition.material(), amount);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(GuideMenu.plain(displayLanguage.text(definition.nameKey())));
-        meta.setCustomModelData(definition.model());
-        this.applyModel(meta, id);
+        if (this.models) {
+            meta.setCustomModelData(definition.model());
+        }
         // 身份标签与 identity()/matches() 使用相同的 STRING 类型读取。
         meta.getPersistentDataContainer().set(this.idKey, PersistentDataType.STRING, id);
         this.foods.apply(id, meta);

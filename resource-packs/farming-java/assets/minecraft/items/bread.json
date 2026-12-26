@@ -23,6 +23,48 @@
           "type": "minecraft:model",
           "model": "minecraft:item/bread"
         }
+      },
+      {
+        "threshold": 20113,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/beef_sandwich"
+        }
+      },
+      {
+        "threshold": 20114,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/chicken_sandwich"
+        }
+      },
+      {
+        "threshold": 20115,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/fish_sandwich"
+        }
+      },
+      {
+        "threshold": 20116,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/bread"
+        }
+      },
+      {
+        "threshold": 20124,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/banana_bread"
+        }
+      },
+      {
+        "threshold": 20125,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/bread"
+        }
       }
     ],
     "fallback": {

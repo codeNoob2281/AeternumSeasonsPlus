@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20103,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/grape_cutting"
+        }
+      },
+      {
+        "threshold": 20104,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/glow_berries"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/glow_berries"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20127,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/herb_tea"
+        }
+      },
+      {
+        "threshold": 20128,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/grape_tea"
+        }
+      },
+      {
+        "threshold": 20129,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/grape_juice"
+        }
+      },
+      {
+        "threshold": 20130,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/apple_juice"
+        }
+      },
+      {
+        "threshold": 20131,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/banana_smoothie"
+        }
+      },
+      {
+        "threshold": 20132,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/herb_apple_infusion"
+        }
+      },
+      {
+        "threshold": 20133,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/potion",
+          "tints": [
+            {
+              "type": "minecraft:potion",
+              "default": -13083194
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/potion",
+      "tints": [
+        {
+          "type": "minecraft:potion",
+          "default": -13083194
+        }
+      ]
+    }
+  }
+}

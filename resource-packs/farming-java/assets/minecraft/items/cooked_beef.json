@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20126,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/meat_vegetable_skewer"
+        }
+      },
+      {
+        "threshold": 20127,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/cooked_beef"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/cooked_beef"
+    }
+  }
+}

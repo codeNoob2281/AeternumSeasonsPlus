@@ -6,8 +6,9 @@ farming:
     disabled: []
   # Crop appearance. These limits control visible models, not harvest yields.
   visuals:
-    # Requires the separate resource pack. Default disabled: uses the base items (no missing texture without the pack).
-    item_models: false
+    # Requires the separate resource pack. Default enabled: uses the pack models while it is loaded and falls back to the base items without it.
+    # Set false to always use the base items.
+    item_models: true
     # viewers_only limits models to watched chunks. Set separate limits per chunk and across the server.
     viewers_only: true
     displays_per_chunk: 32

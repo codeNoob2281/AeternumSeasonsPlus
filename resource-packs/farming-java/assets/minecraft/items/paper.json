@@ -1,0 +1,285 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20201,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/apple_0"
+        }
+      },
+      {
+        "threshold": 20202,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/apple_1"
+        }
+      },
+      {
+        "threshold": 20203,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/apple_2"
+        }
+      },
+      {
+        "threshold": 20204,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/apple_3"
+        }
+      },
+      {
+        "threshold": 20205,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/apple_4"
+        }
+      },
+      {
+        "threshold": 20206,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/apple_5"
+        }
+      },
+      {
+        "threshold": 20207,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/banana_0"
+        }
+      },
+      {
+        "threshold": 20208,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/banana_1"
+        }
+      },
+      {
+        "threshold": 20209,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/banana_2"
+        }
+      },
+      {
+        "threshold": 20210,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/banana_3"
+        }
+      },
+      {
+        "threshold": 20211,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/banana_4"
+        }
+      },
+      {
+        "threshold": 20212,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/banana_5"
+        }
+      },
+      {
+        "threshold": 20213,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/grape_0"
+        }
+      },
+      {
+        "threshold": 20214,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/grape_1"
+        }
+      },
+      {
+        "threshold": 20215,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/grape_2"
+        }
+      },
+      {
+        "threshold": 20216,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/grape_3"
+        }
+      },
+      {
+        "threshold": 20217,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/grape_4"
+        }
+      },
+      {
+        "threshold": 20218,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/grape_5"
+        }
+      },
+      {
+        "threshold": 20219,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/tomato_0"
+        }
+      },
+      {
+        "threshold": 20220,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/tomato_1"
+        }
+      },
+      {
+        "threshold": 20221,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/tomato_2"
+        }
+      },
+      {
+        "threshold": 20222,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/tomato_3"
+        }
+      },
+      {
+        "threshold": 20223,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/tomato_4"
+        }
+      },
+      {
+        "threshold": 20224,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/tomato_5"
+        }
+      },
+      {
+        "threshold": 20225,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/onion_0"
+        }
+      },
+      {
+        "threshold": 20226,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/onion_1"
+        }
+      },
+      {
+        "threshold": 20227,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/onion_2"
+        }
+      },
+      {
+        "threshold": 20228,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/onion_3"
+        }
+      },
+      {
+        "threshold": 20229,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/onion_4"
+        }
+      },
+      {
+        "threshold": 20230,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/rice_0"
+        }
+      },
+      {
+        "threshold": 20231,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/rice_1"
+        }
+      },
+      {
+        "threshold": 20232,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/rice_2"
+        }
+      },
+      {
+        "threshold": 20233,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/rice_3"
+        }
+      },
+      {
+        "threshold": 20234,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/rice_4"
+        }
+      },
+      {
+        "threshold": 20235,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/herbs_0"
+        }
+      },
+      {
+        "threshold": 20236,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/herbs_1"
+        }
+      },
+      {
+        "threshold": 20237,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/herbs_2"
+        }
+      },
+      {
+        "threshold": 20238,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/plants/herbs_3"
+        }
+      },
+      {
+        "threshold": 20239,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/paper"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/paper"
+    }
+  }
+}

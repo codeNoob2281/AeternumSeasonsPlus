@@ -190,7 +190,7 @@ final class FarmingSettings {
         }
 
         Visuals visuals = new Visuals(
-                root.contains("visuals.item_models") && bool(root, "visuals.item_models"),
+                !root.contains("visuals.item_models") || bool(root, "visuals.item_models"),
                 !root.contains("visuals.viewers_only") || bool(root, "visuals.viewers_only"),
                 root.contains("visuals.displays_per_chunk") ? number(root, "visuals.displays_per_chunk", 0, 1024) : 32,
                 root.contains("visuals.displays_total") ? number(root, "visuals.displays_total", 0, 100000) : 512);

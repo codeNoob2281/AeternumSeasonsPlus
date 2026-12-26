@@ -57,8 +57,11 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 **材质包必须与插件一起升级。** 物品模型依赖插件写入的 `CustomModelData`：
 
-- Java 现代物品定义：新农业物品用 `item_model = aeternumseasons:farming/<id>` 直连（CMD `20101–20132` 仍写
-  `custom_model_data` 供 Geyser/Bedrock 契约）；legacy 季节食物保留 `2301–2313` 的 `range_dispatch`；
+- Java 现代物品定义：新农业物品在 `assets/minecraft/items/<底材>.json` 用 `range_dispatch` 匹配
+  `custom_model_data` `20101–20132`，指向 `aeternumseasons:item/farming/<id>` 模型；`visuals.item_models`
+  开启（默认）时写入该 CMD，材质包未加载时回退原版底材，关闭时不写 CMD、只显示底材。之前的
+  `item_model = aeternumseasons:farming/<id>` 定义仍保留，兼容已创建的旧物品；legacy 季节食物保留
+  `2301–2313` 的 `range_dispatch`；
 - Bedrock `custom_mappings` 使用 `20101+` 段（含 `custom_model_data` 条目），并保留 2301–2313 的 `legacy` 条目；
 - 插件端 `LegacyFoodCatalog` 等类也写死了 CMD（如 `2301–2313`、旧作物显示棒 `990100+`）；
 - 四本指南书使用 `22001–22004`（见下）。
@@ -129,8 +132,9 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 - Bedrock：`custom_mappings/aeternumseasons-farming.json` 追加对应的 `legacy` 条目
   （`custom_model_data` 2301–2313），并补齐 `textures/items/aeternum_*.png` 与 `item_texture.json`；
 - 新增菜品贴图位于 `assets/aeternumseasons/textures/item/farming/`，由包内既有美术改名/调色得到；
-- 作物外观 `ItemDisplay` 使用 `item_model = aeternum:crop_display/<阶段>`，对应
-  `assets/aeternum/items/crop_display/*.json`，指向 `aeternumseasons:item/farming/plants/*` 模型。
+- 作物外观 `ItemDisplay` 的纸片使用 `custom_model_data` `20201–20238`（按物种分块），由
+  `assets/minecraft/items/paper.json` 的 `range_dispatch` 指向 `aeternumseasons:item/farming/plants/*`
+  模型；未加载材质包时回退原版纸片。
 
 ## 来源与版权
 

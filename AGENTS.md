@@ -11,18 +11,18 @@
 
 ## 构建与测试
 
-本机默认 `java` 为 Zulu 25.0.1，`~/.m2/settings.xml` 把本地仓库指向 `E:\mavenRes`，因此可离线构建。**不要**为这个项目切到 JDK 21 或更早版本。
+本机默认 `java` 为 Zulu 25.0.1，Maven 已配置本地离线依赖仓库，因此可离线构建。**不要**为这个项目切到 JDK 21 或更早版本。
 
 ```powershell
 mvn -o -q -DskipTests compile     # 日常编译检查（最快）
-mvn -o test                       # 单元测试（JUnit 5，5 个测试类）
+mvn -o test                       # 单元测试（JUnit 5，6 个测试类）
 mvn -o clean package              # 打包，产物 target/AeternumSeasons-<version>.jar
 ```
 
 - 依赖版本固定在 `pom.xml`，且全部是 `provided`：`paper-api 26.4.1.build.76-alpha`、`worldguard-bukkit 7.0.17`、`worldedit-bukkit 7.4.2`、`placeholderapi 2.11.7`、`custom-crops 3.6.40`。
 - WorldGuard / WorldEdit 暂不升级（新版未经兼容性验证），升级前先确认服务端行为。
 - CI（`.github/workflows/build.yml`）：push/PR 到 `master` 时用 Zulu JDK 25 构建并跑测试；push `v*-release` tag 才创建 GitHub Release（jar + 材质包）。版本降级检查只在 `master` push 时执行。
-- 单元测试在 `src/test/java`，目前覆盖季节指南布局、旧版作物迁移器、旧版兑换表、生物群系备份编解码、生物群系分区数据；改动相关逻辑时补测试并跑 `mvn -o test`。
+- 单元测试在 `src/test/java`，目前覆盖季节指南布局、旧版作物迁移器、旧版兑换表、生物群系备份编解码、生物群系分区数据、农业视觉配置；改动相关逻辑时补测试并跑 `mvn -o test`。
 
 ## 协作规则
 
@@ -97,7 +97,7 @@ dist/                            # 材质包生成物（gitignore）
 ## 常见坑
 
 - 语言/配置默认值只在数据目录缺失键时补全，**不会覆盖服务器已有值**；改了 jar 内 `lang/*.yml` 后，服务器 `plugins/AeternumSeasons/lang/*.yml` 仍是旧文案时需覆盖文件或删除后重启，再 `/season reload`。
-- `mvn -o` 离线构建可用；如果新增依赖，需先联网下载到 `E:\mavenRes`。
+- `mvn -o` 离线构建可用；如果新增依赖，需先下载到本地 Maven 仓库。
 - 改完 Java 后至少跑 `mvn -o -q -DskipTests compile`；改动农业/配置/语言相关逻辑时再跑 `mvn -o test`。
 - 不要在多个进程里并发 `mvn compile`（会争用 `target/`）。
 - 指南书、配方、菜单文案通过 `LanguageManager`/`LangAdapter` 按玩家语言渲染；需要玩家上下文时用 `LangAdapter.withViewer(player, ...)` 或带 `Player` 的重载。
