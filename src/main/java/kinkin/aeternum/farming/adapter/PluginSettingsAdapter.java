@@ -14,10 +14,25 @@ import java.util.stream.Collectors;
 public final class PluginSettingsAdapter {
     private final Set<String> disabledWorlds;
 
+    /**
+     * 创建世界开关适配器。
+     *
+     * @param disabledWorlds 禁用世界名列表；为 {@code null} 时视为空列表，否则统一转为小写并去重
+     */
     public PluginSettingsAdapter(List<String> disabledWorlds) {
-        this.disabledWorlds = disabledWorlds == null ? Set.of() : disabledWorlds.stream().map((name) -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
+        this.disabledWorlds = disabledWorlds == null
+                ? Set.of()
+                : disabledWorlds.stream()
+                        .map(name -> name.toLowerCase(Locale.ROOT))
+                        .collect(Collectors.toUnmodifiableSet());
     }
 
+    /**
+     * 判断世界是否允许季节效果。
+     *
+     * @param world 世界名；为 {@code null} 时返回 {@code false}
+     * @return 世界名非空且不在禁用名单中时为 {@code true}
+     */
     public boolean allows(String world) {
         return world != null && !this.disabledWorlds.contains(world.toLowerCase(Locale.ROOT));
     }

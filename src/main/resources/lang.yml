@@ -1,17 +1,7 @@
+# Shipped languages: English (en_US) and Simplified Chinese (zh_CN).
+# Only these two language files are maintained; other client locales fall back to en_US.
 enabled:
-  - en_US #English 🇺🇸
-  - es_ES #Español 🇪🇸
-  - es_MX #Español mx
-  - id_ID #Indonesian 🇮🇩
-  - it_IT #Italiano 🇮🇹
-  - fr_FR #Français 🇫🇷
-  - de_DE #Deutsch 🇩🇪
-  - pt_BR #Português (Brasil) 🇧🇷
-  - ru_RU #Русский 🇷🇺
-  - pl_PL #Polski 🇵🇱
-  - vi_VN #Tiếng Việt
-  - tr_TR #Türkçe
-  - zh_CN #Chinese
-  - zh_TW #Taiwán
-default: auto   # auto = usar idioma del cliente; si no está soportado, cae a en_US
-# auto = use client language; if not supported, falls to en_US
+  - en_US # English
+  - zh_CN # Simplified Chinese
+# auto = use the client language; unsupported locales fall back to en_US
+default: auto

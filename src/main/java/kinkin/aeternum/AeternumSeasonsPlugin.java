@@ -471,20 +471,10 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         YamlDefaults.merge(this, "lang.yml");
         YamlDefaults.merge(this, "survival.yml");
         YamlDefaults.merge(this, "visual.yml");
-        YamlDefaults.merge(this, "lang/en_US.yml");
-        YamlDefaults.merge(this, "lang/es_ES.yml");
-        YamlDefaults.merge(this, "lang/es_MX.yml");
-        YamlDefaults.merge(this, "lang/de_DE.yml");
-        YamlDefaults.merge(this, "lang/fr_FR.yml");
-        YamlDefaults.merge(this, "lang/id_ID.yml");
-        YamlDefaults.merge(this, "lang/it_IT.yml");
-        YamlDefaults.merge(this, "lang/pl_PL.yml");
-        YamlDefaults.merge(this, "lang/pt_BR.yml");
-        YamlDefaults.merge(this, "lang/ru_RU.yml");
-        YamlDefaults.merge(this, "lang/tr_TR.yml");
-        YamlDefaults.merge(this, "lang/vi_VN.yml");
-        YamlDefaults.merge(this, "lang/zh_CN.yml");
-        YamlDefaults.merge(this, "lang/zh_TW.yml");
+        for (String language : LanguageManager.SUPPORTED_LANGUAGES) {
+            YamlDefaults.merge(this, "lang/" + language + ".yml");
+        }
+
         this.cfg = new Configs(this);
         this.lang = new LanguageManager(this);
         this.lang.register();

@@ -1,65 +1,64 @@
-mode: "protocol"                    # Modo: protocol | particles_only
-debounce_ms: 3000                   # Tiempo de espera / Debounce time
-particles: # Partículas por estación / Seasonal particles
+mode: "protocol"                    # Mode: protocol | particles_only
+debounce_ms: 3000                   # Debounce time
+particles: # Seasonal particles
   winter: { enabled: false, density: 0.09, radius: 12 }
   autumn: { enabled: false, density: 0.06, radius: 12 }
   spring: { enabled: false, density: 0.04, radius: 10 }
   summer: { enabled: false, density: 0.03, radius: 10 }
 
 seasonal_weather:
-  enabled: true                     # Clima estacional / Seasonal weather
-  worlds: [ "world" ]                 # Mundos activos / Active worlds
-  rainy_days_per_season: 9          # Días lluvia base / Base rainy days
-  rainy_days: # Días lluvia/estación / Rain per season
+  enabled: true                     # Seasonal weather
+  worlds: [ "world" ]                 # Active worlds
+  rainy_days_per_season: 9          # Base rainy days
+  rainy_days: # Rainy days per season
     SPRING: 12
     SUMMER: 5
     AUTUMN: 4
     WINTER: 8
-  thunder_chance: 0.20              # Prob. tormenta / Thunder chance
+  thunder_chance: 0.20              # Thunder chance
   storm_duration_ticks:
     min: 6000
     max: 18000
   clear_duration_ticks:
     min: 6000
     max: 24000
-  reseed_each_season: true          # Re-calcular cada estación / Reseed season
-  respect_manual_commands: true     # Respetar comandos / Respect commands
+  reseed_each_season: true          # Reseed each season
+  respect_manual_commands: true     # Respect manual commands
   villager_work_window:
-    enabled: true                   # Garantiza clima despejado durante el horario laboral
+    enabled: true                   # Keeps the weather clear during villager work hours
     start_tick: 2000
-    end_tick: 9000                  # La lluvia programada se reanuda después
+    end_tick: 9000                  # Scheduled rain resumes afterward
 
 real_snow:
-  enabled: true                     # Nieve real / Real snow
-  worldguard_respect_regions: true  # Respetar WG / Respect WorldGuard
-  tick_period_ticks: 10             # Periodo de ticks / Tick period
-  max_columns_per_tick: 8           # Columnas por tick / Columns per tick
-  radius_blocks: 14                 # Radio de nieve / Snow radius
+  enabled: true                     # Real snow
+  worldguard_respect_regions: true  # Respect WorldGuard regions
+  tick_period_ticks: 10             # Tick period
+  max_columns_per_tick: 8           # Columns per tick
+  radius_blocks: 14                 # Snow radius
   place_chance: 0.45
-  add_layer_chance: 0.50            # Añade capas a la nieve | Add layers to the snow
-  freeze_water: true                # Congelar agua / Freeze water
+  add_layer_chance: 0.50            # Add layers to the snow
+  freeze_water: true                # Freeze water
   startup_melt:
-    enabled: true                   # Derretir al inicio / Startup melt
-    chunks_per_tick: 2              # Chunks por tick / Chunks per tick
+    enabled: true                   # Startup melt
+    chunks_per_tick: 2              # Chunks per tick
   storm_boost:
-    enabled: true                    # Mejora en tormenta / Storm boost
-    budget_multiplier: 1.10          # Mult. presupuesto / Budget multiplier
-    place_multiplier: 1.05           # Mult. colocación / Place multiplier
-    layer_multiplier: 1.05           # Mult. capas / Layer multiplier
-    radius_bonus_blocks: 1           # Radio extra / Radius bonus
+    enabled: true                    # Storm boost
+    budget_multiplier: 1.10          # Budget multiplier
+    place_multiplier: 1.05           # Placement multiplier
+    layer_multiplier: 1.05           # Layer multiplier
+    radius_bonus_blocks: 1           # Radius bonus
   melt:
-    enabled: true                   # Derretir nieve / Snow melt
-    tick_period_ticks: 0            # Periodo derretido / Melt tick period
-    budget_blocks_per_tick: 200     # Bloques por tick / Blocks per tick
-    also_ice: true                  # Derretir hielo / Also melt ice
-    respect_naturally_snowy_biomes: true # true = respeta biomas fríos/nevados, false = derrite todo
-    ## true = respects cold/snowy biomes, false = melts everything
+    enabled: true                   # Snow melt
+    tick_period_ticks: 0            # Melt tick period
+    budget_blocks_per_tick: 200     # Blocks per tick
+    also_ice: true                  # Also melt ice
+    respect_naturally_snowy_biomes: true # true = respects cold/snowy biomes, false = melts everything
   canopy:
-    enabled: true                   # Nieve en hojas / Canopy snow
-    attempts_per_tick: 10           # Intentos por tick / Attempts per tick
-    radius_blocks: 14               # Radio / Radius
-    max_leaf_scan_height: 6         # Altura escaneo / Scan height
-    only_in_cold_biomes: true       # Solo biomas fríos / Cold biomes only
+    enabled: true                   # Canopy snow
+    attempts_per_tick: 10           # Attempts per tick
+    radius_blocks: 14               # Radius
+    max_leaf_scan_height: 6         # Scan height
+    only_in_cold_biomes: true       # Cold biomes only
 
 biome_spoof:
   enabled: true
@@ -70,19 +69,19 @@ biome_spoof:
   restore_budget_chunks_per_tick: 6
   revert_on_non_winter: true
 
-  # Actualiza únicamente los biomas mediante el paquete vanilla ligero.
-  # El fallback de chunks completos conserva compatibilidad si el paquete no está disponible.
+  # Updates only biomes through the lightweight vanilla packet.
+  # The full-chunk fallback preserves compatibility if the packet is unavailable.
   client_refresh:
-    use_biome_packets: true           # No reenvía bloques, luz ni entidades del chunk
-    interval_ticks: 1                 # Una tanda visual cada tick
-    chunks_per_interval: 12           # Biomas por tanda; permite ver el horizonte rápidamente
-    full_chunk_fallback_chunks_per_interval: 2 # Solo se usa si falla el paquete ligero
-    extra_nudge: false               # Compatibilidad antigua; puede causar trabajo visual adicional
+    use_biome_packets: true           # Does not resend chunk blocks, light, or entities
+    interval_ticks: 1                 # One visual batch per tick
+    chunks_per_interval: 12           # Biomes per batch; lets the horizon update quickly
+    full_chunk_fallback_chunks_per_interval: 2 # Used only if the lightweight packet fails
+    extra_nudge: false               # Legacy compatibility; may cause extra visual work
 
   disk_backup:
     enabled: true
-    storage: "PACKED"                 # PACKED = un .asb por mundo; LEGACY_FILES = un .bin por chunk
-    migrate_legacy_files: true        # Convierte los .bin existentes de forma segura en segundo plano
+    storage: "PACKED"                 # PACKED = one .asb per world; LEGACY_FILES = one .bin per chunk
+    migrate_legacy_files: true        # Safely converts existing .bin files in the background
 
   spawn_guard:
     enabled: true
@@ -92,8 +91,8 @@ biome_spoof:
   seasons:
     SPRING: "JUNGLE"
     SUMMER: "PLAINS"
-    # AUTO: SAVANNA_PLATEAU en 1.21/26.2, DAPPLED_FOREST en 26.3+
-    # También acepta un bioma manual, por ejemplo "SAVANNA_PLATEAU".
+    # AUTO: SAVANNA_PLATEAU on 1.21/26.2, DAPPLED_FOREST on 26.3+
+    # Also accepts a manual biome, for example "SAVANNA_PLATEAU".
     AUTUMN: "AUTO"
     WINTER: "SNOWY_PLAINS"
 
@@ -131,8 +130,7 @@ biome_spoof:
   #    - SAVANNA
   #    - SAVANNA_PLATEDU
 
-  # Estos biomas conservan su bioma real en el servidor para no romper
-  # fauna exclusiva, variantes ni zonas naturalmente seguras.
+  # These biomes keep their real server biome so exclusive fauna, variants, and naturally safe areas are not broken.
   protected_ecology:
     enabled: true
     biomes:
@@ -162,35 +160,35 @@ biome_spoof:
       - DEEP_FROZEN_OCEAN
 
 autumn_soil:
-  # Hojas de abedul/abeto: copas completas cerca de jugadores, transición días 1-3.
-  # 1.21-26.2: acacia; 26.3 con Dappled: rojo/naranja/amarillo por copa.
-  # El bioma/terreno lo gestiona biome_spoof, no este pintor de hojas.
-  enabled: true                     # Follaje otoñal / Autumn foliage
-  attempts_per_tick: 4              # Intentos por tick / Attempts per tick
-  chance_per_column: 1.0            # Prob. por columna / Column chance
-  radius_chunks: 4                  # Radio chunks / Radius chunks
-  dappled_radius_chunks: 6          # Radio 26.3; mismo presupuesto por ciclo
-  leaf_chance_per_block: 1.0        # Prob. en hojas / Leaf chance
+  # Birch/spruce leaves: full canopies near players, transition on days 1-3.
+  # 1.21-26.2: acacia; 26.3 with Dappled: red/orange/yellow per canopy.
+  # The biome/terrain is managed by biome_spoof, not by this leaf painter.
+  enabled: true                     # Autumn foliage
+  attempts_per_tick: 4              # Attempts per tick
+  chance_per_column: 1.0            # Chance per column
+  radius_chunks: 4                  # Radius in chunks
+  dappled_radius_chunks: 6          # Radius on 26.3; same budget per cycle
+  leaf_chance_per_block: 1.0        # Chance per leaf block
 
 migration:
-  enabled: true                     # Migración animal / Animal migration
-  tick_period: 200                  # Periodo (10s) / Tick period
-  animals_per_tick: 40              # Animales por tick / Animals per tick
-  search_radius_blocks: 160         # Radio búsqueda / Search radius
-  particles: true                   # Partículas / Particles
-  spawn: # Mejora de spawn / Spawn boost
+  enabled: true                     # Animal migration
+  tick_period: 200                  # Tick period (10s)
+  animals_per_tick: 40              # Animals per tick
+  search_radius_blocks: 160         # Search radius
+  particles: true                   # Particles
+  spawn: # Spawn boost
     spring_boost_chance: 0.25
     summer_boost_chance: 0.25
     autumn_boost_chance: 0.20
     winter_boost_chance: 0.18
   soft_despawn:
-    warm_in_winter_chance: 0.25     # Despawn cálidos invierno / Warm in winter
+    warm_in_winter_chance: 0.25     # Chance for warm-climate animals to despawn in winter
   winter_cleanup:
-    enabled: false                   # Limpieza invierno / Winter cleanup
-    days: 3                         # Días de limpieza / Cleanup days
-    base_radius_blocks: 64          # Radio base / Base radius
-    radius_step_blocks: 64          # Paso de radio / Radius step
-    max_per_tick: 40                # Máx por tick / Max per tick
+    enabled: false                   # Winter cleanup
+    days: 3                         # Cleanup days
+    base_radius_blocks: 64          # Base radius
+    radius_step_blocks: 64          # Radius step
+    max_per_tick: 40                # Max per tick
   compensation:
     radius_blocks: 48
     min_fauna: 8
@@ -222,8 +220,8 @@ seasonal_flora:
       restore_seasons: [ SPRING, SUMMER ]
       restore_chance: 0.01
       restore_tries_per_chunk: 2
-      min_distance_blocks: 5   # ✅ NUEVO / NEW
-      max_per_chunk: 2         # ✅ NUEVO / NEW
+      min_distance_blocks: 5   # New
+      max_per_chunk: 2         # New
       biomes: [ JUNGLE, PLAINS, WINDSWEPT_SAVANNA ]
       min_light: 0
       max_light: 15
@@ -242,8 +240,8 @@ seasonal_flora:
       restore_seasons: [ AUTUMN ]
       restore_chance: 0.05
       restore_tries_per_chunk: 2
-      min_distance_blocks: 4   # ✅ NUEVO / NEW
-      max_per_chunk: 3         # ✅ NUEVO / NEW
+      min_distance_blocks: 4   # New
+      max_per_chunk: 3         # New
       biomes: [ WINDSWEPT_SAVANNA, SNOWY_PLAINS ]
       max_light: 12
       require_solid_ground: true
@@ -261,8 +259,8 @@ seasonal_flora:
       restore_seasons: [ SPRING, SUMMER ]
       restore_chance: 0.06
       restore_tries_per_chunk: 2
-      min_distance_blocks: 5   # ✅ NUEVO / NEW
-      max_per_chunk: 6         # ✅ NUEVO / NEW
+      min_distance_blocks: 5   # New
+      max_per_chunk: 6         # New
       biomes: [ JUNGLE, PLAINS ]
       min_light: 0
       max_light: 15
@@ -283,8 +281,8 @@ seasonal_flora:
       restore_seasons: [ SPRING ]
       restore_chance: 0.06
       restore_tries_per_chunk: 2
-      min_distance_blocks: 6   # ✅ NUEVO / NEW
-      max_per_chunk: 3         # ✅ NUEVO / NEW
+      min_distance_blocks: 6   # New
+      max_per_chunk: 3         # New
       biomes: [ PLAINS, JUNGLE ]
       min_light: 0
       max_light: 15
@@ -304,8 +302,8 @@ seasonal_flora:
       restore_seasons: [ SUMMER ]
       restore_chance: 0.01
       restore_tries_per_chunk: 2
-      min_distance_blocks: 6   # ✅ NUEVO / NEW
-      max_per_chunk: 2         # ✅ NUEVO / NEW
+      min_distance_blocks: 6   # New
+      max_per_chunk: 2         # New
       biomes: [ JUNGLE ]
       min_light: 0
       max_light: 15
@@ -323,8 +321,8 @@ seasonal_flora:
       restore_seasons: [ SPRING ]
       restore_chance: 0.03
       restore_tries_per_chunk: 4
-      min_distance_blocks: 4   # ✅ NUEVO / NEW
-      max_per_chunk: 4         # ✅ NUEVO / NEW
+      min_distance_blocks: 4   # New
+      max_per_chunk: 4         # New
       biomes: [ JUNGLE, PLAINS ]
       min_light: 0
       max_light: 15
@@ -335,20 +333,20 @@ seasonal_flora:
 
 villager_type_overrides:
   enabled: true
-  worlds: [ "world" ]                 # Mundos / Worlds
+  worlds: [ "world" ]                 # Worlds
   allowed_types: [ PLAINS, DESERT, SAVANNA, TAIGA, SNOW, SWAMP, JUNGLE ]
   appearance:
-    enabled: true                   # Sólo apariencia regional; no cambia trades ni profesión
+    enabled: true                   # Regional appearance only; does not change trades or profession
     override_chance: 1.0
   profession_rotation:
-    enabled: false                  # Opt-in: puede convertir aldeanos sin trades en nitwits
+    enabled: false                  # Opt-in: may convert villagers without trades into nitwits
     update_period_days: 5
     lazy_ratio: 0.25
     max_lazy_per_area: 2
     show_lazy_tag: true
 
 illusioner_spawning:
-  enabled: false                    # Spawn de Ilusionistas / Illusioner spawn
-  mansion_replacement_chance: 0.35  # Reemplazo mansión / Mansion replacement
-  village_spawn_chance: 0.03        # Spawn en aldea / Village spawn
-  village_check_radius: 32          # Radio aldea / Village check radius
+  enabled: false                    # Illusioner spawn
+  mansion_replacement_chance: 0.35  # Mansion replacement chance
+  village_spawn_chance: 0.03        # Village spawn chance
+  village_check_radius: 32          # Village check radius

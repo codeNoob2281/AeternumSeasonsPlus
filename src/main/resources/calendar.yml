@@ -1,19 +1,19 @@
 # ==============================================================
-# CALENDAR CHANNELS / CANALES DE CALENDARIO
+# CALENDAR CHANNELS
 # ==============================================================
 
 calendar:
   channels:
 
     OVERWORLD:
-      enabled: true                                            # Activar canal / Enable channel
-      worlds: # Mundos vinculados / Linked worlds
+      enabled: true                                            # Enable channel
+      worlds: # Linked worlds
         - world
         - world_nether_lobby
       mode: SEASONS                                            # SEASONS | MONTHS
-      days_per_season: 28                                      # Días por estación / Days per season
+      days_per_season: 28                                      # Days per season
 
-      days_per_season_by_season: # Duración específica / Specific duration
+      days_per_season_by_season: # Specific duration
         SPRING: 28
         SUMMER: 28
         AUTUMN: 28
@@ -29,16 +29,14 @@ calendar:
         max_catchup_days: 2
 
       months:
-        enabled: true                                          # Activar meses / Enable months
+        enabled: true                                          # Enable months
 
-        # IMPORTANTE: Los nombres en 'order' deben existir en 'definitions' abajo.
         # IMPORTANT: Names in 'order' must exist in 'definitions' below.
 
         order: [ JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST,
                  SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER ]
 
-        # Para añadir un mes: Invéntate un ID (ej. JANUARY), añádelo a 'order' y crea su definición.
-        # To add a month: Create an ID (ex: JANUARY), add it to 'order' and create its definition.
+        # To add a month: Make up an ID (e.g. JANUARY), add it to 'order' and create its definition.
 
         definitions:
           JANUARY:
@@ -115,8 +113,8 @@ calendar:
             night_minutes: 16
 
     NETHER:
-      enabled: true                                            # Activar canal / Enable channel
-      worlds: # Mundos / Worlds
+      enabled: true                                            # Enable channel
+      worlds: # Worlds
         - aeternum_heat
       mode: MONTHS                                             # SEASONS | MONTHS
 

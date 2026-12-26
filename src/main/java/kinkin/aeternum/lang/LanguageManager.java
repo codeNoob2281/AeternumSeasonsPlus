@@ -21,13 +21,22 @@ import java.util.*;
  * （{@code lang/<code>.yml}）。根据玩家客户端区域设置（locale）选择最合适的语言，
  * 并在缺失翻译时回退到 en_US 或返回键名本身。</p>
  *
+ * <p>仅维护两种内置语言：英文（en_US）与简体中文（zh_CN），见 {@link #SUPPORTED_LANGUAGES}。
+ * 旧版本 {@code lang.yml} 中可能仍列出已下线的语言代码，加载时会自动忽略它们，
+ * 因此升级后无需手动清理服务端数据目录。</p>
+ *
  * <p>同时以 {@link Listener} 形式监听玩家加入与语言变更事件（当前为空实现），
  * 并提供带占位符替换的格式化翻译方法。</p>
  */
 public final class LanguageManager implements Listener {
+    /**
+     * 插件内置并维护的语言代码。语言文件只随 jar 发布这两种，其余客户端语言回退到英文。
+     */
+    public static final List<String> SUPPORTED_LANGUAGES = List.of("en_US", "zh_CN");
+
     private final AeternumSeasonsPlugin plugin;
     /**
-     * 已启用的语言代码（按配置顺序去重）。
+     * 已启用且受支持的语言代码（按配置顺序去重）。
      */
     private final Set<String> enabled = new LinkedHashSet();
     /**
@@ -54,6 +63,7 @@ public final class LanguageManager implements Listener {
 
     /**
      * 读取 lang.yml 中的启用语言列表与默认语言，并加载全部语言包（确保 en_US 始终存在）。
+     * 不在 {@link #SUPPORTED_LANGUAGES} 内的代码（旧配置残留）会被跳过。
      */
     private void loadIndex() {
         File idx = new File(this.plugin.getDataFolder(), "lang.yml");
@@ -63,7 +73,12 @@ public final class LanguageManager implements Listener {
 
         FileConfiguration y = YamlConfiguration.loadConfiguration(idx);
         this.enabled.clear();
-        this.enabled.addAll(y.getStringList("enabled"));
+        for (String code : y.getStringList("enabled")) {
+            if (SUPPORTED_LANGUAGES.contains(code)) {
+                this.enabled.add(code);
+            }
+        }
+
         this.def = y.getString("default", "auto");
         this.bundles.clear();
 

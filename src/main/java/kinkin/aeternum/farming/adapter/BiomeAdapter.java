@@ -11,6 +11,11 @@ import org.bukkit.block.Block;
 public final class BiomeAdapter {
     private final BiomeSpoofAdapter biomeSpoof;
 
+    /**
+     * 创建原始群系查询适配器。
+     *
+     * @param biomeSpoof 上游群系伪装适配器；为 {@code null} 时只读取 Bukkit 当前群系
+     */
     public BiomeAdapter(BiomeSpoofAdapter biomeSpoof) {
         this.biomeSpoof = biomeSpoof;
     }
@@ -25,7 +30,9 @@ public final class BiomeAdapter {
         int x = block.getX();
         int y = block.getY();
         int z = block.getZ();
-        Biome biome = this.biomeSpoof == null ? null : this.biomeSpoof.getOriginalBiomeApproxOrNull(world, x, y, z);
+        Biome biome = this.biomeSpoof == null
+                ? null
+                : this.biomeSpoof.getOriginalBiomeApproxOrNull(world, x, y, z);
         if (biome == null) {
             biome = world.getBiome(x, y, z);
         }

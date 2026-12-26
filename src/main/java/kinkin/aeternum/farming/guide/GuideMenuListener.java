@@ -16,7 +16,9 @@ import org.bukkit.plugin.Plugin;
  * {@link GuideMenu} 的点击/拖拽守卫与动作分发。
  *
  * <p>对应上游 {@code guide.SeasonGuide#click/#drag} 的 GuideMenu 部分：玩家点击 GuideMenu
- * 时取消原版拿取行为，并执行该槽位登记的 {@link Runnable}（例如打开作物合成表）。</p>
+ * 时取消原版拿取行为，并执行该槽位登记的 {@link Runnable}（例如打开作物合成表）。
+ * 动作不会在事件线程内直接执行，而是调度到玩家位置所在区域，并在执行前再次确认玩家在线且
+ * 仍打开同一个菜单；任何对 GuideMenu 的拖拽都会被取消。</p>
  */
 public final class GuideMenuListener implements Listener {
     private final Plugin plugin;
@@ -30,21 +32,23 @@ public final class GuideMenuListener implements Listener {
     )
     public void onClick(InventoryClickEvent event) {
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (holder instanceof GuideMenu menu) {
-            event.setCancelled(true);
-            HumanEntity who = event.getWhoClicked();
-            if (who instanceof Player player && (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT)) {
-                Runnable action = menu.action(event.getRawSlot());
-                if (action == null) {
-                    return;
-                }
+        if (!(holder instanceof GuideMenu menu)) {
+            return;
+        }
 
-                PlatformScheduler.executeAtLocation(this.plugin, player.getLocation(), () -> {
-                    if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == menu) {
-                        action.run();
-                    }
-                });
+        event.setCancelled(true);
+        HumanEntity who = event.getWhoClicked();
+        if (who instanceof Player player && (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT)) {
+            Runnable action = menu.action(event.getRawSlot());
+            if (action == null) {
+                return;
             }
+
+            PlatformScheduler.executeAtLocation(this.plugin, player.getLocation(), () -> {
+                if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == menu) {
+                    action.run();
+                }
+            });
         }
     }
 

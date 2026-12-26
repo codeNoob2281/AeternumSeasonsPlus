@@ -4,10 +4,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Stream;
 import kinkin.aeternum.farming.adapter.LangAdapter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -21,140 +19,160 @@ import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 
+/**
+ * 农业自定义合成配方的注册与注销服务。
+ *
+ * <p>遍历 {@link FarmingRecipeCatalog} 中启用的配方，用 {@link FarmingItemRegistry} 创建产物与原料物品，
+ * 并按运行环境注册为有序（{@link ShapedRecipe}）或无序（{@link ShapelessRecipe}）配方。
+ * 自定义原料使用 {@link RecipeChoice.ExactChoice}，其候选列表必须覆盖所有受支持语言下生成的物品变体
+ * （本地化显示名属于物品元数据，会参与精确匹配），否则使用本地化名称物品的玩家无法合成。
+ * 注册成功的配方键记录在 {@link #registered} 中，供 {@link FarmingGuide} 查询，并在 {@link #stop()} 时统一注销。</p>
+ */
 final class FarmingRecipeService {
-   private final Plugin plugin;
-   private final LangAdapter lang;
-   private final FarmingItemRegistry items;
-   private final Map<String, FarmingRecipeCatalog.Recipe> recipes;
-   private final Set<NamespacedKey> registered = ConcurrentHashMap.newKeySet();
+    private final Plugin plugin;
+    private final LangAdapter lang;
+    private final FarmingItemRegistry items;
+    private final Map<String, FarmingRecipeCatalog.Recipe> recipes;
+    private final Set<NamespacedKey> registered = ConcurrentHashMap.newKeySet();
 
-   FarmingRecipeService(Plugin plugin, LangAdapter lang, FarmingItemRegistry items, Map<String, FarmingRecipeCatalog.Recipe> recipes) {
-      this.plugin = plugin;
-      this.lang = lang;
-      this.items = items;
-      this.recipes = recipes;
-   }
+    FarmingRecipeService(Plugin plugin, LangAdapter lang, FarmingItemRegistry items, Map<String, FarmingRecipeCatalog.Recipe> recipes) {
+        this.plugin = plugin;
+        this.lang = lang;
+        this.items = items;
+        this.recipes = recipes;
+    }
 
-   boolean registered(String id) {
-      return this.registered.contains(new NamespacedKey(this.plugin, "farming_food_" + id));
-   }
+    boolean registered(String id) {
+        return this.registered.contains(new NamespacedKey(this.plugin, "farming_food_" + id));
+    }
 
-   void start() {
-      List<LangAdapter> languages = this.recipeLanguages();
+    void start() {
+        List<LangAdapter> languages = this.recipeLanguages();
 
-      for(FarmingRecipeCatalog.Recipe definition : this.recipes.values()) {
-         if (definition.enabled()) {
+        for (FarmingRecipeCatalog.Recipe definition : this.recipes.values()) {
+            if (!definition.enabled()) {
+                continue;
+            }
+
             if (definition.amount() > this.items.maximumStack(definition.result())) {
-               throw new IllegalArgumentException("error.farming:recipes." + definition.id() + ".amount");
+                throw new IllegalArgumentException("error.farming:recipes." + definition.id() + ".amount");
             }
 
             NamespacedKey key = new NamespacedKey(this.plugin, "farming_food_" + definition.id());
-            ArrayList<RecipeChoice> ingredients = new ArrayList();
+            List<RecipeChoice> ingredients = new ArrayList<>();
             ItemStack result = this.items.create(definition.result(), definition.amount());
             this.localizeResultName(result, definition.result());
 
-            for(FarmingRecipeCatalog.Ingredient ingredient : definition.ingredients()) {
-               if (ingredient.farming()) {
-                  List<ItemStack> choices = new ArrayList();
-                  choices.add(this.items.create(ingredient.farmingId(), 1));
+            for (FarmingRecipeCatalog.Ingredient ingredient : definition.ingredients()) {
+                if (ingredient.farming()) {
+                    List<ItemStack> choices = new ArrayList<>();
+                    choices.add(this.items.create(ingredient.farmingId(), 1));
 
-                  for(LangAdapter language : languages) {
-                     if (language.has(this.items.nameKey(ingredient.farmingId()))) {
-                        ItemStack candidate = this.items.create(ingredient.farmingId(), 1, language);
-                        Stream<ItemStack> var10000 = choices.stream();
-                        Objects.requireNonNull(candidate);
-                        if (var10000.noneMatch(candidate::isSimilar)) {
-                           choices.add(candidate);
+                    for (LangAdapter language : languages) {
+                        if (!language.has(this.items.nameKey(ingredient.farmingId()))) {
+                            continue;
                         }
-                     }
-                  }
+                        ItemStack candidate = this.items.create(ingredient.farmingId(), 1, language);
+                        if (choices.stream().noneMatch(candidate::isSimilar)) {
+                            choices.add(candidate);
+                        }
+                    }
 
-                  ingredients.add(new RecipeChoice.ExactChoice(choices));
-               } else {
-                  ingredients.add(new RecipeChoice.ExactChoice(new ItemStack(ingredient.vanilla())));
-               }
+                    ingredients.add(new RecipeChoice.ExactChoice(choices));
+                } else {
+                    ingredients.add(new RecipeChoice.ExactChoice(new ItemStack(ingredient.vanilla())));
+                }
             }
 
             Recipe recipe;
             if (!definition.square() && !ordered()) {
-               ShapelessRecipe shapeless = new ShapelessRecipe(key, result);
-               Objects.requireNonNull(shapeless);
-               ingredients.forEach(shapeless::addIngredient);
-               recipe = shapeless;
+                ShapelessRecipe shapeless = new ShapelessRecipe(key, result);
+                ingredients.forEach(shapeless::addIngredient);
+                recipe = shapeless;
             } else {
-               ShapedRecipe shaped = new ShapedRecipe(key, result);
-               int width = definition.square() ? 2 : Math.min(3, ingredients.size());
-               String[] rows = new String[(ingredients.size() + width - 1) / width];
-               String pattern = "ABCDEFGHI".substring(0, ingredients.size()) + "  ";
+                ShapedRecipe shaped = new ShapedRecipe(key, result);
+                int width = definition.square() ? 2 : Math.min(3, ingredients.size());
+                String[] rows = new String[(ingredients.size() + width - 1) / width];
+                String pattern = "ABCDEFGHI".substring(0, ingredients.size()) + "  ";
 
-               for(int i = 0; i < rows.length; ++i) {
-                  rows[i] = pattern.substring(i * width, i * width + width);
-               }
+                for (int i = 0; i < rows.length; i++) {
+                    rows[i] = pattern.substring(i * width, i * width + width);
+                }
 
-               shaped.shape(rows);
+                shaped.shape(rows);
 
-               for(int i = 0; i < ingredients.size(); ++i) {
-                  shaped.setIngredient((char)(65 + i), (RecipeChoice)ingredients.get(i));
-               }
+                for (int i = 0; i < ingredients.size(); i++) {
+                    shaped.setIngredient((char) (65 + i), ingredients.get(i));
+                }
 
-               recipe = shaped;
+                recipe = shaped;
             }
 
             if (Bukkit.addRecipe(recipe)) {
-               this.registered.add(key);
+                this.registered.add(key);
             } else {
-               this.plugin.getLogger().warning(this.lang.text("farming.log.recipe_conflict", Map.of("recipe", definition.id())));
+                this.plugin.getLogger().warning(this.lang.text("farming.log.recipe_conflict", Map.of("recipe", definition.id())));
             }
-         }
-      }
+        }
+    }
 
-   }
+    /**
+     * 检测服务端是否提供 Folia 的 {@code GlobalRegionScheduler}：存在时允许无序配方（返回 {@code false}），
+     * 否则一律按有序配方注册（返回 {@code true}）。只捕获 {@link ClassNotFoundException}，保持原有探测语义。
+     */
+    static boolean ordered() {
+        try {
+            Class.forName("io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler");
+            return false;
+        } catch (ClassNotFoundException ignored) {
+            return true;
+        }
+    }
 
-   static boolean ordered() {
-      try {
-         Class.forName("io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler");
-         return false;
-      } catch (ClassNotFoundException var1) {
-         return true;
-      }
-   }
+    /**
+     * 原版配方书/合成表里的产物名来自注册时固定的 ItemStack，不能走逐玩家 tr()；
+     * 改用 TranslatableComponent（对应的键在 farming 资源包 lang 文件里提供 zh_cn/en_us 两种译文），
+     * 由客户端按自身语言渲染，并显式关闭默认斜体。
+     */
+    private void localizeResultName(ItemStack result, String id) {
+        ItemMeta meta = result.getItemMeta();
+        if (meta != null) {
+            String nameKey = this.items.nameKey(id);
+            meta.displayName(Component.translatable(nameKey).fallback(this.lang.text(nameKey)).decoration(TextDecoration.ITALIC, false));
+            result.setItemMeta(meta);
+        }
+    }
 
-   /**
-    * 原版配方书/合成表里的产物名来自注册时固定的 ItemStack，不能走逐玩家 tr()；
-    * 改用 TranslatableComponent（对应的键在 farming 资源包 lang 文件里提供 zh_cn/en_us 两种译文），
-    * 由客户端按自身语言渲染，并显式关闭默认斜体。
-    */
-   private void localizeResultName(ItemStack result, String id) {
-      ItemMeta meta = result.getItemMeta();
-      if (meta != null) {
-         String nameKey = this.items.nameKey(id);
-         meta.displayName(Component.translatable(nameKey).fallback(this.lang.text(nameKey)).decoration(TextDecoration.ITALIC, false));
-         result.setItemMeta(meta);
-      }
-   }
+    void stop() {
+        for (NamespacedKey key : this.registered) {
+            Bukkit.removeRecipe(key);
+        }
 
-   void stop() {
-      for(NamespacedKey key : this.registered) {
-         Bukkit.removeRecipe(key);
-      }
+        this.registered.clear();
+    }
 
-      this.registered.clear();
-   }
+    /**
+     * 加载配方需要覆盖的语言文件。
+     *
+     * <p>{@link RecipeChoice.ExactChoice} 按完整物品元数据（含本地化显示名）匹配，因此候选列表必须覆盖
+     * 所有受支持语言（en_US、zh_CN）生成的物品变体；否则其它语言的玩家手持本地化名称的物品将无法匹配配方。
+     * 语言文件缺失或解析失败时只跳过该语言并记录警告，不阻止其它语言参与匹配。</p>
+     */
+    private List<LangAdapter> recipeLanguages() {
+        List<LangAdapter> languages = new ArrayList<>();
 
-   private List<LangAdapter> recipeLanguages() {
-      List<LangAdapter> out = new ArrayList<>();
-
-      for(String locale : List.of("en_US", "es_MX")) {
-         File file = new File(this.plugin.getDataFolder(), "lang/" + locale + ".yml");
-         if (file.isFile()) {
+        for (String locale : List.of("en_US", "zh_CN")) {
+            File file = new File(this.plugin.getDataFolder(), "lang/" + locale + ".yml");
+            if (!file.isFile()) {
+                continue;
+            }
             try {
-               out.add(new LangAdapter(file));
+                languages.add(new LangAdapter(file));
             } catch (Exception error) {
-               this.plugin.getLogger().warning(this.lang.text("farming.log.language_unavailable", Map.of("language", locale, "reason", String.valueOf(error.getMessage()))));
+                this.plugin.getLogger().warning(this.lang.text("farming.log.language_unavailable", Map.of("language", locale, "reason", String.valueOf(error.getMessage()))));
             }
-         }
-      }
+        }
 
-      return out;
-   }
+        return languages;
+    }
 }

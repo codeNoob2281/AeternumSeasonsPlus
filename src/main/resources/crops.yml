@@ -1,59 +1,45 @@
-# ES: Reglas para cultivos normales. Las especies personalizadas se ajustan en farming.yml.
-# EN: Rules for vanilla crops. Configure custom species in farming.yml.
+# Rules for vanilla crops. Configure custom species in farming.yml.
 seasonal_crops:
-  enabled: true                     # Cultivos estacionales / Seasonal crops
-  # EN: An in-season rain bonus of 1.0 doubles a growth attempt.
-  rain_growth_bonus: 1.0            # +1.0 duplica un intento de crecimiento bajo lluvia y en temporada
-  # EN: Outdoor growth chance outside the growing season. 0.10 means 10%.
-  off_season_growth_chance: 0.10    # Probabilidad de crecimiento exterior fuera de temporada
-  # EN: Chance that bone meal works outside the growing season.
-  bone_meal_off_season_chance: 0.15 # Eficiencia del polvo de hueso fuera de temporada
-  # EN: Growth rate underground when light is sufficient.
-  underground_slow_multiplier: 0.80 # Velocidad de cultivos subterráneos con luz suficiente
-  # EN: Low light slows growth without invalidating a greenhouse.
-  low_light_multiplier: 0.70        # La luz baja reduce la velocidad, pero no invalida un invernadero
-  # EN: Default light level for crops without their own requirement.
-  required_light: 4                 # Luz base si un cultivo no define su propio valor
+  enabled: true                     # Seasonal crops
+  rain_growth_bonus: 1.0            # An in-season rain bonus of 1.0 doubles a growth attempt.
+  off_season_growth_chance: 0.10    # Outdoor growth chance outside the growing season. 0.10 means 10%.
+  bone_meal_off_season_chance: 0.15 # Chance that bone meal works outside the growing season.
+  underground_slow_multiplier: 0.80 # Growth rate underground when light is sufficient.
+  low_light_multiplier: 0.70        # Low light slows growth but does not invalidate a greenhouse.
+  required_light: 4                 # Default light level for crops that do not define their own value.
 
-  # El pulso cubre cultivos con poca luz que Minecraft vanilla no intenta crecer.
-  # Siempre se ejecuta con presupuesto y en la región propietaria del bloque.
-  # EN: Check poorly lit crops that vanilla skips. Limit each batch and run it in the block's owning region.
+  # The pulse covers poorly lit crops that vanilla Minecraft does not try to grow.
+  # It always runs within a budget and in the block's owning region.
   synthetic_growth:
     interval_ticks: 100
     crops_per_interval: 48
 
-  # ES: Invernaderos. Deja aire entre el cultivo y el techo. block_types enumera los cristales válidos.
-  # EN: Greenhouses. Leave air between crops and roof. block_types lists accepted glass blocks.
+  # Greenhouses. Leave air between the crop and the roof. block_types lists accepted glass blocks.
   greenhouse:
     enabled: true
-    # EN: Minimum clearance. A value of 2 requires two air blocks between crop and glass.
-    clearance_blocks: 2             # Altura mínima: dos bloques libres entre cultivo y cristal
+    clearance_blocks: 2             # Minimum clearance. A value of 2 requires two air blocks between crop and glass.
     winter_bonus: 1.0
     block_types:
       - GLASS
       - WHITE_STAINED_GLASS
       - LIGHT_BLUE_STAINED_GLASS
-    # ES: Activa la comprobación con el objeto indicado en stick.
-    # EN: Enable greenhouse checks with the item selected by stick.
+    # Enable greenhouse checks with the item specified by stick.
     debug:
       enabled: true
       stick: STICK
 
-  # ES: Ajusta el crecimiento y la doble cosecha en luna llena, y la pausa nocturna en luna nueva.
-  # EN: Tune full moon growth and double yields, and pause growth on new moon nights.
+  # Tune full moon growth and double yields, and pause growth on new moon nights.
   moon:
     full_moon_growth_bonus: 0.15
     full_moon_double_yield_chance: 0.15
     new_moon_freezes_at_night: true
 
-  # ES: Probabilidad de rocío. Los valores de chance van de 0 a 1.
-  # EN: Dew chance. Chance values range from 0 to 1.
+  # Dew chance. Chance values range from 0 to 1.
   dew:
     enabled: true
     chance: 0.35
 
-  # ES: Plagas. Elige estaciones, radio de búsqueda de refugio y probabilidad de impedir el crecimiento.
-  # EN: Pests. Choose active seasons, refuge search radius and the chance of blocking growth.
+  # Pests. Choose active seasons, refuge search radius, and the chance of blocking growth.
   pests:
     enabled: true
     seasons: [SPRING, SUMMER]
@@ -62,13 +48,10 @@ seasonal_crops:
     particles: true
     particle_count: 4
 
-  # light: luz aconsejada en exterior/invernadero.
-  # greenhouse_light: luz mínima para cultivar bajo tierra (por defecto, light + 4).
-  # EN: light is the recommended light outdoors and in greenhouses.
-  # EN: greenhouse_light is the underground minimum. It defaults to light plus 4, capped at 15.
+  # light: recommended light outdoors and in greenhouses.
+  # greenhouse_light: minimum light for underground growth (defaults to light + 4, capped at 15).
   crops:
-    # ES: En cada cultivo, seed indica el objeto de siembra y allowed_seasons las estaciones favorables.
-    # EN: For each crop, seed is the planting item and allowed_seasons lists favorable seasons.
+    # For each crop, seed is the planting item and allowed_seasons lists favorable seasons.
     WHEAT:
       seed: WHEAT_SEEDS
       allowed_seasons: [SPRING, SUMMER]
@@ -225,21 +208,18 @@ seasonal_crops:
       light: 4
       greenhouse_light: 8
 
-# Vegetación generada al usar polvo de hueso sobre el terreno.
-# Los materiales de versiones nuevas se omiten automáticamente en versiones anteriores.
-# EN: Vegetation generated by using bone meal on the ground. Older servers skip unsupported materials.
+# Vegetation generated by using bone meal on the ground.
+# Materials from newer versions are skipped automatically on older versions.
 seasonal_bone_meal:
   enabled: true
-  # ES: Radio en bloques, número de intentos y probabilidad de colocar vegetación por intento.
-  # EN: Radius in blocks, number of attempts and placement chance per attempt.
+  # Radius in blocks, number of attempts, and placement chance per attempt.
   radius: 3
   attempts: 24
   placement_chance: 0.55
-  normal_grass_chance: 0.30       # Probabilidad de pasto que suelta semillas / Seed grass chance
-  particle_count: 15              # Partículas vanilla del polvo de hueso / Vanilla bone meal particles
+  normal_grass_chance: 0.30       # Chance of grass that drops seeds
+  particle_count: 15              # Vanilla bone meal particles
 
-  # ES: Agrupa los biomas por tipo de terreno y define qué puede aparecer en cada estación.
-  # EN: Group biomes by terrain and choose what can appear in each season.
+  # Group biomes by terrain type and define what can appear in each season.
   palettes:
     BEACH:
       biomes: [BEACH, SNOWY_BEACH, STONY_SHORE]
@@ -281,19 +261,19 @@ seasonal_bone_meal:
         AUTUMN: [FERN, ORANGE_TULIP, RED_TULIP, LEAF_LITTER, SHORT_DRY_GRASS, BUSH]
         WINTER: [FERN, SHORT_GRASS]
 
-# === AeternumSeasonsPlus 保留项：legacy CompostService 配置（原 crops.yml 第 100–114 行） ===
+# === AeternumSeasonsPlus retained section: legacy CompostService configuration (original crops.yml lines 100–114) ===
 farming:
   compost:
-    enabled: true                   # Sistema de compost / Compost system
-    days_to_mature: 2               # Días para madurar / Days to mature
-    water_check_radius: 1           # Radio de agua / Water check radius
+    enabled: true                   # Compost system
+    days_to_mature: 2               # Days to mature
+    water_check_radius: 1           # Water check radius
     particles:
-      enabled: true                 # Partículas / Particles enabled
-      ferment_interval_ticks: 40    # Intervalo partículas / Particle interval
-      mature_burst_count: 20        # Cantidad al madurar / Mature burst count
+      enabled: true                 # Particles enabled
+      ferment_interval_ticks: 40    # Particle interval
+      mature_burst_count: 20        # Mature burst count
 
   fertilized_soil:
-    growth_multiplier: 1.2          # Mult. crecimiento / Growth multiplier
-    prevent_trample: true           # Evitar pisoteo / Prevent trample
-    require_water_nearby: true      # Requiere agua cerca / Require water nearby
-    water_radius: 4                 # Radio del agua / Water radius
+    growth_multiplier: 1.2          # Growth multiplier
+    prevent_trample: true           # Prevent trample
+    require_water_nearby: true      # Require water nearby
+    water_radius: 4                 # Water radius
