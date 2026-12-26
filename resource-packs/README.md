@@ -70,12 +70,12 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 任何一端调整 ID 而另一端没跟上，物品就会显示成原版模型。因此：
 
-- 同一个 tag（如 `v4.8.0`）同时发布插件 jar 与两个材质包，不要混用不同 tag 的产物。
+- 同一个 tag（如 `v5.0.0`）同时发布插件 jar 与两个材质包，不要混用不同 tag 的产物。
 - 升级时先按上面的 CMD 段位核对，再改 `pack.mcmeta` 的描述与 manifest 版本号。
 
 | 插件版本 | Java 包 | Bedrock 包 | 备注 |
 |----------|---------|------------|------|
-| 4.8.0（当前 `dev`） | `AeternumSeasons-Farming`（pack_format 34） | `AeternumSeasons-Farming` 2.0.0 | 源解包自上游分发包，未修改内容 |
+| 5.0.0（当前 `dev`） | `AeternumSeasons-Farming`（pack_format 34） | `AeternumSeasons-Farming` 2.0.0 | 源解包自上游分发包，未修改内容 |
 | 上游 1.0-BETA | 同包 | 同包 | 原作者分发版本，见下方来源 |
 
 ## 四本指南书封面
@@ -111,7 +111,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 对应维度时自动发放（PDC 标记 `frost_guide_given` / `heat_guide_given`）。命令发放会同时置上
 领取标记，避免再次自动发放。
 
-## 季节食物与作物外观（4.8.0）
+## 季节食物与作物外观（5.0.0）
 
 `LegacyFoodCatalog` 写入的是 `CustomModelData 2301–2313`，与上游 1.0-BETA 包的 `201xx` 段不同。
 1.21.4+ 客户端只读 `assets/minecraft/items/<底材>.json` 或 `item_model` 组件，不再读取
@@ -142,7 +142,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 - 上游项目：https://github.com/KinkinxD12/Aeternum-Seasons
 - 原始 zip SHA-256：`b4af8efd66e23290db81da211690defd5340295f904f9976274a2b717a0cbc44`
-- 上游 jar 版本为 `1.0-BETA`，而本仓库是 `4.8.0` 的反编译重建版；两者版本口径不同，
+- 上游 jar 版本为 `1.0-BETA`，而本仓库是 `5.0.0` 的反编译重建版；两者版本口径不同，
   不要据此推断材质包与重建版代码已逐项验证兼容。
 - 所有权利归原作者 **Kinkin** 与 **MD (salvador)** 所有。本重建版仅供个人学习/研究，
   材质包同样不应二次分发或商用。

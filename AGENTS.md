@@ -6,7 +6,7 @@
 
 - **AeternumSeasonsPlus**：Aeternum Seasons 4.7 反编译重建后的二次开发版（Maven 单模块插件）。
 - 目标服务端：**Paper/Spigot >= 26.4.1**（`plugin.yml` 的 `api-version: '26.4'`）。**只支持 Java 25**，不再兼容 1.21.x；Bedrock/Geyser 支持保留。
-- 版本号同时写在 `pom.xml` 的 `<version>` 与 `src/main/resources/plugin.yml` 的 `version`，**两处必须同步**。当前为 `4.8.0`。
+- 版本号同时写在 `pom.xml` 的 `<version>` 与 `src/main/resources/plugin.yml` 的 `version`，**两处必须同步**。当前为 `5.0.0`。
 - 主类：`kinkin.aeternum.AeternumSeasonsPlugin`；产物：`target/AeternumSeasons-<version>.jar`。
 
 ## 构建与测试
