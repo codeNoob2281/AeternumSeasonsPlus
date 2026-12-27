@@ -628,7 +628,6 @@ guide:
   given: '&aYou received the guide. Right-click to open it.'
   owned: '&eYou already carry the guide.'
   full: '&eFree a slot and use /season guide book or reconnect.'
-  home: '&eMain menu'
   back: '&eBack'
   page: ' &8({n}/{total})'
   more: '&eMore recipes'

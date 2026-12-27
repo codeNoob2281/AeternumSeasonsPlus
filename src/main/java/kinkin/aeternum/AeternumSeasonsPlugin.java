@@ -1333,6 +1333,17 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
     }
 
     /**
+     * 判断指定方块是否已由新的原版作物季节服务接管。
+     *
+     * <p>旧版 {@link SeasonalFloraController} 仍负责季节植被清理与恢复，但不能再次拦截这些作物的
+     * 生长和骨粉事件，否则旧配置中的生物群系限制会覆盖 {@code crops.yml} 的规则。</p>
+     */
+    public boolean managesSeasonalCrop(Material material) {
+        return material != null && this.seasonalCropService != null && this.seasonalCropService.enabled()
+                && this.seasonalCropService.settings().crops().containsKey(material);
+    }
+
+    /**
      * 获取季节事件服务。
      */
     public SeasonalEventService getEventService() {

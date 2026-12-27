@@ -289,6 +289,10 @@ public final class SeasonalFloraController implements Listener, Runnable {
     )
     public void onBlockFertilize(BlockFertilizeEvent e) {
         if (this.enabled) {
+            if (this.plugin.managesSeasonalCrop(e.getBlock().getType())) {
+                return;
+            }
+
             if (this.isWorldFxEnabled(e.getBlock().getWorld())) {
                 for (BlockState blockState : e.getBlocks()) {
                     List<FloraRule> list = (List) this.rulesByMaterial.get(blockState.getType());
@@ -333,6 +337,10 @@ public final class SeasonalFloraController implements Listener, Runnable {
     )
     public void onBlockGrow(BlockGrowEvent e) {
         if (this.enabled) {
+            if (this.plugin.managesSeasonalCrop(e.getBlock().getType())) {
+                return;
+            }
+
             if (this.isWorldFxEnabled(e.getBlock().getWorld())) {
                 Material type = e.getNewState().getType();
                 List<FloraRule> list = (List) this.rulesByMaterial.get(type);
@@ -368,6 +376,10 @@ public final class SeasonalFloraController implements Listener, Runnable {
                         if (item != null && item.getType() == Material.BONE_MEAL) {
                             Block block = e.getClickedBlock();
                             if (block != null) {
+                                if (this.plugin.managesSeasonalCrop(block.getType())) {
+                                    return;
+                                }
+
                                 List<FloraRule> list = (List) this.rulesByMaterial.get(block.getType());
                                 if (list != null) {
                                     Season season = this.seasons.getStateCopy(block.getWorld()).season;

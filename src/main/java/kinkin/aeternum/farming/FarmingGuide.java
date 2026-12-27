@@ -79,7 +79,6 @@ final class FarmingGuide {
             slot++;
         }
 
-        menu.put(22, GuideMenu.icon(Material.ARROW, this.lang.text("guide.home")), home);
         List<FarmingRecipeCatalog.Recipe> active = this.activeRecipes();
         if (active.size() > 27) {
             menu.put(26, GuideMenu.icon(Material.CRAFTING_TABLE, this.lang.text("guide.more")), () -> this.dishes(player, home, 0));
