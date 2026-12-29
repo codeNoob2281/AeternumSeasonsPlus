@@ -82,7 +82,7 @@ dist/                            # 材质包生成物（gitignore）
 - 适配层 `farming.adapter.*`：`CalendarAdapter`（季节快照）、`PluginSettingsAdapter`（世界开关）、`SchedulerAdapter`（Paper/Folia 区域调度，**不要直接假设全局线程**）、`LandAccessAdapter`（WorldGuard 等领地权限）、`BiomeAdapter`、`CompostAdapter`、`LangAdapter`（逐玩家翻译，`withViewer` 设置当前查看者）、`BedrockAdapter`、`CalendarSnapshot`。
 - `FarmingModule` 对外 API（`openGuide`、`enabled`、`itemIds`、`speciesIds`、`speciesSeasons`、`speciesStages`、`stats`、`info`、`generate`、`spawn`、`createItem`、`itemStackLimit`、`owns`、`setStage`、`importLegacyPlant`、`start`、`stop`）由主类/命令调用；改签名前先全局搜索调用方。`CropDataMigrator`（`/seasonfood migratelegacy`）是一次性旧数据迁移入口；`/seasonfood legacy_exchange_npc summon|remove` 通过 `LegacyExchangeNpc` 召唤/移除附近旧物兑换村民（旧版种子种植由 `LegacyFoodListener` 拦截）。
 - 农业配置：`farming.yml` 管自定义植物/物品/食物/配方/战利品/视觉模型（注释里说明字段含义）；`crops.yml` 管原版作物季节规则、温室、月光、害虫、骨粉植被与旧版堆肥配置。改配置键时要同步 `FarmingSettings`/`CropSettings` 的读取路径与默认值。
-- 咖啡、热巧克力的新旧配方材料相同，农业模块启用时只由新版注册，避免抢占合成结果。食物的 `effect` 与 `secondary_effect` 共用一次加成冷却，`clear_freezing` 仅解除当前冻结，不受冷却限制。
+- 旧版食物不再注册任何工作台配方，只有新版农业配方（`farming.yml` 的 `recipes`）可以合成；旧版菜肴仅保留食用、展示与兑换兼容。食物的 `effect` 与 `secondary_effect` 共用一次加成冷却，`clear_freezing` 仅解除当前冻结，不受冷却限制。
 - **源码风格**：本模块已从反编译代码整理为源码风格，后续改动保持这一标准：
   - 4 空格缩进、K&R 大括号、`if (`/`for (`/`catch (` 带空格；
   - 不允许出现反编译痕迹：`varNNN`/`var10000`、`$FF: synthetic`、`$values()`、为方法引用而生成的 `Objects.requireNonNull` 临时变量、合成布尔/switch 临时变量、raw type、多余强转、`(double) 0.0F` 之类；

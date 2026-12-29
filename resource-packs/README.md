@@ -113,8 +113,9 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 ## 季节食物与作物外观（5.0.0）
 
-新版咖啡和热巧克力使用 `potion` 底材，CMD 分别为 `20133`、`20134`。新旧版同名饮品共用模型，
-咖啡使用独立的深棕色贴图，不再与香蕉奶昔同色。旧版饮品仍按下表中的 `honey_bottle` 映射显示。
+新版经典拿铁（物品 ID `coffee`）和热巧克力使用 `potion` 底材，CMD 分别为 `20133`、`20134`。
+经典拿铁与旧版咖啡共用 `coffee` 模型，贴图改为带褐白拉花的热饮（参考热可造型），
+不再与香蕉奶昔同色。旧版饮品仍按下表中的 `honey_bottle` 映射显示。
 
 `LegacyFoodCatalog` 写入的是 `CustomModelData 2301–2313`，与上游 1.0-BETA 包的 `201xx` 段不同。
 1.21.4+ 客户端只读 `assets/minecraft/items/<底材>.json` 或 `item_model` 组件，不再读取

@@ -128,7 +128,7 @@ farming:
     apple_juice: {enabled: true, result: apple_juice, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'vanilla:APPLE']}
     banana_smoothie: {enabled: true, result: banana_smoothie, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:MILK_BUCKET', 'farm:banana']}
     herb_apple_infusion: {enabled: true, result: herb_apple_infusion, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'farm:herbs', 'vanilla:APPLE']}
-    coffee: {enabled: true, result: coffee, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:COCOA_BEANS', 'vanilla:SUGAR']}
+    coffee: {enabled: true, result: coffee, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:COCOA_BEANS', 'vanilla:COCOA_BEANS', 'vanilla:SUGAR', 'vanilla:MILK_BUCKET']}
     hot_chocolate: {enabled: true, result: hot_chocolate, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:COCOA_BEANS', 'vanilla:MILK_BUCKET']}
   # Early yield applies one stage before maturity. Set early to 0 to disable.
   # Breaking a plant also returns seed_drop. Harvesting a reusable plant leaves its roots.

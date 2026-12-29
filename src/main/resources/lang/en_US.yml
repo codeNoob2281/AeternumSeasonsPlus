@@ -575,9 +575,9 @@ guide:
       §7Hunger 10 · Saturation 8
 
       §7Effect: Regeneration 10s + Saturation 3s'
-    page3: '§6Coffee
+    page3: '§6Classic Latte
 
-      §7Recipe: Glass Bottle + Cocoa Beans + Sugar
+      §7Recipe: Glass Bottle + 2 Cocoa Beans + Sugar + Milk Bucket
 
       §7Hunger 3 · Saturation 3
 
@@ -1349,17 +1349,19 @@ guide_food:
   page4: '&0&lDrinks
 
 
-    &6Coffee&0
+    &6Classic Latte&0
 
-    &7Bottle + Cocoa + Sugar
+    &7Bottle + 2 Cocoa + Sugar
 
-    &0Hot and bitter. Removes
+    &7+ Milk Bucket
 
-    &0freezing, grants speed
+    &0Smooth and creamy.
 
-    &0and night vision for a
+    &0Removes freezing,
 
-    &0while.
+    &0grants speed and
+
+    &0night vision.
 
 
     &6Herbal Tea&0
@@ -1566,7 +1568,7 @@ farming:
     apple_juice: '&fApple juice'
     banana_smoothie: '&fBanana smoothie'
     herb_apple_infusion: '&fHerbal apple infusion'
-    coffee: '&fCoffee'
+    coffee: '&fClassic Latte'
     hot_chocolate: '&fHot chocolate'
   error:
     visual: '&cCould not update crop models • {reason}'

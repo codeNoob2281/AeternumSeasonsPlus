@@ -51,7 +51,9 @@ class FarmingHotDrinkTest {
             assertTrue(recipe.enabled());
             assertEquals(id, recipe.result());
             assertEquals(1, recipe.amount());
-            assertEquals(List.of(Material.GLASS_BOTTLE, Material.COCOA_BEANS, coffee ? Material.SUGAR : Material.MILK_BUCKET),
+            assertEquals(coffee
+                            ? List.of(Material.GLASS_BOTTLE, Material.COCOA_BEANS, Material.COCOA_BEANS, Material.SUGAR, Material.MILK_BUCKET)
+                            : List.of(Material.GLASS_BOTTLE, Material.COCOA_BEANS, Material.MILK_BUCKET),
                     recipe.ingredients().stream().map(FarmingRecipeCatalog.Ingredient::vanilla).toList());
         }
 
@@ -61,6 +63,10 @@ class FarmingHotDrinkTest {
             FarmingGuide guide = new FarmingGuide(lang, null, null, foods, recipes);
             for (String id : List.of("coffee", "hot_chocolate")) {
                 assertTrue(lang.has(items.get(id).nameKey()));
+                if (id.equals("coffee")) {
+                    assertEquals(locale.equals("zh_CN") ? "§f经典拿铁" : "§fClassic Latte",
+                            lang.text(items.get(id).nameKey()));
+                }
                 List<String> lore = guide.recipeLore(recipes.get(id));
                 assertFalse(lore.stream().anyMatch(line -> line.contains("farming.") || line.contains("COCOA_BEANS")));
                 assertTrue(lore.contains(lang.text("farming.guide.clear_freezing")));

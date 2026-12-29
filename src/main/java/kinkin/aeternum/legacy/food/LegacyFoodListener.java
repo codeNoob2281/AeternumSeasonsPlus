@@ -6,7 +6,6 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Levelled;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
@@ -14,11 +13,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockDispenseEvent;
-import org.bukkit.event.inventory.CraftItemEvent;
-import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
-import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -28,9 +24,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * 旧版季节食物事件监听器（legacy 兼容层）。
  *
- * <p>处理旧版食材/旧版 8 道菜的“合成校验、合成后本地化与食用效果”，并拦截旧版种子的种植
- * 尝试（旧版作物已停用）。旧版 8 条硬编码配方的注册与注销由 {@link LegacyFoodCatalog} 负责；
- * 作物生长、外观与战利品掉落已由 farming 模块接管。</p>
+ * <p>处理旧版食材/旧版 8 道菜的食用效果，并拦截旧版种子的种植尝试（旧版作物与旧版工作台配方
+ * 均已停用）。作物生长、外观、合成配方与战利品掉落由 farming 模块接管。</p>
  */
 public final class LegacyFoodListener implements Listener {
     private final AeternumSeasonsPlugin plugin;
@@ -42,10 +37,9 @@ public final class LegacyFoodListener implements Listener {
     }
 
     /**
-     * 注册事件监听与未由新版接管的旧版配方，并清除在线玩家背包中旧版食物的发光标记。
+     * 注册事件监听，并清除在线玩家背包中旧版食物的发光标记。
      */
     public void register() {
-        this.catalog.registerRecipes();
         Bukkit.getPluginManager().registerEvents(this, this.plugin);
         for (Player player : Bukkit.getOnlinePlayers()) {
             this.catalog.removeFoodGlint(player);
@@ -53,11 +47,10 @@ public final class LegacyFoodListener implements Listener {
     }
 
     /**
-     * 注销事件监听并移除旧版配方。
+     * 注销事件监听。
      */
     public void unregister() {
         HandlerList.unregisterAll(this);
-        this.catalog.removeRecipes();
     }
 
     /**
@@ -119,182 +112,6 @@ public final class LegacyFoodListener implements Listener {
             }
         }
         return clicked.getType() == Material.FARMLAND && above.getType().isAir();
-    }
-
-    /**
-     * 监听合成结果：若产物是旧版自定义食物，则对产物物品应用对应玩家的本地化文本。
-     */
-    @EventHandler
-    public void onCraft(CraftItemEvent event) {
-        HumanEntity clicker = event.getWhoClicked();
-        if (clicker instanceof Player player) {
-            ItemStack result = event.getCurrentItem();
-            if (result != null) {
-                String foodId = this.catalog.getFoodId(result);
-                if (foodId != null) {
-                    this.catalog.applyDishLocalization(player, result, foodId);
-                }
-            }
-        }
-    }
-
-    /**
-     * 监听合成预览：按产物类型校验旧版 8 道菜的材料是否正确，材料不符时清空合成结果，
-     * 符合时再对结果物品应用本地化文本。
-     */
-    @EventHandler
-    public void onPrepareCraft(PrepareItemCraftEvent event) {
-        HumanEntity viewer = event.getView().getPlayer();
-        if (!(viewer instanceof Player player)) {
-            return;
-        }
-        CraftingInventory inventory = event.getInventory();
-        ItemStack result = inventory.getResult();
-        if (result == null) {
-            return;
-        }
-        String resultId = this.catalog.getFoodId(result);
-        if (resultId == null) {
-            return;
-        }
-        if (!this.isValidCraft(resultId, inventory.getMatrix())) {
-            inventory.setResult(null);
-            return;
-        }
-        this.catalog.applyDishLocalization(player, result, resultId);
-        inventory.setResult(result);
-    }
-
-    /**
-     * 校验旧版料理的工作台材料；非旧版特殊配方的产物直接视为有效。
-     */
-    private boolean isValidCraft(String resultId, ItemStack[] matrix) {
-        return switch (resultId) {
-            case "tomato_salad" -> this.validTomatoSalad(matrix);
-            case "vegetable_bread" -> this.validVegetableBread(matrix);
-            case "meat_sandwich" -> this.validMeatSandwich(matrix);
-            case "beef_rice_stew" -> this.validBeefRiceStew(matrix);
-            default -> true;
-        };
-    }
-
-    /**
-     * 番茄沙拉：1 个碗 + 至少 2 个番茄。
-     */
-    private boolean validTomatoSalad(ItemStack[] matrix) {
-        int tomatoCount = 0;
-        int bowls = 0;
-        for (ItemStack stack : matrix) {
-            if (stack == null || stack.getType() == Material.AIR) {
-                continue;
-            }
-            if (stack.getType() == Material.BOWL) {
-                bowls++;
-                if (bowls > 1) {
-                    return false;
-                }
-            } else {
-                String id = this.catalog.getFoodId(stack);
-                if (!"tomato".equals(id)) {
-                    return false;
-                }
-                tomatoCount += stack.getAmount();
-            }
-        }
-        return bowls == 1 && tomatoCount >= 2;
-    }
-
-    /**
-     * 蔬菜面包：1 个面包 + 至少 1 个番茄 + 至少 1 个洋葱。
-     */
-    private boolean validVegetableBread(ItemStack[] matrix) {
-        int bread = 0;
-        int tomato = 0;
-        int onion = 0;
-        for (ItemStack stack : matrix) {
-            if (stack == null || stack.getType() == Material.AIR) {
-                continue;
-            }
-            Material material = stack.getType();
-            if (material == Material.BREAD) {
-                bread++;
-            } else {
-                String id = this.catalog.getFoodId(stack);
-                if ("tomato".equals(id)) {
-                    tomato++;
-                } else if ("onion".equals(id)) {
-                    onion++;
-                } else {
-                    return false;
-                }
-            }
-        }
-        return bread == 1 && tomato >= 1 && onion >= 1;
-    }
-
-    /**
-     * 肉三明治：1 个面包 + 至少 1 份熟肉 + 至少 1 个番茄 + 至少 1 个洋葱。
-     */
-    private boolean validMeatSandwich(ItemStack[] matrix) {
-        int bread = 0;
-        int tomato = 0;
-        int onion = 0;
-        int meat = 0;
-        for (ItemStack stack : matrix) {
-            if (stack == null || stack.getType() == Material.AIR) {
-                continue;
-            }
-            Material material = stack.getType();
-            if (material == Material.BREAD) {
-                bread++;
-            } else if (this.isCookedMeat(material)) {
-                meat++;
-            } else {
-                String id = this.catalog.getFoodId(stack);
-                if ("tomato".equals(id)) {
-                    tomato++;
-                } else if ("onion".equals(id)) {
-                    onion++;
-                } else {
-                    return false;
-                }
-            }
-        }
-        return bread == 1 && tomato >= 1 && onion >= 1 && meat >= 1;
-    }
-
-    /**
-     * 牛肉饭炖：至少 1 个碗 + 至少 1 份熟肉 + 至少 1 个稻米。
-     */
-    private boolean validBeefRiceStew(ItemStack[] matrix) {
-        int bowl = 0;
-        int rice = 0;
-        int meat = 0;
-        for (ItemStack stack : matrix) {
-            if (stack == null || stack.getType() == Material.AIR) {
-                continue;
-            }
-            Material material = stack.getType();
-            if (material == Material.BOWL) {
-                bowl++;
-            } else if (this.isCookedMeat(material)) {
-                meat++;
-            } else if ("rice".equals(this.catalog.getFoodId(stack))) {
-                rice++;
-            } else {
-                return false;
-            }
-        }
-        return bowl >= 1 && rice >= 1 && meat >= 1;
-    }
-
-    /**
-     * 判断材料是否为任一“熟肉”类型，用于肉三明治与牛肉饭炖的配方校验。
-     */
-    private boolean isCookedMeat(Material material) {
-        return material == Material.COOKED_BEEF || material == Material.COOKED_MUTTON || material == Material.COOKED_PORKCHOP
-                || material == Material.COOKED_CHICKEN || material == Material.COOKED_RABBIT || material == Material.COOKED_SALMON
-                || material == Material.COOKED_COD;
     }
 
     /**

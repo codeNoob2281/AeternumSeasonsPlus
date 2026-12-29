@@ -6,16 +6,12 @@ import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import kinkin.aeternum.AeternumSeasonsPlugin;
 import kinkin.aeternum.calendar.Season;
 import kinkin.aeternum.lang.LanguageManager;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.RecipeChoice;
-import org.bukkit.inventory.ShapedRecipe;
-import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.FoodComponent;
@@ -35,13 +31,14 @@ import java.util.stream.Collectors;
 /**
  * 旧版季节食物目录（legacy 兼容层）。
  *
- * <p>保存上一代“季节食物”系统仍在使用的物品原型与 8 条硬编码工作台配方：番茄、洋葱、水稻
+ * <p>保存上一代“季节食物”系统仍在使用的物品原型与 8 道旧菜定义：番茄、洋葱、水稻
  * 3 种食材，以及 8 道旧菜（tomato_salad、vegetable_bread、meat_sandwich、beef_rice_stew、
  * coffee、herbal_tea、energy_drink、hot_chocolate）。物品以 {@code food_id} 持久化标签识别，
  * 并使用 2301–2313 的 CustomModelData 对应旧材质包模型。</p>
  *
- * <p>新农业模块（{@code farming}）接管了作物种植与生长；旧目录只保留“合成、食用、展示”的
- * 兼容能力，不再读写 {@code seasonfoods_crops.yml}，也不管理任何作物外观。目录本身无状态，
+ * <p>新农业模块（{@code farming}）接管了作物种植、生长与全部工作台配方；旧目录只保留
+ * “食用、展示、兑换”的兼容能力，不再注册旧版配方，也不读写 {@code seasonfoods_crops.yml}
+ * 或管理任何作物外观。目录本身无状态，
  * 事件响应由 {@link LegacyFoodListener} 负责。</p>
  */
 public final class LegacyFoodCatalog {
@@ -306,7 +303,7 @@ public final class LegacyFoodCatalog {
     /**
      * 对菜肴物品应用针对指定玩家的本地化名称与 lore（会清除诱饵附魔）。
      */
-    void applyDishLocalization(Player player, ItemStack item, String foodId) {
+    private void applyDishLocalization(Player player, ItemStack item, String foodId) {
         if (foodId == null || item == null || !DISH_IDS.contains(foodId) || !item.hasItemMeta()) {
             return;
         }
@@ -393,79 +390,6 @@ public final class LegacyFoodCatalog {
                     this.configurePaperConsumable(item);
                 }
             }
-        }
-    }
-
-    /**
-     * 注册旧版菜肴的工作台配方。咖啡、热巧克力的材料与新版完全相同，
-     * 即使配方键不同也会争用合成结果，因此仅在农业模块停用时注册旧版热饮。
-     */
-    void registerRecipes() {
-        ItemStack tomatoSalad = this.createDish(ID_TOMATO_SALAD, null);
-        NamespacedKey saladKey = new NamespacedKey(this.plugin, "tomato_salad");
-        ShapelessRecipe saladRecipe = new ShapelessRecipe(saladKey, tomatoSalad);
-        saladRecipe.addIngredient(Material.BEETROOT_SEEDS);
-        saladRecipe.addIngredient(Material.BEETROOT_SEEDS);
-        saladRecipe.addIngredient(Material.BOWL);
-        Bukkit.addRecipe(saladRecipe);
-        ItemStack vegBread = this.createDish(ID_VEGETABLE_BREAD, null);
-        NamespacedKey vegKey = new NamespacedKey(this.plugin, "vegetable_bread");
-        ShapedRecipe vegRecipe = new ShapedRecipe(vegKey, vegBread);
-        vegRecipe.shape(new String[]{" T ", "BO ", "   "});
-        vegRecipe.setIngredient('B', Material.BREAD);
-        vegRecipe.setIngredient('T', Material.BEETROOT_SEEDS);
-        vegRecipe.setIngredient('O', Material.WHEAT_SEEDS);
-        Bukkit.addRecipe(vegRecipe);
-        ItemStack meatSandwich = this.createDish(ID_MEAT_SANDWICH, null);
-        NamespacedKey sandwichKey = new NamespacedKey(this.plugin, "meat_sandwich");
-        ShapelessRecipe sandwichRecipe = new ShapelessRecipe(sandwichKey, meatSandwich);
-        sandwichRecipe.addIngredient(Material.BREAD);
-        sandwichRecipe.addIngredient(new RecipeChoice.MaterialChoice(new Material[]{Material.COOKED_BEEF, Material.COOKED_MUTTON, Material.COOKED_PORKCHOP, Material.COOKED_CHICKEN, Material.COOKED_RABBIT, Material.COOKED_SALMON, Material.COOKED_COD}));
-        sandwichRecipe.addIngredient(Material.BEETROOT_SEEDS);
-        sandwichRecipe.addIngredient(Material.WHEAT_SEEDS);
-        Bukkit.addRecipe(sandwichRecipe);
-        ItemStack beefRiceStew = this.createDish(ID_BEEF_RICE_STEW, null);
-        NamespacedKey stewKey = new NamespacedKey(this.plugin, "beef_rice_stew");
-        ShapelessRecipe stewRecipe = new ShapelessRecipe(stewKey, beefRiceStew);
-        stewRecipe.addIngredient(Material.BOWL);
-        stewRecipe.addIngredient(new RecipeChoice.MaterialChoice(new Material[]{Material.COOKED_BEEF, Material.COOKED_MUTTON, Material.COOKED_PORKCHOP, Material.COOKED_CHICKEN}));
-        stewRecipe.addIngredient(Material.BEETROOT_SEEDS);
-        Bukkit.addRecipe(stewRecipe);
-        this.registerLegacyHotDrink(ID_COFFEE, Material.SUGAR);
-        ItemStack herbalTea = this.createDish(ID_HERBAL_TEA, null);
-        NamespacedKey teaKey = new NamespacedKey(this.plugin, "herbal_tea");
-        ShapelessRecipe teaRecipe = new ShapelessRecipe(teaKey, herbalTea);
-        teaRecipe.addIngredient(Material.GLASS_BOTTLE);
-        teaRecipe.addIngredient(new RecipeChoice.MaterialChoice(new Material[]{Material.DANDELION, Material.POPPY, Material.AZURE_BLUET, Material.BLUE_ORCHID, Material.ALLIUM, Material.CORNFLOWER, Material.OXEYE_DAISY}));
-        Bukkit.addRecipe(teaRecipe);
-        ItemStack energyDrink = this.createDish(ID_ENERGY_DRINK, null);
-        NamespacedKey energyKey = new NamespacedKey(this.plugin, "energy_drink");
-        ShapelessRecipe energyRecipe = new ShapelessRecipe(energyKey, energyDrink);
-        energyRecipe.addIngredient(Material.GLASS_BOTTLE);
-        energyRecipe.addIngredient(Material.SUGAR);
-        energyRecipe.addIngredient(Material.REDSTONE);
-        energyRecipe.addIngredient(Material.GLOWSTONE_DUST);
-        Bukkit.addRecipe(energyRecipe);
-        this.registerLegacyHotDrink(ID_HOT_CHOCOLATE, Material.MILK_BUCKET);
-    }
-
-    private void registerLegacyHotDrink(String id, Material ingredient) {
-        if (this.plugin.getFarming() != null && this.plugin.getFarming().enabled()) {
-            return;
-        }
-        ShapelessRecipe recipe = new ShapelessRecipe(new NamespacedKey(this.plugin, id), this.createDish(id, null));
-        recipe.addIngredient(Material.GLASS_BOTTLE);
-        recipe.addIngredient(Material.COCOA_BEANS);
-        recipe.addIngredient(ingredient);
-        Bukkit.addRecipe(recipe);
-    }
-
-    /**
-     * 按旧版菜肴键清理配方，未注册的键不产生影响。
-     */
-    void removeRecipes() {
-        for (String key : DISH_DEFINITIONS.keySet()) {
-            Bukkit.removeRecipe(new NamespacedKey(this.plugin, key));
         }
     }
 
