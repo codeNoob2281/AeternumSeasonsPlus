@@ -3,7 +3,6 @@ package kinkin.aeternum.command;
 import kinkin.aeternum.AeternumSeasonsPlugin;
 import kinkin.aeternum.calendar.Season;
 import kinkin.aeternum.calendar.SeasonService;
-import kinkin.aeternum.farming.FarmingModule;
 import kinkin.aeternum.lang.LanguageManager;
 import kinkin.aeternum.util.BookPaginator;
 import net.kyori.adventure.text.Component;
@@ -29,13 +28,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * 季节指南命令与首次入服引导。
  *
  * <p>负责 {@code /seasonguide}（及 {@code /guide}）命令：把当前季节、事件、作物、
- * 季节食材、食物、生物迁移、天气、马厩、合成配方、维度搭建等信息动态生成为一本成书（Written Book）
+ * 生物迁移、天气、马厩、合成配方、维度搭建等信息动态生成为一本成书（Written Book）
  * 交给玩家。另监听玩家首次加入，按配置自动发放指南；对霜冻世界还支持发放专用指南。</p>
  *
  * <p>依赖 {@link SeasonService} 读取当前季节、{@link LanguageManager} 做本地化、
@@ -49,7 +47,7 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
      * 目录中章节的展示顺序；同时用于拼装 {@code guide.toc.<key>} 的标签。
      */
     private static final String[] TOC_SECTION_KEYS = new String[]{
-            "events", "crops", "ingredients", "foods", "migration",
+            "events", "crops", "migration",
             "weather", "stables", "crafting", "dimensions"
     };
 
@@ -144,7 +142,7 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
     /**
      * 构建并发放季节指南成书。
      *
-     * <p>逐页拼装第一页的目录与后续各章：事件列表、按季节分类的作物与季节食材、食物配方、
+     * <p>逐页拼装第一页的目录与后续各章：事件列表、按季节分类的作物、
      * 迁移、天气、马厩、合成与维度说明，
      * 再用 {@link BookPaginator} 分页写入成书并交给玩家。{@code fromCommand}
      * 用于区分“命令主动索取”和“首次入服赠送”时不同的提示文案。</p>
@@ -197,31 +195,6 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
                     this.appendCropSeasonLine(sb, player, Season.WINTER);
                     sb.append("§8").append(this.lang.tr(player, "guide.crops_note"));
                 }
-                pages.add(sb.toString());
-            }
-            sb = new StringBuilder();
-            sb.append("§0").append(this.lang.tr(player, "guide.section.ingredients")).append("\n\n");
-            FarmingModule farming = this.plugin.getFarming();
-            for (String cropId : new String[]{"tomato", "onion", "rice"}) {
-                sb.append("§7• ").append(this.lang.tr(player, "farming.item." + cropId)).append(" §7— §0");
-                Set<Season> cropSeasons = farming == null ? Set.of() : farming.speciesSeasons(cropId);
-                String seasonText = "";
-                if (!cropSeasons.isEmpty()) {
-                    List<String> seasonNames = new ArrayList();
-                    for (Season cropSeason : cropSeasons) {
-                        seasonNames.add(this.lang.tr(player, "season." + cropSeason.name()));
-                    }
-                    seasonText = String.join(", ", seasonNames);
-                }
-                sb.append(this.lang.trf(player, "items.food.grows_in", Map.of("seasons", seasonText))).append("\n");
-            }
-            sb.append("\n§7").append(this.lang.tr(player, "guide.ingredients.hint"));
-            sb.append("\n").append(this.lang.tr(player, "guide.ingredients.note"));
-            pages.add(sb.toString());
-            for (int foodPage = 1; foodPage <= 4; foodPage++) {
-                sb = new StringBuilder();
-                sb.append("§0").append(this.lang.tr(player, "guide.section.foods")).append(" §7(").append(foodPage).append("/4)\n\n");
-                sb.append(this.lang.tr(player, "guide.foods.page" + foodPage));
                 pages.add(sb.toString());
             }
             sb = new StringBuilder();

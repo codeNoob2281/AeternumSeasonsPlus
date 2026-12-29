@@ -302,12 +302,10 @@ guide:
   book_author: Aeternum
   book_given: The seasons guide has been given to you.
   current: 'Current Season: {season}'
-  intro: This guide summarizes the weather, events, crops, foods, and animal migration for each season.
+  intro: This guide summarizes the weather, events, crops, and animal migration for each season.
   section:
     events: §0Seasonal Events
     crops: §0Crops by Season
-    ingredients: §0Seasonal Ingredients
-    foods: §0Seasonal Foods
     migration: §0Animal Migration
     stables: Stables and Barns
     weather: §0Typical Weather
@@ -501,8 +499,6 @@ guide:
     jump: §8Click to go to page {page}
     events: Events
     crops: Crops
-    ingredients: Ingredients
-    foods: Foods
     migration: Migration
     weather: Weather
     stables: Stables
@@ -541,72 +537,6 @@ guide:
     DARK_OAK_SAPLING: Dark Oak Sapling
     MANGROVE_PROPAGULE: Mangrove Propagule
     CHERRY_SAPLING: Cherry Sapling
-  ingredients:
-    hint: §7Tomatoes and onions grow on farmland; rice grows in still water.
-    note: '§8Tomato can be eaten raw: 2 hunger, 10% chance of 10s Hunger.'
-  foods:
-    page1: '§aTomato Salad
-
-      §7Recipe: Bowl + 2 Tomato
-
-      §7Hunger 4 · Saturation 4
-
-      §7Effect: Regeneration 6s
-
-      §6Vegetable Bread
-
-      §7Recipe: Bread + Tomato + Onion
-
-      §7Hunger 7 · Saturation 6
-
-      §7Effect: Absorption 15s'
-    page2: '§6Meat Sandwich
-
-      §7Recipe: Bread + cooked meat + Tomato + Onion
-
-      §7Hunger 8 · Saturation 7
-
-      §7Effect: Resistance 10s + Strength 8s
-
-      §6Beef Rice Stew
-
-      §7Recipe: Bowl + cooked meat + Rice
-
-      §7Hunger 10 · Saturation 8
-
-      §7Effect: Regeneration 10s + Saturation 3s'
-    page3: '§6Classic Latte
-
-      §7Recipe: Glass Bottle + 2 Cocoa Beans + Sugar + Milk Bucket
-
-      §7Hunger 3 · Saturation 3
-
-      §7Effect: Removes freezing + Speed 45s + Night Vision 60s
-
-      §aHerbal Tea
-
-      §7Recipe: Glass Bottle + any flower
-
-      §7Hunger 3 · Saturation 3
-
-      §7Effect: Removes freezing + Regeneration 8s + Health Boost 30s
-
-      §8Flower: dandelion, poppy, azure bluet, blue orchid, allium, cornflower, oxeye daisy'
-    page4: '§dEnergy Drink
-
-      §7Recipe: Glass Bottle + Sugar + Redstone + Glowstone Dust
-
-      §7Hunger 2 · Saturation 2
-
-      §7Effect: Speed II 25s + Haste II 25s
-
-      §cHot Chocolate
-
-      §7Recipe: Glass Bottle + Cocoa Beans + Milk Bucket
-
-      §7Hunger 5 · Saturation 5
-
-      §7Effect: Removes freezing + Resistance 20s + Absorption II 30s'
   migration:
     SPRING: More sheep, bees, and rabbits in flowery meadows and forests.
     SUMMER: More tropical fish, dolphins, turtles, and axolotls in warm seas.
