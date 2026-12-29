@@ -80,9 +80,20 @@ final class FarmingDisplays {
 
     /**
      * 停止展示服务：标记停止后，在对应区域调度中移除各区块的展示实体。
+     *
+     * <p>插件停用（onDisable）期间调度器已拒绝注册新任务（会抛
+     * {@code IllegalPluginAccessException}），此时只丢弃本地跟踪状态：展示实体均为
+     * 非持久化实体，停服时不会保存；若之后重新启用，区块加载时的 {@link #clean(Chunk)}
+     * 会按 PDC 标记移除残留实体。</p>
      */
     void stop() {
         this.stopped = true;
+
+        if (!this.plugin.isEnabled()) {
+            this.chunks.clear();
+            this.used.set(0);
+            return;
+        }
 
         for (Key key : this.chunks.keySet()) {
             World world = this.plugin.getServer().getWorld(key.world());
