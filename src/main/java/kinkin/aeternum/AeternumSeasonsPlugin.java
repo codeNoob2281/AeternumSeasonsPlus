@@ -245,10 +245,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     private FoodRecipeBookLoot foodRecipeBookLoot;
     /**
-     * 季节植物控制器。
-     */
-    private SeasonalFloraController flora;
-    /**
      * 季节钟物品服务。
      */
     private SeasonClockService seasonClock;
@@ -513,7 +509,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.heatMobScaler = new HeatMobScaler(this);
         this.heatLootListener = new HeatLootListener(this);
         this.heatVariantListener = new HeatVariantListener(this);
-        this.flora = new SeasonalFloraController(this, this.seasons);
         this.fastLeafDecay = new FastLeafDecayService(this);
         this.villagerTypes = new VillagerTypeOverrides(this, this.lang);
         this.illusionerSpawn = new IllusionerSpawnListener(this);
@@ -583,7 +578,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.eventService.register();
         this.seasonalWeather.register();
         this.canopySnowPainter.register();
-        this.flora.register();
         this.fastLeafDecay.register();
         this.fishTraps.register();
         this.creatureGenerator.register();
@@ -781,10 +775,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
         if (this.heatWorldGuide != null) {
             this.heatWorldGuide.unregister();
-        }
-
-        if (this.flora != null) {
-            this.flora.unregister();
         }
 
         if (this.fishTraps != null) {
@@ -1005,10 +995,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
             this.heatWorldGuide.unregister();
         }
 
-        if (this.flora != null) {
-            this.flora.unregister();
-        }
-
         if (this.fishTraps != null) {
             this.fishTraps.unregister();
         }
@@ -1180,7 +1166,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.heatVariantListener = new HeatVariantListener(this);
         this.heatNetherPortals = new HeatNetherPortals(this);
         this.vanillaPortalIsolation = new VanillaPortalIsolation(this);
-        this.flora = new SeasonalFloraController(this, this.seasons);
         this.fastLeafDecay = new FastLeafDecayService(this);
         this.villagerTypes = new VillagerTypeOverrides(this, this.lang);
         this.illusionerSpawn = new IllusionerSpawnListener(this);
@@ -1240,7 +1225,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.eventService.register();
         this.seasonalWeather.register();
         this.canopySnowPainter.register();
-        this.flora.register();
         this.fastLeafDecay.register();
         this.fishTraps.register();
         this.creatureGenerator.register();
@@ -1330,17 +1314,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     public SeasonService getSeasons() {
         return this.seasons;
-    }
-
-    /**
-     * 判断指定方块是否已由新的原版作物季节服务接管。
-     *
-     * <p>旧版 {@link SeasonalFloraController} 仍负责季节植被清理与恢复，但不能再次拦截这些作物的
-     * 生长和骨粉事件，否则旧配置中的生物群系限制会覆盖 {@code crops.yml} 的规则。</p>
-     */
-    public boolean managesSeasonalCrop(Material material) {
-        return material != null && this.seasonalCropService != null && this.seasonalCropService.enabled()
-                && this.seasonalCropService.settings().crops().containsKey(material);
     }
 
     /**
