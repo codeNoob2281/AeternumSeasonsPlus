@@ -150,7 +150,7 @@ final class CropLoreListener implements Listener {
 
         this.scheduler.entity(villager, () -> {
             if (villager.isValid() && villager.getProfession() == Profession.FARMER) {
-                VillagerCropInventory.normalize(villager.getInventory(), this.lore::forVillager);
+                VillagerCropInventory.normalize(villager.getInventory(), this.lore::withoutOwnedLore);
             }
         }, () -> {
         });

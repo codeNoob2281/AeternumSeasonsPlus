@@ -30,5 +30,7 @@
   "farming.item.grape_juice": "§f葡萄汁",
   "farming.item.apple_juice": "§f苹果汁",
   "farming.item.banana_smoothie": "§f香蕉奶昔",
-  "farming.item.herb_apple_infusion": "§f草本苹果浸泡饮"
+  "farming.item.herb_apple_infusion": "§f草本苹果浸泡饮",
+  "farming.item.coffee": "§f咖啡",
+  "farming.item.hot_chocolate": "§f热巧克力"
 }

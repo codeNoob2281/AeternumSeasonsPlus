@@ -1548,6 +1548,7 @@ farming:
     table: '&e工作台内任意排列'
     ingredient: '&7{count} × &f{name}'
     nutrition: '&6饥饿 +{food} &7• 饱和度 {sat}'
+    clear_freezing: '&b解除冻结'
     bonus: '&b{name} {level}，持续 {time} 秒'
     cooldown: '&7共享加成冷却 • {time} 秒'
     source:
@@ -1571,6 +1572,7 @@ farming:
       absorption: 伤害吸收
       jump_boost: 跳跃提升
       water_breathing: 水下呼吸
+      night_vision: 夜视
     vanilla:
       APPLE: 苹果
       BREAD: 面包
@@ -1579,6 +1581,7 @@ farming:
       COOKED_COD: 熟鳕鱼
       BOWL: 碗
       SUGAR: 糖
+      COCOA_BEANS: 可可豆
       GLASS_BOTTLE: 玻璃瓶
       STICK: 木棍
       WATER_BUCKET: 水桶
@@ -1646,6 +1649,8 @@ farming:
     apple_juice: '&f苹果汁'
     banana_smoothie: '&f香蕉奶昔'
     herb_apple_infusion: '&f草本苹果浸泡饮'
+    coffee: '&f咖啡'
+    hot_chocolate: '&f热巧克力'
   error:
     visual: '&c无法更新作物模型 • {reason}'
     invalid_item: '&c未知的农业原料：{id}。'

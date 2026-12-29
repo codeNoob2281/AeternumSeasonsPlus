@@ -44,7 +44,7 @@ farming:
     onion: {material: POTATO, model: 20110, name_key: farming.item.onion}
     rice: {material: WHEAT, model: 20111, name_key: farming.item.rice}
     herbs: {material: WHEAT, model: 20112, name_key: farming.item.herbs}
-  # Food and drinks. To change the benefits, edit effect inside each food item.
+  # Food and drinks. Each item can grant up to two timed effects and clear freezing.
   foods:
     # Roll once for poison risk after eating raw tomato or banana. Set chance to 0 to disable.
     # duration_ticks sets poison duration. A chance of 0.02 means a 2% risk.
@@ -52,8 +52,9 @@ farming:
     # Shared cooldown between food bonuses. At 20 TPS, 600 ticks equal 30 seconds.
     bonus_cooldown_ticks: 600
     # nutrition restores hunger and saturation adjusts fullness. always_eat allows eating at full hunger.
-    # Under effect, duration_ticks sets the duration. At 20 TPS, 400, 600, and 800 ticks equal 20, 30, and 40 seconds.
-    # amplifier starts at 0 for level I. Omitting effect gives the food no special bonus.
+    # effect and secondary_effect share one cooldown. At 20 TPS, 400 duration_ticks equal 20 seconds.
+    # amplifier starts at 0 for level I. Omit both effects for no timed bonus.
+    # clear_freezing removes current freezing even during the cooldown; it does not prevent refreezing.
     items:
       beef_sandwich: {material: BREAD, model: 20113, name_key: farming.item.beef_sandwich, nutrition: 8, saturation: 0.8, always_eat: false, effect: {type: resistance, duration_ticks: 600, amplifier: 0}}
       chicken_sandwich: {material: BREAD, model: 20114, name_key: farming.item.chicken_sandwich, nutrition: 7, saturation: 0.8, always_eat: false, effect: {type: speed, duration_ticks: 600, amplifier: 0}}
@@ -75,6 +76,26 @@ farming:
       apple_juice: {material: POTION, model: 20130, name_key: farming.item.apple_juice, nutrition: 3, saturation: 0.4, always_eat: true}
       banana_smoothie: {material: POTION, model: 20131, name_key: farming.item.banana_smoothie, nutrition: 4, saturation: 0.5, always_eat: true, effect: {type: jump_boost, duration_ticks: 500, amplifier: 0}}
       herb_apple_infusion: {material: POTION, model: 20132, name_key: farming.item.herb_apple_infusion, nutrition: 3, saturation: 0.4, always_eat: true, effect: {type: regeneration, duration_ticks: 400, amplifier: 0}}
+      coffee:
+        material: POTION
+        model: 20133
+        name_key: farming.item.coffee
+        nutrition: 3
+        saturation: 0.4
+        always_eat: true
+        clear_freezing: true
+        effect: {type: speed, duration_ticks: 900, amplifier: 0}
+        secondary_effect: {type: night_vision, duration_ticks: 1200, amplifier: 0}
+      hot_chocolate:
+        material: POTION
+        model: 20134
+        name_key: farming.item.hot_chocolate
+        nutrition: 5
+        saturation: 0.6
+        always_eat: true
+        clear_freezing: true
+        effect: {type: resistance, duration_ticks: 400, amplifier: 0}
+        secondary_effect: {type: absorption, duration_ticks: 600, amplifier: 1}
   # Each ingredient occupies one crafting-grid slot; vanilla containers keep their normal remainder.
   # At most one extra stack when vanilla generates chest loot.
   # village covers villages and dungeon covers monster rooms. chance is the probability per chest, from 0 to 1.
@@ -107,6 +128,8 @@ farming:
     apple_juice: {enabled: true, result: apple_juice, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'vanilla:APPLE']}
     banana_smoothie: {enabled: true, result: banana_smoothie, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:MILK_BUCKET', 'farm:banana']}
     herb_apple_infusion: {enabled: true, result: herb_apple_infusion, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:WATER_BUCKET', 'farm:herbs', 'vanilla:APPLE']}
+    coffee: {enabled: true, result: coffee, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:COCOA_BEANS', 'vanilla:SUGAR']}
+    hot_chocolate: {enabled: true, result: hot_chocolate, amount: 1, ingredients: ['vanilla:GLASS_BOTTLE', 'vanilla:COCOA_BEANS', 'vanilla:MILK_BUCKET']}
   # Early yield applies one stage before maturity. Set early to 0 to disable.
   # Breaking a plant also returns seed_drop. Harvesting a reusable plant leaves its roots.
   plants:

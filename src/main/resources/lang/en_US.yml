@@ -1465,6 +1465,7 @@ farming:
     table: '&eCrafting table, any arrangement'
     ingredient: '&7{count} × &f{name}'
     nutrition: '&6Hunger +{food} &7• Saturation {sat}'
+    clear_freezing: '&bRemoves freezing'
     bonus: '&b{name} {level} for {time} s'
     cooldown: '&7Shared bonus cooldown • {time} s'
     source:
@@ -1488,6 +1489,7 @@ farming:
       absorption: Absorption
       jump_boost: Jump boost
       water_breathing: Water breathing
+      night_vision: Night vision
     vanilla:
       APPLE: Apple
       BREAD: Bread
@@ -1496,6 +1498,7 @@ farming:
       COOKED_COD: Cooked cod
       BOWL: Bowl
       SUGAR: Sugar
+      COCOA_BEANS: Cocoa beans
       GLASS_BOTTLE: Glass bottle
       STICK: Stick
       WATER_BUCKET: Water bucket
@@ -1563,6 +1566,8 @@ farming:
     apple_juice: '&fApple juice'
     banana_smoothie: '&fBanana smoothie'
     herb_apple_infusion: '&fHerbal apple infusion'
+    coffee: '&fCoffee'
+    hot_chocolate: '&fHot chocolate'
   error:
     visual: '&cCould not update crop models • {reason}'
     invalid_item: '&cUnknown farming ingredient: {id}.'

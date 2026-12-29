@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import kinkin.aeternum.calendar.Season;
 import kinkin.aeternum.farming.adapter.LangAdapter;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -20,7 +21,7 @@ import org.bukkit.plugin.Plugin;
  *
  * <p>识别到 {@link CropSettings#seeds()} 中的种子后，在物品 lore 末尾追加“适宜季节/温室光照/地下光照”
  * 三行，并把三行去色后的纯文本与标记写入物品 PDC，以便后续精确移除（{@link #stripOwnedLore}）
- * 或生成不带 lore 的村民库存物品副本（{@link #forVillager}）。带有自定义模型数据或其他命名空间
+ * 或生成用于村民库存和原版配方匹配的种子副本（{@link #withoutOwnedLore}）。带有自定义模型数据或其他命名空间
  * PDC 的第三方物品不会被改动，这是避免覆盖其它插件物品提示的边界条件。</p>
  */
 final class CropLoreService {
@@ -103,8 +104,13 @@ final class CropLoreService {
         return true;
     }
 
-    ItemStack forVillager(ItemStack original) {
-        if (original == null || this.settings.seeds().get(original.getType()) == null) {
+    boolean isSeed(Material material) {
+        return this.settings.seeds().containsKey(material);
+    }
+
+    /** 只在副本上移除本插件加的季节提示和标记；无可移除的提示时返回 null。 */
+    ItemStack withoutOwnedLore(ItemStack original) {
+        if (original == null || !this.isSeed(original.getType())) {
             return null;
         }
 

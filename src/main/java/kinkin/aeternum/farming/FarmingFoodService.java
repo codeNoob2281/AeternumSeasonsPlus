@@ -76,8 +76,8 @@ final class FarmingFoodService implements Listener {
             }, 1L);
         } else {
             FarmingFoodCatalog.Food food = this.foods.get(id);
-            if (food != null && food.effect() != null) {
-                this.scheduler.playerLater(player, () -> this.apply(player, food.effect()), 1L);
+            if (food != null && (food.clearFreezing() || !food.effects().isEmpty())) {
+                this.scheduler.playerLater(player, () -> this.apply(player, food), 1L);
             }
         }
     }
@@ -89,11 +89,17 @@ final class FarmingFoodService implements Listener {
     }
 
     /**
-     * 施加食物增益；冷却时间戳持久化在玩家 PDC 中，冷却期内不再施加新的食物增益。
-     * 仅在药水效果成功添加后才写入新的冷却截止时间（毫秒）。
+     * 即时解冻不受药水增益冷却影响。逐项跳过已有的效果；至少一项添加成功才写入一次冷却。
      */
-    private void apply(Player player, FarmingFoodCatalog.Effect bonus) {
+    private void apply(Player player, FarmingFoodCatalog.Food food) {
         if (!this.allowed(player)) {
+            return;
+        }
+        if (food.clearFreezing()) {
+            player.setFreezeTicks(0);
+            player.removePotionEffect(PotionEffectType.FREEZING);
+        }
+        if (food.effects().isEmpty()) {
             return;
         }
 
@@ -104,12 +110,18 @@ final class FarmingFoodService implements Listener {
             return;
         }
 
-        PotionEffectType type = PotionEffectType.getByKey(NamespacedKey.minecraft(bonus.type()));
-        if (type == null || player.hasPotionEffect(type)) {
-            return;
+        boolean applied = false;
+        for (FarmingFoodCatalog.Effect bonus : food.effects()) {
+            PotionEffectType type = PotionEffectType.getByKey(NamespacedKey.minecraft(bonus.type()));
+            if (type == null || player.hasPotionEffect(type)) {
+                continue;
+            }
+            if (player.addPotionEffect(new PotionEffect(type, bonus.durationTicks(), bonus.amplifier(), false, true, true))) {
+                applied = true;
+            }
         }
 
-        if (player.addPotionEffect(new PotionEffect(type, bonus.durationTicks(), bonus.amplifier(), false, true, true))) {
+        if (applied) {
             data.set(this.cooldown, PersistentDataType.LONG, now + this.foods.bonusCooldownTicks() * 50L);
         }
     }

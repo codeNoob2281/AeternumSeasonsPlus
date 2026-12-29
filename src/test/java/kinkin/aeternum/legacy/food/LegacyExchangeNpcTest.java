@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * 旧版物品兑换表的覆盖与种子映射回归测试。
+ * 旧版物品兑换表的覆盖、种子与热饮映射回归测试。
  */
 class LegacyExchangeNpcTest {
 
@@ -16,6 +16,12 @@ class LegacyExchangeNpcTest {
         assertEquals("tomato_seed", LegacyExchangeNpc.newItemFor("tomato"));
         assertEquals("onion", LegacyExchangeNpc.newItemFor("onion"));
         assertEquals("rice_seed", LegacyExchangeNpc.newItemFor("rice"));
+    }
+
+    @Test
+    void exchangesHotDrinksForTheirModernCounterparts() {
+        assertEquals("coffee", LegacyExchangeNpc.newItemFor("coffee"));
+        assertEquals("hot_chocolate", LegacyExchangeNpc.newItemFor("hot_chocolate"));
     }
 
     @Test

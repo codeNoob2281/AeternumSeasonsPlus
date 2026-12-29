@@ -68,10 +68,10 @@ public final class LegacyExchangeNpc implements Listener {
             new Offer("vegetable_bread", "vegetable_rice"),
             new Offer("meat_sandwich", "beef_sandwich"),
             new Offer("beef_rice_stew", "beef_rice_stew"),
-            new Offer("coffee", "grape_juice"),
+            new Offer("coffee", "coffee"),
             new Offer("herbal_tea", "herb_tea"),
             new Offer("energy_drink", "grape_tea"),
-            new Offer("hot_chocolate", "banana_smoothie"));
+            new Offer("hot_chocolate", "hot_chocolate"));
 
     private final AeternumSeasonsPlugin plugin;
     private final LegacyFoodCatalog catalog;

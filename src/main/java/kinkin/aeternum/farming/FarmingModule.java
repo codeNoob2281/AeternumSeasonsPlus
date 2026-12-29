@@ -104,7 +104,7 @@ public final class FarmingModule implements Listener {
         this.items.models(this.settings.visuals().models());
         this.guide = new FarmingGuide(lang, this.settings, this.items, foodDefinitions, availableRecipes);
         this.food = new FarmingFoodService(plugin, scheduler, this.settings, worlds, this.items, foodDefinitions);
-        this.recipes = new FarmingRecipeService(plugin, lang, this.items, availableRecipes);
+        this.recipes = new FarmingRecipeService(plugin, lang, this.items, availableRecipes, new CropLoreService(plugin, cropSettings, lang));
         this.guide.bind(this.recipes, cropSettings.greenhouse().enabled());
         this.growth = new FarmingGrowthService(plugin, scheduler, this.settings, worlds, calendar, this.store, cropSettings, lang, compost);
         FarmingYield yields = new FarmingYield(calendar, this.growth.greenhouse());

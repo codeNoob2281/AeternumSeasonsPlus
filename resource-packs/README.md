@@ -58,7 +58,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 **材质包必须与插件一起升级。** 物品模型依赖插件写入的 `CustomModelData`：
 
 - Java 现代物品定义：新农业物品在 `assets/minecraft/items/<底材>.json` 用 `range_dispatch` 匹配
-  `custom_model_data` `20101–20132`，指向 `aeternumseasons:item/farming/<id>` 模型；`visuals.item_models`
+  `custom_model_data` `20101–20134`，指向 `aeternumseasons:item/farming/<id>` 模型；`visuals.item_models`
   开启（默认）时写入该 CMD，材质包未加载时回退原版底材，关闭时不写 CMD、只显示底材。之前的
   `item_model = aeternumseasons:farming/<id>` 定义仍保留，兼容已创建的旧物品；legacy 季节食物保留
   `2301–2313` 的 `range_dispatch`；
@@ -75,7 +75,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 | 插件版本 | Java 包 | Bedrock 包 | 备注 |
 |----------|---------|------------|------|
-| 5.0.0（当前 `dev`） | `AeternumSeasons-Farming`（pack_format 34） | `AeternumSeasons-Farming` 2.0.0 | 源解包自上游分发包，未修改内容 |
+| 5.0.0（当前 `dev`） | `AeternumSeasons-Farming`（pack_format 34） | `AeternumSeasons-Farming` 2.0.0 | 在上游基础上补充物品模型、贴图及兼容映射 |
 | 上游 1.0-BETA | 同包 | 同包 | 原作者分发版本，见下方来源 |
 
 ## 四本指南书封面
@@ -113,6 +113,9 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 ## 季节食物与作物外观（5.0.0）
 
+新版咖啡和热巧克力使用 `potion` 底材，CMD 分别为 `20133`、`20134`。新旧版同名饮品共用模型，
+咖啡使用独立的深棕色贴图，不再与香蕉奶昔同色。旧版饮品仍按下表中的 `honey_bottle` 映射显示。
+
 `LegacyFoodCatalog` 写入的是 `CustomModelData 2301–2313`，与上游 1.0-BETA 包的 `201xx` 段不同。
 1.21.4+ 客户端只读 `assets/minecraft/items/<底材>.json` 或 `item_model` 组件，不再读取
 `legacy/` 里的 `overrides`，所以为 6 种底材补充了按 `custom_model_data` 分派的现代物品定义：
@@ -138,7 +141,7 @@ CI 在每次 push / PR 都会构建材质包；打 `v*-release` tag 时，插件
 
 ## 来源与版权
 
-材质包源从上游分发包 `Aeternum-Seasons-main.zip` 解包得到，未作内容修改。
+材质包源基于上游分发包 `Aeternum-Seasons-main.zip` 解包后修改。
 
 - 上游项目：https://github.com/KinkinxD12/Aeternum-Seasons
 - 原始 zip SHA-256：`b4af8efd66e23290db81da211690defd5340295f904f9976274a2b717a0cbc44`

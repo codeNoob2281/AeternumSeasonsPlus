@@ -1,7 +1,9 @@
 package kinkin.aeternum.farming;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
@@ -19,7 +21,7 @@ import org.bukkit.inventory.meta.components.FoodComponent;
 final class FarmingFoodCatalog {
     /** 允许在配置中出现的状态效果类型 ID（对应原版效果名的小写下划线形式）。 */
     private static final Set<String> EFFECTS = Set.of(
-            "speed", "haste", "regeneration", "resistance", "absorption", "jump_boost", "water_breathing");
+            "speed", "haste", "regeneration", "resistance", "absorption", "jump_boost", "water_breathing", "night_vision");
 
     /** 食物 ID 到属性的不变映射。 */
     private final Map<String, Food> foods;
@@ -103,38 +105,23 @@ final class FarmingFoodCatalog {
                 throw invalid("items." + id + ".always_eat");
             }
 
-            Effect effect = null;
-            if (entry.contains("effect")) {
-                ConfigurationSection effectSection = entry.getConfigurationSection("effect");
-                if (effectSection == null
-                        || !effectSection.isString("type")
-                        || !EFFECTS.contains(effectSection.getString("type"))) {
-                    throw invalid("items." + id + ".effect.type");
-                }
+            if (entry.contains("clear_freezing") && !entry.isBoolean("clear_freezing")) {
+                throw invalid("items." + id + ".clear_freezing");
+            }
 
-                if (!effectSection.isInt("duration_ticks")
-                        || effectSection.getInt("duration_ticks") < 1
-                        || effectSection.getInt("duration_ticks") > 12000) {
-                    throw invalid("items." + id + ".effect.duration_ticks");
+            List<Effect> effects = new ArrayList<>(2);
+            for (String key : List.of("effect", "secondary_effect")) {
+                if (entry.contains(key)) {
+                    effects.add(readEffect(entry.getConfigurationSection(key), "items." + id + "." + key));
                 }
-
-                if (!effectSection.isInt("amplifier")
-                        || effectSection.getInt("amplifier") < 0
-                        || effectSection.getInt("amplifier") > 1) {
-                    throw invalid("items." + id + ".effect.amplifier");
-                }
-
-                effect = new Effect(
-                        effectSection.getString("type"),
-                        effectSection.getInt("duration_ticks"),
-                        effectSection.getInt("amplifier"));
             }
 
             foods.put(id, new Food(
                     entry.getInt("nutrition"),
                     (float) saturation,
                     entry.getBoolean("always_eat"),
-                    effect));
+                    entry.getBoolean("clear_freezing"),
+                    List.copyOf(effects)));
         }
 
         double chance = 0.0;
@@ -158,6 +145,21 @@ final class FarmingFoodCatalog {
         }
 
         return new FarmingFoodCatalog(foods, root.getInt("bonus_cooldown_ticks"), chance, ticks);
+    }
+
+    private static Effect readEffect(ConfigurationSection section, String path) {
+        if (section == null || !section.isString("type") || !EFFECTS.contains(section.getString("type"))) {
+            throw invalid(path + ".type");
+        }
+        int duration = section.getInt("duration_ticks");
+        if (!section.isInt("duration_ticks") || duration < 1 || duration > 12000) {
+            throw invalid(path + ".duration_ticks");
+        }
+        int amplifier = section.getInt("amplifier");
+        if (!section.isInt("amplifier") || amplifier < 0 || amplifier > 1) {
+            throw invalid(path + ".amplifier");
+        }
+        return new Effect(section.getString("type"), duration, amplifier);
     }
 
     void apply(String id, ItemMeta meta) {
@@ -191,7 +193,7 @@ final class FarmingFoodCatalog {
     record Effect(String type, int durationTicks, int amplifier) {
     }
 
-    /** 单个自定义食物的属性；{@code saturation} 在加载时收窄为 Bukkit {@link FoodComponent} 所需的 float。 */
-    record Food(int nutrition, float saturation, boolean alwaysEat, Effect effect) {
+    /** 单个食物的属性；解冻独立于定时增益，所有定时增益共用一次冷却。 */
+    record Food(int nutrition, float saturation, boolean alwaysEat, boolean clearFreezing, List<Effect> effects) {
     }
 }

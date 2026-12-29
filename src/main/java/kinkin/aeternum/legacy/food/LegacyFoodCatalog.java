@@ -397,10 +397,8 @@ public final class LegacyFoodCatalog {
     }
 
     /**
-     * 注册 8 条旧版菜肴的工作台配方（无序/有序）。
-     *
-     * <p>配方键使用 {@code new NamespacedKey(plugin, dishId)}，与 farming 模块的
-     * {@code farming_food_<id>} 键互不冲突，可安全并存。</p>
+     * 注册旧版菜肴的工作台配方。咖啡、热巧克力的材料与新版完全相同，
+     * 即使配方键不同也会争用合成结果，因此仅在农业模块停用时注册旧版热饮。
      */
     void registerRecipes() {
         ItemStack tomatoSalad = this.createDish(ID_TOMATO_SALAD, null);
@@ -433,13 +431,7 @@ public final class LegacyFoodCatalog {
         stewRecipe.addIngredient(new RecipeChoice.MaterialChoice(new Material[]{Material.COOKED_BEEF, Material.COOKED_MUTTON, Material.COOKED_PORKCHOP, Material.COOKED_CHICKEN}));
         stewRecipe.addIngredient(Material.BEETROOT_SEEDS);
         Bukkit.addRecipe(stewRecipe);
-        ItemStack coffee = this.createDish(ID_COFFEE, null);
-        NamespacedKey coffeeKey = new NamespacedKey(this.plugin, "coffee");
-        ShapelessRecipe coffeeRecipe = new ShapelessRecipe(coffeeKey, coffee);
-        coffeeRecipe.addIngredient(Material.GLASS_BOTTLE);
-        coffeeRecipe.addIngredient(Material.COCOA_BEANS);
-        coffeeRecipe.addIngredient(Material.SUGAR);
-        Bukkit.addRecipe(coffeeRecipe);
+        this.registerLegacyHotDrink(ID_COFFEE, Material.SUGAR);
         ItemStack herbalTea = this.createDish(ID_HERBAL_TEA, null);
         NamespacedKey teaKey = new NamespacedKey(this.plugin, "herbal_tea");
         ShapelessRecipe teaRecipe = new ShapelessRecipe(teaKey, herbalTea);
@@ -454,17 +446,22 @@ public final class LegacyFoodCatalog {
         energyRecipe.addIngredient(Material.REDSTONE);
         energyRecipe.addIngredient(Material.GLOWSTONE_DUST);
         Bukkit.addRecipe(energyRecipe);
-        ItemStack hotChocolate = this.createDish(ID_HOT_CHOCOLATE, null);
-        NamespacedKey chocoKey = new NamespacedKey(this.plugin, "hot_chocolate");
-        ShapelessRecipe chocoRecipe = new ShapelessRecipe(chocoKey, hotChocolate);
-        chocoRecipe.addIngredient(Material.GLASS_BOTTLE);
-        chocoRecipe.addIngredient(Material.COCOA_BEANS);
-        chocoRecipe.addIngredient(Material.MILK_BUCKET);
-        Bukkit.addRecipe(chocoRecipe);
+        this.registerLegacyHotDrink(ID_HOT_CHOCOLATE, Material.MILK_BUCKET);
+    }
+
+    private void registerLegacyHotDrink(String id, Material ingredient) {
+        if (this.plugin.getFarming() != null && this.plugin.getFarming().enabled()) {
+            return;
+        }
+        ShapelessRecipe recipe = new ShapelessRecipe(new NamespacedKey(this.plugin, id), this.createDish(id, null));
+        recipe.addIngredient(Material.GLASS_BOTTLE);
+        recipe.addIngredient(Material.COCOA_BEANS);
+        recipe.addIngredient(ingredient);
+        Bukkit.addRecipe(recipe);
     }
 
     /**
-     * 移除 8 条旧版菜肴配方。
+     * 按旧版菜肴键清理配方，未注册的键不产生影响。
      */
     void removeRecipes() {
         for (String key : DISH_DEFINITIONS.keySet()) {

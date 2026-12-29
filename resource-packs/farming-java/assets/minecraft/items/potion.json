@@ -49,6 +49,20 @@
         "threshold": 20133,
         "model": {
           "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/coffee"
+        }
+      },
+      {
+        "threshold": 20134,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/hot_chocolate"
+        }
+      },
+      {
+        "threshold": 20135,
+        "model": {
+          "type": "minecraft:model",
           "model": "minecraft:item/potion",
           "tints": [
             {

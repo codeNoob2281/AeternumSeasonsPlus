@@ -255,9 +255,13 @@ final class FarmingGuide {
         FarmingFoodCatalog.Food food = this.foods.get(recipe.result());
         if (food != null) {
             lore.add(this.lang.text("farming.guide.nutrition", Map.of("food", food.nutrition(), "sat", food.saturation())));
-            FarmingFoodCatalog.Effect effect = food.effect();
-            if (effect != null) {
+            if (food.clearFreezing()) {
+                lore.add(this.lang.text("farming.guide.clear_freezing"));
+            }
+            for (FarmingFoodCatalog.Effect effect : food.effects()) {
                 lore.add(this.lang.text("farming.guide.bonus", Map.of("name", this.lang.text("farming.guide.effect." + effect.type()), "level", effect.amplifier() + 1, "time", effect.durationTicks() / 20.0)));
+            }
+            if (!food.effects().isEmpty()) {
                 lore.add(this.lang.text("farming.guide.cooldown", Map.of("time", this.foods.bonusCooldownTicks() / 20.0)));
             }
         }

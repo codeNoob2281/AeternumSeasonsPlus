@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 import kinkin.aeternum.farming.adapter.LangAdapter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -33,13 +34,16 @@ final class FarmingRecipeService {
     private final LangAdapter lang;
     private final FarmingItemRegistry items;
     private final Map<String, FarmingRecipeCatalog.Recipe> recipes;
+    private final CropLoreService cropLore;
     private final Set<NamespacedKey> registered = ConcurrentHashMap.newKeySet();
 
-    FarmingRecipeService(Plugin plugin, LangAdapter lang, FarmingItemRegistry items, Map<String, FarmingRecipeCatalog.Recipe> recipes) {
+    FarmingRecipeService(Plugin plugin, LangAdapter lang, FarmingItemRegistry items,
+            Map<String, FarmingRecipeCatalog.Recipe> recipes, CropLoreService cropLore) {
         this.plugin = plugin;
         this.lang = lang;
         this.items = items;
         this.recipes = recipes;
+        this.cropLore = cropLore;
     }
 
     boolean registered(String id) {
@@ -78,9 +82,12 @@ final class FarmingRecipeService {
                         }
                     }
 
-                    ingredients.add(new RecipeChoice.ExactChoice(choices));
+                    ingredients.add(RecipeChoice.exactChoice(choices));
                 } else {
-                    ingredients.add(new RecipeChoice.ExactChoice(new ItemStack(ingredient.vanilla())));
+                    ItemStack plain = new ItemStack(ingredient.vanilla());
+                    ingredients.add(this.cropLore.isSeed(ingredient.vanilla())
+                            ? seedChoice(plain, this.cropLore::withoutOwnedLore)
+                            : RecipeChoice.exactChoice(plain));
                 }
             }
 
@@ -114,6 +121,23 @@ final class FarmingRecipeService {
                 this.plugin.getLogger().warning(this.lang.text("farming.log.recipe_conflict", Map.of("recipe", definition.id())));
             }
         }
+    }
+
+    /**
+     * 可可豆等原版种子在拾取后带有季节提示，不能只和裸物品比对。按标记剥离副本上的提示，
+     * 不依赖提示的语言或当前配置；剩余元数据仍须与原版一致，避免误耗同底材的自定义物品。
+     */
+    static RecipeChoice seedChoice(ItemStack plain, UnaryOperator<ItemStack> withoutOwnedLore) {
+        return RecipeChoice.predicateChoice(stack -> {
+            if (stack.getType() != plain.getType()) {
+                return false;
+            }
+            if (plain.isSimilar(stack)) {
+                return true;
+            }
+            ItemStack stripped = withoutOwnedLore.apply(stack);
+            return stripped != null && plain.isSimilar(stripped);
+        }, plain);
     }
 
     /**

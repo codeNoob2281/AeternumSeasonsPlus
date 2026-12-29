@@ -42,7 +42,7 @@ public final class LegacyFoodListener implements Listener {
     }
 
     /**
-     * 注册事件监听与旧版 8 条硬编码配方，并清除在线玩家背包中旧版食物的发光标记。
+     * 注册事件监听与未由新版接管的旧版配方，并清除在线玩家背包中旧版食物的发光标记。
      */
     public void register() {
         this.catalog.registerRecipes();
