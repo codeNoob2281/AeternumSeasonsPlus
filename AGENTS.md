@@ -22,7 +22,7 @@ mvn -o clean package              # 打包，产物 target/AeternumSeasons-<vers
 - 依赖版本固定在 `pom.xml`，且全部是 `provided`：`paper-api 26.4.1.build.76-alpha`、`worldguard-bukkit 7.0.17`、`worldedit-bukkit 7.4.2`、`placeholderapi 2.11.7`、`custom-crops 3.6.40`。
 - WorldGuard / WorldEdit 暂不升级（新版未经兼容性验证），升级前先确认服务端行为。
 - CI（`.github/workflows/build.yml`）：push/PR 到 `master` 时用 Zulu JDK 25 构建并跑测试；push `v*-release` tag 才创建 GitHub Release（jar + 材质包）。版本降级检查只在 `master` push 时执行。
-- 单元测试在 `src/test/java`，目前覆盖季节指南布局、旧版作物迁移器、旧版兑换表、生物群系备份编解码、生物群系分区数据、作物生长策略、农业视觉配置、热饮配方与效果；改动相关逻辑时补测试并跑 `mvn -o test`。
+- 单元测试在 `src/test/java`，目前覆盖季节指南布局、旧版作物迁移器、旧版兑换表、生物群系备份编解码、生物群系分区数据、作物生长策略、农业视觉配置、热饮配方与效果、语言文件键一致性、`/season farming` 子命令权限分类；改动相关逻辑时补测试并跑 `mvn -o test`。
 
 ## 协作规则
 
@@ -30,6 +30,11 @@ mvn -o clean package              # 打包，产物 target/AeternumSeasons-<vers
 - 每次改动要**当次清理孤儿代码与过时文档**：被改动废弃、失去调用方的方法/字段/常量/配置/语言键/翻译文件要一并删除；过时的 Javadoc、README、AGENTS.md 描述要同步更新。
 - 提交信息风格沿用 Conventional Commits（`feat:`、`fix:`、`refactor:`、`style:`、`chore:`、`ci:`、`build:`），描述用中文。
 - 不要手改 `target/`、`dist/`（生成物，已 gitignore）；日志 `*.log` 也不入库。
+
+## 权限控制准则
+
+- **默认拒绝**：命令子命令与受权限保护的操作默认按管理权限处理（`aeternum.command.base` 或对应的专属权限节点），只有**明确列入只读白名单**的子命令/操作才允许仅凭低权限（如 `aeternum.command.info`）执行。新增子命令一律默认需要管理权限，除非显式加入白名单（例如 `SeasonCommand.FARMING_INFO_SUBCOMMANDS`）。
+- 白名单与权限判断在命令执行和 Tab 补全中共用同一处逻辑，避免补全暴露未授权子命令；修改权限规则时同步更新 `plugin.yml` 的权限默认值与单元测试。
 
 ## 目录结构
 
@@ -64,7 +69,7 @@ dist/                            # 材质包生成物（gitignore）
 - **语言文件只维护两种**：`src/main/resources/lang/en_US.yml`（英文）与 `zh_CN.yml`（简体中文）。新增文案**必须同时加到这两个文件**，不要重新引入其他语言文件；服务端 `lang/` 目录里的旧语言文件不会再被加载。
 - `LanguageManager.SUPPORTED_LANGUAGES` 是唯一的内置语言清单；`lang.yml` 的 `enabled` 只列这两种，`default: auto` 表示按客户端语言匹配，未支持的语言回退到 `en_US`。加载时会忽略旧 `lang.yml` 中残留的已下线语言代码（老服务端无需手动清理）。
 - 玩家语言解析顺序：精确匹配 → 同主语言前缀匹配（如 `zh_TW` → `zh_CN`）→ `default` → `en_US`。缺失键回退 `en_US`，再缺失则返回键名本身。
-- 农业配方用 `ExactChoice` 匹配多语言自定义物品变体，`FarmingRecipeService.recipeLanguages()` 必须覆盖全部受支持语言（`en_US`、`zh_CN`）；增删语言时同步修改它。对可可豆等原版种子，匹配时只在副本上去掉插件写入的季节提示和标记，其他元数据仍须与原版一致。
+- 农业配方用 `ExactChoice` 匹配多语言自定义物品变体，`FarmingRecipeService.recipeLanguages()` 直接按 `LanguageManager.SUPPORTED_LANGUAGES` 覆盖全部受支持语言（`en_US`、`zh_CN`）；增删语言时只需维护该清单与对应语言文件。对可可豆等原版种子，匹配时只在副本上去掉插件写入的季节提示和标记，其他元数据仍须与原版一致。
 - 材质包内的语言 JSON 同样只有 `resource-packs/farming-java/assets/aeternumseasons/lang/en_us.json` 与 `zh_cn.json`。
 - **`src/main/resources/` 下所有 YAML 配置注释一律使用英文**（包括整行注释与行尾注释），不要写西班牙语/中文/双语对照。注释只描述行为、单位、取值范围、默认值含义，不要改配置键和值。改注释后用 YAML 解析器比较修改前后数据一致（注释不影响解析结果）。
 - `plugin.yml` 里的 description 等字符串是历史遗留值，不是注释；除非需求明确要求，不要顺手改动。
@@ -80,7 +85,7 @@ dist/                            # 材质包生成物（gitignore）
   - 指南与菜单：`FarmingGuide`、`FarmingFoodService` 配套的 `guide/GuideMenu`、`GuideMenuListener`、`CropLoreService`、`VillagerCropInventory`。
   - 值对象/策略：`FarmingYield`、`FarmingHarvestPolicy`、`FarmingPlantLifecycle`、`FarmingWildCrop`、`FarmingInteraction`、`CropRule`、`CropGrowthPolicy`、`GreenhouseDetector`、`CropPosition`、`CropEnvironment`、`FarmingChunkData`、`FarmingChunkStore`。
 - 适配层 `farming.adapter.*`：`CalendarAdapter`（季节快照）、`PluginSettingsAdapter`（世界开关）、`SchedulerAdapter`（Paper/Folia 区域调度，**不要直接假设全局线程**）、`LandAccessAdapter`（WorldGuard 等领地权限）、`BiomeAdapter`、`CompostAdapter`、`LangAdapter`（逐玩家翻译，`withViewer` 设置当前查看者）、`BedrockAdapter`、`CalendarSnapshot`。
-- `FarmingModule` 对外 API（`openGuide`、`enabled`、`itemIds`、`speciesIds`、`speciesSeasons`、`speciesStages`、`stats`、`info`、`generate`、`spawn`、`createItem`、`itemStackLimit`、`owns`、`setStage`、`importLegacyPlant`、`start`、`stop`）由主类/命令调用；改签名前先全局搜索调用方。`CropDataMigrator`（`/seasonfood migratelegacy`）是一次性旧数据迁移入口；`/seasonfood legacy_exchange_npc summon|remove` 通过 `LegacyExchangeNpc` 召唤/移除附近旧物兑换村民（旧版种子种植由 `LegacyFoodListener` 拦截）。
+- `FarmingModule` 对外 API（`openGuide`、`enabled`、`itemIds`、`speciesIds`、`speciesSeasons`、`speciesStages`、`stats`、`info`、`generate`、`spawn`、`createItem`、`itemStackLimit`、`owns`、`setStage`、`importLegacyPlant`、`start`、`stop`）由主类/命令调用；改签名前先全局搜索调用方。`CropDataMigrator`（`/seasonfood migratelegacy confirm`，按玩家 60 秒窗口二次确认）是一次性旧数据迁移入口；`/seasonfood legacy_exchange_npc summon|remove` 通过 `LegacyExchangeNpc` 召唤/移除附近旧物兑换村民（旧版种子种植由 `LegacyFoodListener` 拦截）。
 - 农业配置：`farming.yml` 管自定义植物/物品/食物/配方/战利品/视觉模型（注释里说明字段含义）；`crops.yml` 管原版作物季节规则、温室、月光、害虫、骨粉植被与旧版堆肥配置。改配置键时要同步 `FarmingSettings`/`CropSettings` 的读取路径与默认值。
 - 旧版食物不再注册任何工作台配方，只有新版农业配方（`farming.yml` 的 `recipes`）可以合成；旧版菜肴仅保留食用、展示与兑换兼容。食物的 `effect` 与 `secondary_effect` 共用一次加成冷却，`clear_freezing` 仅解除当前冻结，不受冷却限制。
 - **源码风格**：本模块已从反编译代码整理为源码风格，后续改动保持这一标准：

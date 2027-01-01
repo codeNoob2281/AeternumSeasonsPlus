@@ -96,12 +96,12 @@ cmd:
       inactive: '&7状态: &f未激活'
   seasonfood:
     no_permission: '&c你没有权限使用此命令。'
-    usage: '&e用法: /{label} give <legacy_crop_buddle|legacy_food_buddle> | /{label} migratelegacy | /{label} legacy_exchange_npc <summon|remove>'
+    usage: '&e用法: /{label} give <legacy_crop_buddle|legacy_food_buddle> | /{label} migratelegacy [confirm] | /{label} legacy_exchange_npc <summon|remove>'
     unknown_bundle: '&c未知的收纳袋类型 &e{type}&c，可用: &f{types}'
     disabled: '&c季节食物功能已在 config.yml 中禁用。'
     given: '&a已获得 {name}&a。'
     migrate:
-      confirm: '&e此操作会把 seasonfoods_crops.yml 中的旧版番茄/洋葱作物迁移到新的农业模块，并清理旧版水稻，且无法撤销。请在 60 秒内再次输入 &f/{label} migratelegacy &e确认。'
+      confirm: '&e此操作会把 seasonfoods_crops.yml 中的旧版番茄/洋葱作物迁移到新的农业模块，并清理旧版水稻，且无法撤销。请在 60 秒内再次输入 &f/{label} migratelegacy confirm &e确认。'
       already_done: '&e旧版作物数据迁移已经完成。报告：&fdata/legacy_crop_migration_report.yml'
       usage: '&e用法: /{label} migratelegacy [confirm]'
       running: '&e旧版作物数据迁移正在运行。'
@@ -141,12 +141,11 @@ cmd:
       mode:
         fixed: 固定
         variable: 动态
-        false: 关闭
+        'off': 关闭
       set:
         fixed: '&a已启用固定HUD显示。'
         variable: '&a已开启动态HUD模式。'
         'off': '&cHUD已禁用。'
-        false: '&aHUD disabled.'
     help: '&e用法: /{label} <info|set|skipday|day|month|reload|hud>'
 event:
   blood_moon:
@@ -302,6 +301,7 @@ guide:
   book_title: Aeternum 季节指南
   book_author: Aeternum
   book_given: 季节指南已授予您。
+  book_welcome: 欢迎！季节指南已放入你的背包。
   current: '当前季节: {season}'
   intro: 本指南总结了每个季节的天气、事件、作物和动物迁徙情况。
   section:
@@ -2000,6 +2000,7 @@ legacy:
     unknown_action: '&c未知的旧物兑换操作 &e{action}&c，请使用 summon 或 remove。'
     usage: '&e用法: /{label} legacy_exchange_npc <summon|remove>'
     unavailable: '&c农业模块已禁用，旧物兑换不可用。'
+    item_unavailable: '&c该兑换项目前不可用：目标物品未定义或无法创建。'
     title: '&0旧物兑换'
     old: '&7旧版：{name}'
     new: '&7新版：{name}'

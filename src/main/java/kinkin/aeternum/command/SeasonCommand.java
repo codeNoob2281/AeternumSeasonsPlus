@@ -32,6 +32,12 @@ import java.util.logging.Level;
  * 无玩家上下文时会回退到英文或纯文本提示。</p>
  */
 public final class SeasonCommand implements CommandExecutor, TabCompleter {
+    /**
+     * 允许仅凭 {@code aeternum.command.info}（默认所有玩家拥有）执行的只读子命令白名单。
+     * 其余子命令一律需要 {@code aeternum.command.base}。
+     */
+    private static final List<String> FARMING_INFO_SUBCOMMANDS = List.of("stats", "info", "guide");
+
     private final AeternumSeasonsPlugin plugin;
     private final SeasonService seasons;
     private final HudService hud;
@@ -531,11 +537,18 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
 
+        boolean admin = sender.hasPermission("aeternum.command.base");
         if (args.length == 2) {
-            return filterPrefix(List.of("stats", "info", "give", "spawn", "generate", "stage", "mature", "guide"), args[1]);
+            List<String> subcommands = admin
+                    ? List.of("stats", "info", "give", "spawn", "generate", "stage", "mature", "guide")
+                    : FARMING_INFO_SUBCOMMANDS;
+            return filterPrefix(subcommands, args[1]);
         }
 
         String sub = args[1].toLowerCase(Locale.ROOT);
+        if (!admin && !farmingSubcommandAllowsInfo(sub)) {
+            return Collections.emptyList();
+        }
         if (args.length == 3) {
             if ("info".equals(sub) || "spawn".equals(sub)) {
                 List<String> species = new ArrayList<>(farming.speciesIds());
@@ -563,6 +576,14 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
     }
 
     /**
+     * 判断 /season farming 子命令是否在只读白名单内，可仅凭 {@code aeternum.command.info} 执行；
+     * 未列入白名单的子命令（包括新增或未知子命令）默认需要 {@code aeternum.command.base}。
+     */
+    static boolean farmingSubcommandAllowsInfo(String sub) {
+        return FARMING_INFO_SUBCOMMANDS.contains(sub);
+    }
+
+    /**
      * 按输入前缀过滤候选子命令（忽略大小写）。
      */
     private static List<String> filterPrefix(List<String> candidates, String prefix) {
@@ -582,6 +603,10 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
      * <p>支持 stats / info &lt;species&gt; / give &lt;player&gt; &lt;id&gt; [amount] /
      * spawn &lt;species&gt; / generate / stage &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;stage&gt; /
      * mature &lt;x&gt; &lt;y&gt; &lt;z&gt; / guide。</p>
+     *
+     * <p>权限采用默认拒绝策略：只有白名单内的只读子命令 stats / info / guide 允许
+     * {@code aeternum.command.info} 或 {@code aeternum.command.base}；其余子命令一律需要
+     * {@code aeternum.command.base}。</p>
      */
     private void handleFarming(CommandSender sender, String[] args) {
         if (sender instanceof Player viewer) {
@@ -604,6 +629,10 @@ public final class SeasonCommand implements CommandExecutor, TabCompleter {
         }
 
         String sub = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        if (!sender.hasPermission("aeternum.command.base") && !farmingSubcommandAllowsInfo(sub)) {
+            this.deny(sender);
+            return;
+        }
         switch (sub) {
             case "stats":
                 sender.sendMessage(farming.stats());

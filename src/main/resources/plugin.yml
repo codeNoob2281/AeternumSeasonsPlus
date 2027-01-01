@@ -43,7 +43,7 @@ commands:
 
   seasonfood:
     description: "Give seasonal crop/food bundles (OP only)"
-    usage: "/seasonfood give <legacy_crop_buddle|legacy_food_buddle> | /seasonfood migratelegacy | /seasonfood legacy_exchange_npc <summon|remove>"
+    usage: "/seasonfood give <legacy_crop_buddle|legacy_food_buddle> | /seasonfood migratelegacy [confirm] | /seasonfood legacy_exchange_npc <summon|remove>"
 
 permissions:
   aeternum.events: { default: op }

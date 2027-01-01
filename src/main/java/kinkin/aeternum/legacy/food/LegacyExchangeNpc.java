@@ -218,7 +218,8 @@ public final class LegacyExchangeNpc implements Listener {
     }
 
     /**
-     * 打开兑换菜单：每个旧版物品占一格，附带对应新版物品、名称与操作提示。
+     * 打开兑换菜单：每个旧版物品占一格，附带对应新版物品、名称与操作提示；
+     * 目标新版物品无法创建的选项不显示也不注册点击映射。
      */
     private void open(Player player) {
         // farming.createItem 的显示名走 LangAdapter.text，需要把玩家设为当前翻译上下文才会用玩家语言。
@@ -226,7 +227,10 @@ public final class LegacyExchangeNpc implements Listener {
             ExchangeMenu menu = new ExchangeMenu(this.plugin.lang.tr(player, "legacy.exchange.title"));
             for (int index = 0; index < OFFERS.size(); index++) {
                 Offer offer = OFFERS.get(index);
-                menu.offer(FIRST_OFFER_SLOT + index, this.offerIcon(player, offer), offer);
+                ItemStack icon = this.offerIcon(player, offer);
+                if (icon != null) {
+                    menu.offer(FIRST_OFFER_SLOT + index, icon, offer);
+                }
             }
             menu.all(GuideMenu.icon(org.bukkit.Material.HOPPER,
                     this.plugin.lang.tr(player, "legacy.exchange.all_title"),
@@ -237,9 +241,13 @@ public final class LegacyExchangeNpc implements Listener {
 
     /**
      * 构造单个兑换选项的按钮：图标使用新版物品，lore 同时注明旧版名称、新版名称与操作方式。
+     * 目标新版物品无法创建时返回 {@code null}。
      */
     private ItemStack offerIcon(Player player, Offer offer) {
-        ItemStack icon = this.plugin.getFarming().createItem(offer.newId(), 1);
+        ItemStack icon = this.createNew(offer.newId(), 1);
+        if (icon == null) {
+            return null;
+        }
         ItemMeta meta = icon.getItemMeta();
         if (meta != null) {
             List<String> lore = meta.getLore() == null ? new ArrayList<>() : new ArrayList<>(meta.getLore());
@@ -251,6 +259,21 @@ public final class LegacyExchangeNpc implements Listener {
             icon.setItemMeta(meta);
         }
         return icon;
+    }
+
+    /**
+     * 创建指定数量的新版兑换物品；农业模块不可用、ID 未注册或创建失败时返回 {@code null}。
+     */
+    private ItemStack createNew(String newId, int amount) {
+        FarmingModule farming = this.plugin.getFarming();
+        if (farming == null || !farming.enabled()) {
+            return null;
+        }
+        try {
+            return farming.createItem(newId, amount);
+        } catch (RuntimeException error) {
+            return null;
+        }
     }
 
     private String legacyName(Player player, String legacyId) {
@@ -300,11 +323,16 @@ public final class LegacyExchangeNpc implements Listener {
     }
 
     private void exchangeOne(Player player, Offer offer) {
+        List<ItemStack> reward = this.createReward(player, offer.newId(), 1);
+        if (reward == null) {
+            player.sendMessage(this.plugin.lang.tr(player, "legacy.exchange.item_unavailable"));
+            return;
+        }
         if (this.removeLegacy(player, offer.legacyId(), 1) != 1) {
             player.sendMessage(this.plugin.lang.trf(player, "legacy.exchange.no_item", Map.of("name", this.legacyName(player, offer.legacyId()))));
             return;
         }
-        this.giveNew(player, offer.newId(), 1);
+        this.deliver(player, reward);
         player.sendMessage(this.plugin.lang.trf(player, "legacy.exchange.success", Map.of(
                 "old", this.legacyName(player, offer.legacyId()), "new", this.newName(player, offer.newId()))));
     }
@@ -315,9 +343,18 @@ public final class LegacyExchangeNpc implements Listener {
             player.sendMessage(this.plugin.lang.trf(player, "legacy.exchange.no_item", Map.of("name", this.legacyName(player, offer.legacyId()))));
             return;
         }
-        this.removeLegacy(player, offer.legacyId(), count);
-        this.giveNew(player, offer.newId(), count);
-        player.sendMessage(this.plugin.lang.trf(player, "legacy.exchange.all_done", Map.of("count", count)));
+        List<ItemStack> reward = this.createReward(player, offer.newId(), count);
+        if (reward == null) {
+            player.sendMessage(this.plugin.lang.tr(player, "legacy.exchange.item_unavailable"));
+            return;
+        }
+        int removed = this.removeLegacy(player, offer.legacyId(), count);
+        if (removed <= 0) {
+            player.sendMessage(this.plugin.lang.trf(player, "legacy.exchange.no_item", Map.of("name", this.legacyName(player, offer.legacyId()))));
+            return;
+        }
+        this.deliver(player, reward);
+        player.sendMessage(this.plugin.lang.trf(player, "legacy.exchange.all_done", Map.of("count", removed)));
     }
 
     private void exchangeAll(Player player) {
@@ -327,9 +364,16 @@ public final class LegacyExchangeNpc implements Listener {
             if (count <= 0) {
                 continue;
             }
-            this.removeLegacy(player, offer.legacyId(), count);
-            this.giveNew(player, offer.newId(), count);
-            total += count;
+            List<ItemStack> reward = this.createReward(player, offer.newId(), count);
+            if (reward == null) {
+                continue;
+            }
+            int removed = this.removeLegacy(player, offer.legacyId(), count);
+            if (removed <= 0) {
+                continue;
+            }
+            this.deliver(player, reward);
+            total += removed;
         }
         if (total == 0) {
             player.sendMessage(this.plugin.lang.tr(player, "legacy.exchange.all_none"));
@@ -396,30 +440,44 @@ public final class LegacyExchangeNpc implements Listener {
     }
 
     /**
-     * 把指定数量的新版 farming 物品放入背包；放不下的部分掉落在玩家脚下。
+     * 按玩家语言预先构造兑换奖励（按最大堆叠数拆分）；任一步骤失败返回 {@code null}，此时旧物品尚未扣除。
      */
-    private void giveNew(Player player, String newId, int amount) {
-        LangAdapter.withViewer(player, () -> this.giveNewWithViewer(player, newId, amount));
-    }
-
-    private void giveNewWithViewer(Player player, String newId, int amount) {
-        FarmingModule farming = this.plugin.getFarming();
-        if (farming == null || !farming.enabled()) {
-            return;
-        }
-        int limit = Math.max(1, farming.itemStackLimit(newId));
-        int remaining = amount;
-        while (remaining > 0) {
-            int stackAmount = Math.min(remaining, limit);
-            ItemStack item = farming.createItem(newId, stackAmount);
-            if (item == null) {
+    private List<ItemStack> createReward(Player player, String newId, int amount) {
+        List<ItemStack> reward = new ArrayList<>();
+        LangAdapter.withViewer(player, () -> {
+            FarmingModule farming = this.plugin.getFarming();
+            if (farming == null || !farming.enabled()) {
                 return;
             }
+            try {
+                int limit = Math.max(1, farming.itemStackLimit(newId));
+                int remaining = amount;
+                while (remaining > 0) {
+                    int stackAmount = Math.min(remaining, limit);
+                    ItemStack item = farming.createItem(newId, stackAmount);
+                    if (item == null) {
+                        reward.clear();
+                        return;
+                    }
+                    reward.add(item);
+                    remaining -= stackAmount;
+                }
+            } catch (RuntimeException error) {
+                reward.clear();
+            }
+        });
+        return reward.isEmpty() ? null : reward;
+    }
+
+    /**
+     * 把已构造好的奖励物品放入背包；放不下的部分掉落在玩家脚下。
+     */
+    private void deliver(Player player, List<ItemStack> items) {
+        for (ItemStack item : items) {
             Map<Integer, ItemStack> leftover = player.getInventory().addItem(item);
             for (ItemStack drop : leftover.values()) {
                 player.getWorld().dropItemNaturally(player.getLocation(), drop);
             }
-            remaining -= stackAmount;
         }
     }
 

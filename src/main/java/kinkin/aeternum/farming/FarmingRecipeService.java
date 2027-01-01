@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
 import kinkin.aeternum.farming.adapter.LangAdapter;
+import kinkin.aeternum.lang.LanguageManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
@@ -179,13 +180,13 @@ final class FarmingRecipeService {
      * 加载配方需要覆盖的语言文件。
      *
      * <p>{@link RecipeChoice.ExactChoice} 按完整物品元数据（含本地化显示名）匹配，因此候选列表必须覆盖
-     * 所有受支持语言（en_US、zh_CN）生成的物品变体；否则其它语言的玩家手持本地化名称的物品将无法匹配配方。
+     * 所有受支持语言（见 {@link LanguageManager#SUPPORTED_LANGUAGES}）生成的物品变体；否则其它语言的玩家手持本地化名称的物品将无法匹配配方。
      * 语言文件缺失或解析失败时只跳过该语言并记录警告，不阻止其它语言参与匹配。</p>
      */
     private List<LangAdapter> recipeLanguages() {
         List<LangAdapter> languages = new ArrayList<>();
 
-        for (String locale : List.of("en_US", "zh_CN")) {
+        for (String locale : LanguageManager.SUPPORTED_LANGUAGES) {
             File file = new File(this.plugin.getDataFolder(), "lang/" + locale + ".yml");
             if (!file.isFile()) {
                 continue;

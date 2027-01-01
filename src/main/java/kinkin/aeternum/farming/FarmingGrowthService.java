@@ -122,11 +122,12 @@ final class FarmingGrowthService {
 
         // generation 单调递增，用于区分同一位置的旧任务与重新登记后的任务。
         long generation = this.generations.incrementAndGet();
-        if (this.tracked.putIfAbsent(position, generation) == null) {
+        if (this.tracked.put(position, generation) == null) {
             Region region = new Region(position.world(), position.chunkX(), position.chunkZ());
             this.regionPlants.computeIfAbsent(region, ignored -> ConcurrentHashMap.newKeySet()).add(position);
-            this.queue.add(new Job(position, generation, this.clock + this.settings.intervalTicks()));
         }
+        // 重复登记也覆盖为新代次并重新入队：旧代次任务会因 isCurrent() 失败被丢弃，不会遗漏生长。
+        this.queue.add(new Job(position, generation, this.clock + this.settings.intervalTicks()));
     }
 
     void load(Chunk chunk) {

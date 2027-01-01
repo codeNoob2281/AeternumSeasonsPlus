@@ -96,12 +96,12 @@ cmd:
       inactive: '&7Status: &fInactive'
   seasonfood:
     no_permission: '&cYou don''t have permission to use this command.'
-    usage: '&eUsage: /{label} give <legacy_crop_buddle|legacy_food_buddle> | /{label} migratelegacy | /{label} legacy_exchange_npc <summon|remove>'
+    usage: '&eUsage: /{label} give <legacy_crop_buddle|legacy_food_buddle> | /{label} migratelegacy [confirm] | /{label} legacy_exchange_npc <summon|remove>'
     unknown_bundle: '&cUnknown bundle type &e{type}&c. Available: &f{types}'
     disabled: '&cThe seasonal food feature is disabled in config.yml.'
     given: '&aReceived {name}&a.'
     migrate:
-      confirm: '&eThis will migrate legacy tomato/onion crops from seasonfoods_crops.yml to the new farming module and clear legacy rice. This cannot be undone. Run &f/{label} migratelegacy &eagain within 60 seconds to confirm.'
+      confirm: '&eThis will migrate legacy tomato/onion crops from seasonfoods_crops.yml to the new farming module and clear legacy rice. This cannot be undone. Run &f/{label} migratelegacy confirm &ewithin 60 seconds to confirm.'
       already_done: '&eThe legacy crop migration has already been completed. Report: &fdata/legacy_crop_migration_report.yml'
       usage: '&eUsage: /{label} migratelegacy [confirm]'
       running: '&eThe legacy crop migration is already running.'
@@ -141,11 +141,11 @@ cmd:
       mode:
         fixed: fixed
         variable: variable
-        false: 'off'
+        'off': 'off'
       set:
         fixed: '&aStatic HUD display enabled.'
         variable: '&aVariable HUD mode enabled.'
-        false: '&aHUD disabled.'
+        'off': '&aHUD disabled.'
     help: '&eUsage: /{label} <info| set| skipday| day| month| reload| hud>'
 event:
   blood_moon:
@@ -301,6 +301,7 @@ guide:
   book_title: Aeternum Seasons Guide
   book_author: Aeternum
   book_given: The seasons guide has been given to you.
+  book_welcome: Welcome! The seasons guide has been added to your inventory.
   current: 'Current Season: {season}'
   intro: This guide summarizes the weather, events, crops, and animal migration for each season.
   section:
@@ -1917,6 +1918,7 @@ legacy:
     unknown_action: '&cUnknown legacy exchange action &e{action}&c. Use summon or remove.'
     usage: '&eUsage: /{label} legacy_exchange_npc <summon|remove>'
     unavailable: '&cThe legacy exchange is unavailable because the farming module is disabled.'
+    item_unavailable: '&cThis exchange option is unavailable because the target item could not be created.'
     title: '&0Legacy Exchange'
     old: '&7Old: {name}'
     new: '&7New: {name}'

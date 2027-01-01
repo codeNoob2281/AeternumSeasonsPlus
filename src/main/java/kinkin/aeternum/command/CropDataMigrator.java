@@ -5,6 +5,7 @@ import kinkin.aeternum.farming.FarmingModule;
 import kinkin.aeternum.farming.adapter.SchedulerAdapter;
 import kinkin.aeternum.lang.LanguageManager;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -33,7 +34,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 
 /**
  * 旧版季节作物数据的一次性迁移器。
@@ -47,7 +51,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  *     {@code rice_seed}；</li>
  *     <li>清理旧版作物视觉实体，归档旧数据文件，并写出报告与幂等标记。</li>
  * </ul>
- * 入口命令 {@code /seasonfood migratelegacy} 需要二次确认。任何一条失败只记录到
+ * 入口命令 {@code /seasonfood migratelegacy} 需要二次确认：先请求，再在 60 秒内由同一玩家执行
+ * {@code /seasonfood migratelegacy confirm}（确认窗口按玩家 UUID 独立记录）。任何一条失败只记录到
  * {@code data/legacy_crop_migration_report.yml}，不中断整批迁移。</p>
  */
 public final class CropDataMigrator {
@@ -59,7 +64,7 @@ public final class CropDataMigrator {
     private final AeternumSeasonsPlugin plugin;
     private final SchedulerAdapter scheduler;
     private final NamespacedKey cropVisualKey;
-    private long confirmExpiresAt;
+    private final Map<UUID, Long> confirmExpiresAt = new ConcurrentHashMap<>();
     private boolean running;
 
     public CropDataMigrator(AeternumSeasonsPlugin plugin) {
@@ -69,7 +74,8 @@ public final class CropDataMigrator {
     }
 
     /**
-     * 处理 {@code /seasonfood migratelegacy [confirm]}：第一次调用提示确认，60 秒内再次调用才真正执行。
+     * 处理 {@code /seasonfood migratelegacy [confirm]}：第一次调用提示确认，同一玩家在 60 秒内
+     * 执行 {@code migratelegacy confirm} 才真正执行；确认窗口按玩家 UUID 独立记录。
      */
     public boolean handle(Player player, String[] args, String label) {
         if (args.length > 2 || args.length == 2 && !"confirm".equalsIgnoreCase(args[1])) {
@@ -80,13 +86,15 @@ public final class CropDataMigrator {
             player.sendMessage(this.plugin.lang.tr(player, "cmd.seasonfood.migrate.already_done"));
             return true;
         }
+        boolean confirmed = args.length == 2;
         long now = System.currentTimeMillis();
-        if (this.confirmExpiresAt < now) {
-            this.confirmExpiresAt = now + CONFIRM_WINDOW_MILLIS;
+        Long expiresAt = this.confirmExpiresAt.get(player.getUniqueId());
+        if (!confirmed || expiresAt == null || expiresAt <= now) {
+            this.confirmExpiresAt.put(player.getUniqueId(), now + CONFIRM_WINDOW_MILLIS);
             player.sendMessage(this.plugin.lang.trf(player, "cmd.seasonfood.migrate.confirm", Map.of("label", label)));
             return true;
         }
-        this.confirmExpiresAt = 0L;
+        this.confirmExpiresAt.remove(player.getUniqueId());
         this.start(player);
         return true;
     }
@@ -109,72 +117,74 @@ public final class CropDataMigrator {
             return;
         }
 
-        state.cleanedVisuals = this.cleanupLegacyVisuals();
+        // 调度阶段本身也计入 pending，避免清理/迁移任务在全部调度完成前就归零并提前 finish。
+        state.pending.incrementAndGet();
+        try {
+            this.scheduleLegacyVisualCleanup(state);
 
-        File sourceFile = new File(this.plugin.getDataFolder(), "seasonfoods_crops.yml");
-        List<CropEntry> land = new ArrayList<>();
-        List<LocationKey> rice = new ArrayList<>();
-        if (sourceFile.isFile()) {
-            try {
-                YamlConfiguration source = YamlConfiguration.loadConfiguration(sourceFile);
-                ConfigurationSection cropSection = source.getConfigurationSection("custom_crops");
-                if (cropSection != null) {
-                    for (String key : cropSection.getKeys(false)) {
-                        String cropId = cropSection.getString(key);
-                        LocationKey location = parseLocation(key);
-                        if (location == null) {
-                            state.failures.add(this.failure("custom_crops", key, cropId, "invalid_location"));
-                        } else if (!"tomato".equals(cropId) && !"onion".equals(cropId)) {
-                            state.failures.add(this.failure("custom_crops", key, cropId, "unsupported_crop"));
-                        } else {
-                            land.add(new CropEntry(location, cropId));
+            File sourceFile = new File(this.plugin.getDataFolder(), "seasonfoods_crops.yml");
+            List<CropEntry> land = new ArrayList<>();
+            List<LocationKey> rice = new ArrayList<>();
+            if (sourceFile.isFile()) {
+                try {
+                    YamlConfiguration source = YamlConfiguration.loadConfiguration(sourceFile);
+                    ConfigurationSection cropSection = source.getConfigurationSection("custom_crops");
+                    if (cropSection != null) {
+                        for (String key : cropSection.getKeys(false)) {
+                            String cropId = cropSection.getString(key);
+                            LocationKey location = parseLocation(key);
+                            if (location == null) {
+                                state.failures.add(this.failure("custom_crops", key, cropId, "invalid_location"));
+                            } else if (!"tomato".equals(cropId) && !"onion".equals(cropId)) {
+                                state.failures.add(this.failure("custom_crops", key, cropId, "unsupported_crop"));
+                            } else {
+                                land.add(new CropEntry(location, cropId));
+                            }
                         }
                     }
-                }
-                for (String key : source.getStringList("rice_bases")) {
-                    LocationKey location = parseLocation(key);
-                    if (location == null) {
-                        state.failures.add(this.failure("rice_bases", key, "rice", "invalid_location"));
-                    } else if (!rice.contains(location)) {
-                        rice.add(location);
+                    for (String key : source.getStringList("rice_bases")) {
+                        LocationKey location = parseLocation(key);
+                        if (location == null) {
+                            state.failures.add(this.failure("rice_bases", key, "rice", "invalid_location"));
+                        } else if (!rice.contains(location)) {
+                            rice.add(location);
+                        }
                     }
+                } catch (RuntimeException error) {
+                    state.failures.add(this.failure("seasonfoods_crops.yml", "file", null, String.valueOf(error.getMessage())));
                 }
-            } catch (RuntimeException error) {
-                state.failures.add(this.failure("seasonfoods_crops.yml", "file", null, String.valueOf(error.getMessage())));
+            } else {
+                state.sourceMissing = true;
             }
-        } else {
-            state.sourceMissing = true;
-        }
 
-        // 按区块分组后经区域调度写 chunk PDC：Folia 下同一区块的方块操作必须在该区域线程中执行。
-        Map<ChunkKey, List<CropEntry>> groups = new LinkedHashMap<>();
-        for (CropEntry entry : land) {
-            LocationKey location = entry.location();
-            ChunkKey chunk = new ChunkKey(location.world(), location.x() >> 4, location.z() >> 4);
-            groups.computeIfAbsent(chunk, ignored -> new ArrayList<>()).add(entry);
-        }
-        for (Map.Entry<ChunkKey, List<CropEntry>> group : groups.entrySet()) {
-            ChunkKey key = group.getKey();
-            World world = Bukkit.getWorld(key.world());
-            if (world == null) {
-                for (CropEntry entry : group.getValue()) {
-                    state.failures.add(this.failure("custom_crops", entry.location().key(), entry.cropId(), "unknown_world"));
+            // 按区块分组后经区域调度写 chunk PDC：Folia 下同一区块的方块操作必须在该区域线程中执行。
+            Map<ChunkKey, List<CropEntry>> groups = new LinkedHashMap<>();
+            for (CropEntry entry : land) {
+                LocationKey location = entry.location();
+                ChunkKey chunk = new ChunkKey(location.world(), location.x() >> 4, location.z() >> 4);
+                groups.computeIfAbsent(chunk, ignored -> new ArrayList<>()).add(entry);
+            }
+            for (Map.Entry<ChunkKey, List<CropEntry>> group : groups.entrySet()) {
+                ChunkKey key = group.getKey();
+                World world = Bukkit.getWorld(key.world());
+                if (world == null) {
+                    for (CropEntry entry : group.getValue()) {
+                        state.failures.add(this.failure("custom_crops", entry.location().key(), entry.cropId(), "unknown_world"));
+                    }
+                    continue;
                 }
-                continue;
+                this.schedule(state, world, key.x(), key.z(), () -> this.migrateLandGroup(state, group.getValue()));
             }
-            this.schedule(state, world, key.x(), key.z(), () -> this.migrateLandGroup(state, group.getValue()));
-        }
-        for (LocationKey location : rice) {
-            World world = Bukkit.getWorld(location.world());
-            if (world == null) {
-                state.failures.add(this.failure("rice_bases", location.key(), "rice", "unknown_world"));
-                continue;
+            for (LocationKey location : rice) {
+                World world = Bukkit.getWorld(location.world());
+                if (world == null) {
+                    state.failures.add(this.failure("rice_bases", location.key(), "rice", "unknown_world"));
+                    continue;
+                }
+                this.schedule(state, world, location.x() >> 4, location.z() >> 4, () -> this.migrateRice(state, location));
             }
-            this.schedule(state, world, location.x() >> 4, location.z() >> 4, () -> this.migrateRice(state, location));
-        }
-
-        if (state.pending.get() == 0) {
-            this.finish(state);
+        } finally {
+            this.completePending(state);
         }
     }
 
@@ -262,10 +272,16 @@ public final class CropDataMigrator {
                 return;
             }
             world.dropItemNaturally(base.getLocation().add(0.5, 0.5, 0.5), seed);
-            for (Player online : world.getPlayers()) {
-                if (online.getLocation().distanceSquared(base.getLocation()) <= NOTIFY_RADIUS_SQUARED) {
-                    online.sendMessage(this.plugin.lang.tr(online, "farming.migration.rice_removed"));
-                }
+            // Folia 下玩家位于各自区域线程：把距离判断与发消息调度回玩家所属区域再执行。
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                this.scheduler.player(online, () -> {
+                    if (!online.isOnline() || online.getWorld() != world) {
+                        return;
+                    }
+                    if (online.getLocation().distanceSquared(base.getLocation()) <= NOTIFY_RADIUS_SQUARED) {
+                        online.sendMessage(this.plugin.lang.tr(online, "farming.migration.rice_removed"));
+                    }
+                });
             }
             Map<String, Object> entry = new LinkedHashMap<>();
             entry.put("world", location.world());
@@ -292,14 +308,21 @@ public final class CropDataMigrator {
                 } catch (RuntimeException error) {
                     state.failures.add(this.failure("chunk", world.getName() + ";" + chunkX + ";" + chunkZ, null, String.valueOf(error.getMessage())));
                 } finally {
-                    if (state.pending.decrementAndGet() == 0) {
-                        this.finish(state);
-                    }
+                    this.completePending(state);
                 }
             });
         } catch (RuntimeException error) {
             state.failures.add(this.failure("chunk", world.getName() + ";" + chunkX + ";" + chunkZ, null, String.valueOf(error.getMessage())));
-            state.pending.decrementAndGet();
+            this.completePending(state);
+        }
+    }
+
+    /**
+     * 递减待完成任务计数；归零表示清理与迁移任务全部结束，可以写入报告并发送汇总。
+     */
+    private void completePending(RunState state) {
+        if (state.pending.decrementAndGet() == 0) {
+            this.finish(state);
         }
     }
 
@@ -316,7 +339,7 @@ public final class CropDataMigrator {
             YamlConfiguration report = new YamlConfiguration();
             report.set("generated_at", OffsetDateTime.now().toString());
             report.set("source_missing", state.sourceMissing);
-            report.set("cleaned_visuals", state.cleanedVisuals);
+            report.set("cleaned_visuals", state.cleanedVisuals.get());
             report.set("migrated_count", state.migrated.size());
             report.set("rice_cleared_count", state.riceEntries.size());
             report.set("failed_count", state.failures.size());
@@ -332,17 +355,31 @@ public final class CropDataMigrator {
             marker.set("failed_count", state.failures.size());
             marker.save(this.doneFile());
             LanguageManager lang = this.plugin.lang;
-            state.player.sendMessage(lang.trf(state.player, "cmd.seasonfood.migrate.done", Map.of(
-                    "migrated", state.migrated.size(),
-                    "rice", state.riceEntries.size(),
-                    "failed", state.failures.size(),
+            int migrated = state.migrated.size();
+            int rice = state.riceEntries.size();
+            int failed = state.failures.size();
+            this.sendPlayerMessage(state.player, () -> lang.trf(state.player, "cmd.seasonfood.migrate.done", Map.of(
+                    "migrated", migrated,
+                    "rice", rice,
+                    "failed", failed,
                     "report", "data/legacy_crop_migration_report.yml")));
         } catch (IOException | RuntimeException error) {
             this.plugin.getLogger().warning("[CropDataMigrator] Could not finish legacy crop migration: " + error.getMessage());
-            state.player.sendMessage(this.plugin.lang.trf(state.player, "cmd.seasonfood.migrate.error", Map.of("reason", String.valueOf(error.getMessage()))));
+            this.sendPlayerMessage(state.player, () -> this.plugin.lang.trf(state.player, "cmd.seasonfood.migrate.error", Map.of("reason", String.valueOf(error.getMessage()))));
         } finally {
             this.running = false;
         }
+    }
+
+    /**
+     * 把向发起玩家发送消息的任务调度到玩家所属区域线程，避免在区块区域线程跨区访问玩家（Folia）。
+     */
+    private void sendPlayerMessage(Player player, Supplier<String> message) {
+        this.scheduler.player(player, () -> {
+            if (player.isOnline()) {
+                player.sendMessage(message.get());
+            }
+        });
     }
 
     /**
@@ -363,38 +400,86 @@ public final class CropDataMigrator {
     }
 
     /**
-     * 清理旧版作物视觉实体：先按 Interaction 的 crop_visual_location PDC 找到配对的 ItemDisplay，
-     * 再兜底扫描带 990100–990111 CustomModelData 调试棒的 ItemDisplay。
+     * 清理旧版作物视觉实体：在全局线程枚举各世界已加载区块，再逐区块调度到其所属区域执行。
+     * 清理任务计入 {@link RunState#pending}，全部完成后才进入 {@link #finish(RunState)}。
      */
-    private int cleanupLegacyVisuals() {
-        int removed = 0;
-        for (World world : Bukkit.getWorlds()) {
-            try {
-                for (Entity entity : new ArrayList<>(world.getEntities())) {
-                    if (!(entity instanceof Interaction interaction)) {
-                        continue;
-                    }
-                    String locationKey = interaction.getPersistentDataContainer().get(this.cropVisualKey, PersistentDataType.STRING);
-                    if (locationKey == null) {
-                        continue;
-                    }
-                    for (Entity nearby : interaction.getNearbyEntities(1.5, 1.5, 1.5)) {
-                        if (nearby instanceof ItemDisplay) {
-                            nearby.remove();
-                            ++removed;
+    private void scheduleLegacyVisualCleanup(RunState state) {
+        state.pending.incrementAndGet();
+        try {
+            this.scheduler.global(() -> {
+                try {
+                    for (World world : Bukkit.getWorlds()) {
+                        try {
+                            for (Chunk chunk : world.getLoadedChunks()) {
+                                this.scheduleLegacyVisualCleanup(state, world, chunk.getX(), chunk.getZ());
+                            }
+                        } catch (RuntimeException error) {
+                            this.plugin.getLogger().warning("[CropDataMigrator] Could not enumerate loaded chunks in " + world.getName() + ": " + error.getMessage());
                         }
                     }
-                    interaction.remove();
+                } finally {
+                    this.completePending(state);
+                }
+            });
+        } catch (RuntimeException error) {
+            this.plugin.getLogger().warning("[CropDataMigrator] Could not schedule legacy visual cleanup: " + error.getMessage());
+            this.completePending(state);
+        }
+    }
+
+    /**
+     * 对单个已加载区块调度旧版作物视觉清理任务（Folia 下实体只能在所属区块的区域线程访问）。
+     */
+    private void scheduleLegacyVisualCleanup(RunState state, World world, int chunkX, int chunkZ) {
+        state.pending.incrementAndGet();
+        try {
+            this.scheduler.region(world, chunkX, chunkZ, () -> {
+                try {
+                    state.cleanedVisuals.addAndGet(this.cleanupLegacyVisualsInChunk(world, chunkX, chunkZ));
+                } catch (RuntimeException error) {
+                    this.plugin.getLogger().warning("[CropDataMigrator] Could not clean legacy visuals in " + world.getName() + " chunk " + chunkX + "," + chunkZ + ": " + error.getMessage());
+                } finally {
+                    this.completePending(state);
+                }
+            });
+        } catch (RuntimeException error) {
+            this.plugin.getLogger().warning("[CropDataMigrator] Could not schedule legacy visual cleanup in " + world.getName() + " chunk " + chunkX + "," + chunkZ + ": " + error.getMessage());
+            this.completePending(state);
+        }
+    }
+
+    /**
+     * 清理单个已加载区块内的旧版作物视觉实体，返回移除的实体数量（仅可在该区块所属区域线程调用）：
+     * 先按 Interaction 的 crop_visual_location PDC 找到配对的 ItemDisplay，
+     * 再兜底扫描带 990100–990111 CustomModelData 调试棒的 ItemDisplay。
+     */
+    private int cleanupLegacyVisualsInChunk(World world, int chunkX, int chunkZ) {
+        if (!world.isChunkLoaded(chunkX, chunkZ)) {
+            return 0;
+        }
+        int removed = 0;
+        List<Entity> entities = new ArrayList<>(List.of(world.getChunkAt(chunkX, chunkZ).getEntities()));
+        for (Entity entity : entities) {
+            if (!(entity instanceof Interaction interaction)) {
+                continue;
+            }
+            String locationKey = interaction.getPersistentDataContainer().get(this.cropVisualKey, PersistentDataType.STRING);
+            if (locationKey == null) {
+                continue;
+            }
+            for (Entity nearby : interaction.getNearbyEntities(1.5, 1.5, 1.5)) {
+                if (nearby instanceof ItemDisplay) {
+                    nearby.remove();
                     ++removed;
                 }
-                for (Entity entity : new ArrayList<>(world.getEntities())) {
-                    if (entity instanceof ItemDisplay display && this.isLegacyCropDisplay(display)) {
-                        display.remove();
-                        ++removed;
-                    }
-                }
-            } catch (RuntimeException error) {
-                this.plugin.getLogger().warning("[CropDataMigrator] Could not clean legacy visuals in " + world.getName() + ": " + error.getMessage());
+            }
+            interaction.remove();
+            ++removed;
+        }
+        for (Entity entity : entities) {
+            if (entity instanceof ItemDisplay display && display.isValid() && this.isLegacyCropDisplay(display)) {
+                display.remove();
+                ++removed;
             }
         }
         return removed;
@@ -507,8 +592,8 @@ public final class CropDataMigrator {
         final List<Map<String, Object>> riceEntries = Collections.synchronizedList(new ArrayList<>());
         final List<Map<String, Object>> failures = Collections.synchronizedList(new ArrayList<>());
         final AtomicInteger pending = new AtomicInteger();
+        final AtomicInteger cleanedVisuals = new AtomicInteger();
         boolean sourceMissing;
-        int cleanedVisuals;
 
         RunState(Player player) {
             this.player = player;

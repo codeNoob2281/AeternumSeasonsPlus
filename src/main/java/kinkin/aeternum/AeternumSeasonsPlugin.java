@@ -877,6 +877,9 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         if (this.legacyExchangeNpc != null) {
             this.legacyExchangeNpc.unregister();
         }
+        if (this.foodRecipeBookLoot != null) {
+            this.foodRecipeBookLoot.unregister();
+        }
 
         if (this.seasonClock != null) {
             this.seasonClock.unregister();
@@ -1089,6 +1092,9 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         }
         if (this.legacyExchangeNpc != null) {
             this.legacyExchangeNpc.unregister();
+        }
+        if (this.foodRecipeBookLoot != null) {
+            this.foodRecipeBookLoot.unregister();
         }
 
         if (this.seasonClock != null) {

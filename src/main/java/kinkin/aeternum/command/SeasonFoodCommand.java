@@ -22,7 +22,7 @@ import java.util.Map;
  * <ul>
  *     <li>{@code /seasonfood give legacy_crop_buddle} —— 发放内含番茄、洋葱、稻米种子的“特殊作物包”；</li>
  *     <li>{@code /seasonfood give legacy_food_buddle} —— 发放内含全部季节菜肴的“季节食物包”。</li>
- *     <li>{@code /seasonfood migratelegacy} —— 二次确认后执行旧版季节作物数据的一次性迁移。</li>
+ *     <li>{@code /seasonfood migratelegacy [confirm]} —— 按玩家 60 秒窗口二次确认后执行旧版季节作物数据的一次性迁移。</li>
  *     <li>{@code /seasonfood legacy_exchange_npc summon|remove} —— 召唤 / 移除附近的旧版物品兑换村民。</li>
  * </ul>
  * 收纳袋优先放入玩家背包，放不下时掉落在玩家脚下。</p>
