@@ -2,6 +2,7 @@ package kinkin.aeternum.util;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -135,6 +136,55 @@ public final class PlatformScheduler {
         }
 
         return new BukkitTaskHandle(Bukkit.getScheduler().runTaskLater(plugin, run, delayTicks));
+    }
+
+    /**
+     * 将任务调度到实体所属区域执行，支持延迟（单位 tick）。
+     *
+     * <p>优先通过 Paper/Folia 的 {@code Entity#getScheduler()}（{@code EntityScheduler}）调度：
+     * 该调度入口线程安全，无需在调用线程读取实体位置；实体在任务执行前失效时会触发 {@code retired}。
+     * 服务端不提供该 API（如 Spigot）时回退到传统 Bukkit 调度并在主线程检查实体有效性。</p>
+     *
+     * @param entity     目标任务所属实体；为 null 时直接触发 retired
+     * @param run        在实体所属区域执行的任务
+     * @param retired    实体失效时的回调，可为 null
+     * @param delayTicks 延迟 tick 数，小于 1 按 1 处理
+     */
+    public static void executeForEntity(Plugin plugin, Entity entity, Runnable run, Runnable retired, long delayTicks) {
+        if (entity == null) {
+            if (retired != null) {
+                retired.run();
+            }
+            return;
+        }
+        long delay = Math.max(1L, delayTicks);
+        try {
+            Class<?> schedulerApi = Class.forName("io.papermc.paper.threadedregions.scheduler.EntityScheduler");
+            Object scheduler = entity.getClass().getMethod("getScheduler").invoke(entity);
+            if (scheduler != null) {
+                Method runDelayed = schedulerApi.getMethod("runDelayed", Plugin.class, Consumer.class, Runnable.class, Long.TYPE);
+                Consumer<Object> callback = (ignored) -> run.run();
+                Object task = runDelayed.invoke(scheduler, plugin, callback, retired, delay);
+                if (task == null && retired != null) {
+                    retired.run();
+                }
+                return;
+            }
+        } catch (Throwable failure) {
+        }
+
+        Runnable task = () -> {
+            if (retired != null && !entity.isValid()) {
+                retired.run();
+            } else {
+                run.run();
+            }
+        };
+        if (delay <= 1L) {
+            Bukkit.getScheduler().runTask(plugin, task);
+        } else {
+            Bukkit.getScheduler().runTaskLater(plugin, task, delay);
+        }
     }
 
     /**

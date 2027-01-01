@@ -22,7 +22,7 @@ mvn -o clean package              # 打包，产物 target/AeternumSeasons-<vers
 - 依赖版本固定在 `pom.xml`，且全部是 `provided`：`paper-api 26.4.1.build.76-alpha`、`worldguard-bukkit 7.0.17`、`worldedit-bukkit 7.4.2`、`placeholderapi 2.11.7`、`custom-crops 3.6.40`。
 - WorldGuard / WorldEdit 暂不升级（新版未经兼容性验证），升级前先确认服务端行为。
 - CI（`.github/workflows/build.yml`）：push/PR 到 `master` 时用 Zulu JDK 25 构建并跑测试；push `v*-release` tag 才创建 GitHub Release（jar + 材质包）。版本降级检查只在 `master` push 时执行。
-- 单元测试在 `src/test/java`，目前覆盖季节指南布局、旧版作物迁移器、旧版兑换表、生物群系备份编解码、生物群系分区数据、作物生长策略、农业视觉配置、热饮配方与效果、语言文件键一致性、`/season farming` 子命令权限分类；改动相关逻辑时补测试并跑 `mvn -o test`。
+- 单元测试在 `src/test/java`，目前覆盖季节指南布局、旧版作物迁移器、旧版兑换表、生物群系备份编解码、生物群系分区数据、作物生长策略、农业视觉配置、材质包物品模型一致性、热饮配方与效果、语言文件键一致性、`/season farming` 子命令权限分类；改动相关逻辑时补测试并跑 `mvn -o test`。
 
 ## 协作规则
 

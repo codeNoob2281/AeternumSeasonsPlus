@@ -12,9 +12,9 @@ import org.bukkit.plugin.Plugin;
  * 适配上游 {@code platform.PlatformScheduler} 的实例化调度门面。
  *
  * <p>当前项目的 {@link PlatformScheduler} 是静态工具类；这里包装成上游需要的实例 API。
- * Folia 区域调度通过 {@link PlatformScheduler#executeAtLocation} 的反射路径完成；
- * {@code playerLater} 在 P1 阶段先用 {@code runGlobalLater} + 在线判断（Folia 就绪验收前
- * 需改为玩家所属区域/实体调度）。</p>
+ * 区块区域调度通过 {@link PlatformScheduler#executeAtLocation} 的反射路径完成；
+ * 玩家/实体任务通过 {@link PlatformScheduler#executeForEntity} 交给实体调度器，
+ * 由实体调度器在所属区域线程执行，避免在调用线程读取实体位置。</p>
  */
 public final class SchedulerAdapter {
     /**
@@ -63,24 +63,21 @@ public final class SchedulerAdapter {
     }
 
     /**
-     * 在玩家当前所在位置所属区域执行一次任务。
+     * 在玩家所属区域（下一 tick）执行一次任务；玩家期间离线则任务不执行。
      */
     public void player(Player player, Runnable action) {
-        PlatformScheduler.executeAtLocation(this.plugin, player.getLocation(), action);
+        PlatformScheduler.executeForEntity(this.plugin, player, action, null, 1L);
     }
 
     /**
-     * 延迟后执行任务，且仅在玩家仍在线时运行动作。
-     *
-     * <p>P1 临时实现：先用全局延迟 + 在线判断；Folia 就绪验收前需改为玩家所属区域/实体调度。
-     * 延迟小于 1 tick 时按 1 tick 处理。</p>
+     * 延迟后在玩家所属区域执行任务，且仅在玩家仍在线时运行动作。延迟小于 1 tick 时按 1 tick 处理。
      */
     public void playerLater(Player player, Runnable action, long delay) {
-        PlatformScheduler.runGlobalLater(this.plugin, () -> {
+        PlatformScheduler.executeForEntity(this.plugin, player, () -> {
             if (player.isOnline()) {
                 action.run();
             }
-        }, Math.max(1L, delay));
+        }, null, delay);
     }
 
     /**
@@ -103,24 +100,11 @@ public final class SchedulerAdapter {
     }
 
     /**
-     * 在实体当前所属区域执行一次任务；若实体为空、已失效或在区域任务运行前失效，
+     * 在实体所属区域（下一 tick）执行一次任务；若实体为空、已失效或在区域任务运行前失效，
      * 则调用 {@code retired}（非空时）。
      */
     public void entity(Entity entity, Runnable action, Runnable retired) {
-        if (entity == null || !entity.isValid()) {
-            if (retired != null) {
-                retired.run();
-            }
-            return;
-        }
-
-        PlatformScheduler.executeAtLocation(this.plugin, entity.getLocation(), () -> {
-            if (entity.isValid()) {
-                action.run();
-            } else if (retired != null) {
-                retired.run();
-            }
-        });
+        PlatformScheduler.executeForEntity(this.plugin, entity, action, retired, 1L);
     }
 
     /**
@@ -129,15 +113,7 @@ public final class SchedulerAdapter {
      * <p>延迟小于 1 tick 时按 1 tick 处理。</p>
      */
     public void entityLater(Entity entity, Runnable action, long delay) {
-        if (entity == null) {
-            return;
-        }
-
-        PlatformScheduler.runGlobalLater(this.plugin, () -> {
-            if (entity.isValid()) {
-                PlatformScheduler.executeAtLocation(this.plugin, entity.getLocation(), action);
-            }
-        }, Math.max(1L, delay));
+        PlatformScheduler.executeForEntity(this.plugin, entity, action, null, delay);
     }
 
     /**

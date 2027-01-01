@@ -101,6 +101,7 @@ final class FarmingDisplays {
                 this.scheduler.region(world, key.x(), key.z(), () -> {
                     Map<FarmingChunkData.Position, Visual> active = this.chunks.remove(key);
                     if (active != null) {
+                        this.used.addAndGet(-active.size());
                         for (Visual visual : active.values()) {
                             visual.entity().remove();
                         }

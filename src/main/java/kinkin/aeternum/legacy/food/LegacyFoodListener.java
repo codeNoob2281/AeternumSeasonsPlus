@@ -1,6 +1,7 @@
 package kinkin.aeternum.legacy.food;
 
 import kinkin.aeternum.AeternumSeasonsPlugin;
+import kinkin.aeternum.farming.adapter.SchedulerAdapter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -30,10 +31,12 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class LegacyFoodListener implements Listener {
     private final AeternumSeasonsPlugin plugin;
     private final LegacyFoodCatalog catalog;
+    private final SchedulerAdapter scheduler;
 
     public LegacyFoodListener(AeternumSeasonsPlugin plugin, LegacyFoodCatalog catalog) {
         this.plugin = plugin;
         this.catalog = catalog;
+        this.scheduler = new SchedulerAdapter(plugin);
     }
 
     /**
@@ -133,13 +136,13 @@ public final class LegacyFoodListener implements Listener {
         Player player = event.getPlayer();
         int targetFood = Math.min(20, player.getFoodLevel() + this.foodPoints(foodId));
         float targetSaturation = Math.min(20.0F, player.getSaturation() + this.saturationPoints(foodId));
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
+        this.scheduler.playerLater(player, () -> {
             if (player.isOnline()) {
                 player.setFoodLevel(targetFood);
                 player.setSaturation(Math.min((float) targetFood, targetSaturation));
                 this.applyConsumedFoodEffects(player, foodId);
             }
-        });
+        }, 1L);
     }
 
     /**

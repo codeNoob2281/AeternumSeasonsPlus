@@ -3,7 +3,9 @@ package kinkin.aeternum.legacy.food;
 import kinkin.aeternum.AeternumSeasonsPlugin;
 import kinkin.aeternum.farming.FarmingModule;
 import kinkin.aeternum.farming.adapter.LangAdapter;
+import kinkin.aeternum.farming.adapter.SchedulerAdapter;
 import kinkin.aeternum.farming.guide.GuideMenu;
+import kinkin.aeternum.util.PlatformScheduler.TaskHandle;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -27,7 +29,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -76,13 +77,15 @@ public final class LegacyExchangeNpc implements Listener {
     private final AeternumSeasonsPlugin plugin;
     private final LegacyFoodCatalog catalog;
     private final NamespacedKey npcKey;
+    private final SchedulerAdapter scheduler;
     private final Set<UUID> npcIds = ConcurrentHashMap.newKeySet();
-    private BukkitTask lookTask;
+    private TaskHandle lookTask;
 
     public LegacyExchangeNpc(AeternumSeasonsPlugin plugin, LegacyFoodCatalog catalog) {
         this.plugin = plugin;
         this.catalog = catalog;
         this.npcKey = new NamespacedKey(plugin, "legacy_exchange_npc");
+        this.scheduler = new SchedulerAdapter(plugin);
     }
 
     /**
@@ -98,7 +101,7 @@ public final class LegacyExchangeNpc implements Listener {
             }
         }
         if (this.lookTask == null) {
-            this.lookTask = Bukkit.getScheduler().runTaskTimer(this.plugin, this::faceNearbyPlayers, 10L, 10L);
+            this.lookTask = this.scheduler.repeatGlobal(this::faceNearbyPlayers, 10L, 10L);
         }
     }
 
@@ -153,29 +156,42 @@ public final class LegacyExchangeNpc implements Listener {
 
     /**
      * 让登记的兑换村民看向 16 格内最近的玩家；无 AI 村民不会自行转头。
+     *
+     * <p>全局定时任务只负责找到实体并调度；邻居查询与转向在村民所属区域线程执行（Folia 安全）。</p>
      */
     private void faceNearbyPlayers() {
         for (UUID id : this.npcIds) {
             Entity entity = Bukkit.getEntity(id);
-            if (!(entity instanceof Villager villager) || !villager.isValid()) {
+            if (!(entity instanceof Villager villager)) {
                 continue;
             }
-            Player nearest = null;
-            double bestDistance = LOOK_RANGE * LOOK_RANGE;
-            for (Entity nearby : villager.getNearbyEntities(LOOK_RANGE, LOOK_RANGE, LOOK_RANGE)) {
-                if (nearby instanceof Player player) {
-                    double distance = player.getLocation().distanceSquared(villager.getLocation());
-                    if (distance <= bestDistance) {
-                        nearest = player;
-                        bestDistance = distance;
-                    }
+            this.scheduler.entity(villager, () -> this.faceNearestPlayer(id, villager), () -> this.npcIds.remove(id));
+        }
+    }
+
+    /**
+     * 在村民所属区域线程内寻找 16 格内最近玩家并让村民转向该玩家。
+     */
+    private void faceNearestPlayer(UUID id, Villager villager) {
+        if (!villager.isValid()) {
+            this.npcIds.remove(id);
+            return;
+        }
+        Player nearest = null;
+        double bestDistance = LOOK_RANGE * LOOK_RANGE;
+        for (Entity nearby : villager.getNearbyEntities(LOOK_RANGE, LOOK_RANGE, LOOK_RANGE)) {
+            if (nearby instanceof Player player) {
+                double distance = player.getLocation().distanceSquared(villager.getLocation());
+                if (distance <= bestDistance) {
+                    nearest = player;
+                    bestDistance = distance;
                 }
             }
-            if (nearest != null) {
-                Location eye = villager.getEyeLocation();
-                eye.setDirection(nearest.getEyeLocation().toVector().subtract(eye.toVector()));
-                villager.setRotation(eye.getYaw(), eye.getPitch());
-            }
+        }
+        if (nearest != null) {
+            Location eye = villager.getEyeLocation();
+            eye.setDirection(nearest.getEyeLocation().toVector().subtract(eye.toVector()));
+            villager.setRotation(eye.getYaw(), eye.getPitch());
         }
     }
 
