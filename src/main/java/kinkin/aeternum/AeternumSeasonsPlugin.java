@@ -8,11 +8,22 @@ import kinkin.aeternum.crafting.*;
 import kinkin.aeternum.dimension.FrostWorldGenerator;
 import kinkin.aeternum.dimension.HeatWorldGenerator;
 import kinkin.aeternum.events.SeasonalEventService;
-import kinkin.aeternum.farming.CompostService;
-import kinkin.aeternum.farming.SeasonalCropGrowthListener;
+import kinkin.aeternum.farming.CropSettings;
+import kinkin.aeternum.farming.FarmingModule;
+import kinkin.aeternum.farming.SeasonalBoneMealSettings;
+import kinkin.aeternum.farming.SeasonalCropService;
+import kinkin.aeternum.farming.adapter.BiomeAdapter;
+import kinkin.aeternum.farming.adapter.CalendarAdapter;
+import kinkin.aeternum.farming.adapter.CompostAdapter;
+import kinkin.aeternum.farming.adapter.LangAdapter;
+import kinkin.aeternum.farming.adapter.PluginSettingsAdapter;
+import kinkin.aeternum.farming.adapter.SchedulerAdapter;
+import kinkin.aeternum.legacy.farming.CompostService;
 import kinkin.aeternum.fauna.*;
-import kinkin.aeternum.food.FoodRecipeBookLoot;
-import kinkin.aeternum.food.SeasonFoods;
+import kinkin.aeternum.legacy.food.FoodRecipeBookLoot;
+import kinkin.aeternum.legacy.food.LegacyFoodCatalog;
+import kinkin.aeternum.legacy.food.LegacyExchangeNpc;
+import kinkin.aeternum.legacy.food.LegacyFoodListener;
 import kinkin.aeternum.frost.*;
 import kinkin.aeternum.heat.*;
 import kinkin.aeternum.hud.HudService;
@@ -40,7 +51,9 @@ import org.bukkit.inventory.Recipe;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.*;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -103,10 +116,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      * 季节天气服务。
      */
     private SeasonalWeatherService seasonalWeather;
-    /**
-     * 季节作物生长监听器。
-     */
-    private SeasonalCropGrowthListener cropGrowth;
     /**
      * 季节事件服务。
      */
@@ -220,17 +229,21 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     private HeatVariantListener heatVariantListener;
     /**
-     * 季节食物系统。
+     * 旧版季节食物目录（legacy 兼容层）。
      */
-    private SeasonFoods foods;
+    private LegacyFoodCatalog legacyFoods;
+    /**
+     * 旧版季节食物事件监听器。
+     */
+    private LegacyFoodListener legacyFoodListener;
+    /**
+     * 旧版物品兑换村民服务。
+     */
+    private LegacyExchangeNpc legacyExchangeNpc;
     /**
      * 食物配方书战利品。
      */
     private FoodRecipeBookLoot foodRecipeBookLoot;
-    /**
-     * 季节植物控制器。
-     */
-    private SeasonalFloraController flora;
     /**
      * 季节钟物品服务。
      */
@@ -239,6 +252,14 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      * 堆肥服务。
      */
     private CompostService compost;
+    /**
+     * 新农业模块（上游 FarmingModule 移植）。
+     */
+    private FarmingModule farming;
+    /**
+     * 新原版作物季节服务（上游 SeasonalCropService 移植）。
+     */
+    private SeasonalCropService seasonalCropService;
     /**
      * 快速落叶服务。
      */
@@ -443,26 +464,18 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         YamlDefaults.merge(this, "calendar.yml");
         YamlDefaults.merge(this, "climate.yml");
         YamlDefaults.merge(this, "crops.yml");
+        YamlDefaults.merge(this, "farming.yml");
+        YamlDefaults.merge(this, "crafting.yml");
         YamlDefaults.merge(this, "events.yml");
         YamlDefaults.merge(this, "fauna.yml");
         YamlDefaults.merge(this, "hud.yml");
         YamlDefaults.merge(this, "lang.yml");
         YamlDefaults.merge(this, "survival.yml");
         YamlDefaults.merge(this, "visual.yml");
-        YamlDefaults.merge(this, "lang/en_US.yml");
-        YamlDefaults.merge(this, "lang/es_ES.yml");
-        YamlDefaults.merge(this, "lang/es_MX.yml");
-        YamlDefaults.merge(this, "lang/de_DE.yml");
-        YamlDefaults.merge(this, "lang/fr_FR.yml");
-        YamlDefaults.merge(this, "lang/id_ID.yml");
-        YamlDefaults.merge(this, "lang/it_IT.yml");
-        YamlDefaults.merge(this, "lang/pl_PL.yml");
-        YamlDefaults.merge(this, "lang/pt_BR.yml");
-        YamlDefaults.merge(this, "lang/ru_RU.yml");
-        YamlDefaults.merge(this, "lang/tr_TR.yml");
-        YamlDefaults.merge(this, "lang/vi_VN.yml");
-        YamlDefaults.merge(this, "lang/zh_CN.yml");
-        YamlDefaults.merge(this, "lang/zh_TW.yml");
+        for (String language : LanguageManager.SUPPORTED_LANGUAGES) {
+            YamlDefaults.merge(this, "lang/" + language + ".yml");
+        }
+
         this.cfg = new Configs(this);
         this.lang = new LanguageManager(this);
         this.lang.register();
@@ -481,7 +494,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.biomeSpoofSpawnGuard = new BiomeSpoofSpawnGuard(this, this.biomeSpoof);
         this.biomeSpoofSpawnGuard.setEnabled(this.cfg.climate.getBoolean("biome_spoof.spawn_guard.enabled", true));
         this.seasonalWeather = new SeasonalWeatherService(this, this.seasons);
-        this.cropGrowth = new SeasonalCropGrowthListener(this, this.seasons);
         this.eventService = new SeasonalEventService(this, this.seasons);
         this.autumnSoilPainter = new AutumnSoilPainter(this, this.seasons, this.biomeSpoof);
         this.migration = new AnimalMigrationService(this, this.seasons);
@@ -497,7 +509,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.heatMobScaler = new HeatMobScaler(this);
         this.heatLootListener = new HeatLootListener(this);
         this.heatVariantListener = new HeatVariantListener(this);
-        this.flora = new SeasonalFloraController(this, this.seasons);
         this.fastLeafDecay = new FastLeafDecayService(this);
         this.villagerTypes = new VillagerTypeOverrides(this, this.lang);
         this.illusionerSpawn = new IllusionerSpawnListener(this);
@@ -525,10 +536,13 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.harvestHoe = new HarvestHoe(this);
         this.naturalTreeAxe = new NaturalTreeAxe(this);
         this.golemUpgrades = new GolemUpgrades(this, this.seasons);
-        this.foods = new SeasonFoods(this, this.lang);
+        this.legacyFoods = new LegacyFoodCatalog(this, this.lang);
+        this.legacyFoodListener = new LegacyFoodListener(this, this.legacyFoods);
+        this.legacyExchangeNpc = new LegacyExchangeNpc(this, this.legacyFoods);
         this.foodRecipeBookLoot = new FoodRecipeBookLoot(this, this.lang);
         this.seasonClock = new SeasonClockService(this, this.seasons, this.eventService);
         this.compost = new CompostService(this);
+        this.initFarmingSystem();
         this.seasonCraft = new SeasonCraftCommand(this, this.harvestHoe, this.naturalTreeAxe, this.snowStepBoots, this.springStrideBoots, this.labradorBoots, this.solarTorch, this.lunarLantern, this.springBell, this.advancedComposter, this.golemUpgrades);
         ((PluginCommand) Objects.requireNonNull(this.getCommand("seasoncraft"), "Falta seasoncraft en plugin.yml")).setExecutor(this.seasonCraft);
         Bukkit.getPluginManager().registerEvents(this.seasonCraft, this);
@@ -562,10 +576,8 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.migration.register();
         this.autumnSoilPainter.register();
         this.eventService.register();
-        this.cropGrowth.register();
         this.seasonalWeather.register();
         this.canopySnowPainter.register();
-        this.flora.register();
         this.fastLeafDecay.register();
         this.fishTraps.register();
         this.creatureGenerator.register();
@@ -600,16 +612,24 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         }
 
         if (this.isSeasonFoodEnabled()) {
-            this.foods.register();
+            this.legacyFoodListener.register();
+            this.legacyExchangeNpc.register();
             this.foodRecipeBookLoot.register();
             this.getLogger().info("[AeternumSeasons] SeasonFoods ENABLED.");
         } else {
-            this.foods.unregister();
+            this.legacyFoodListener.unregister();
+            this.legacyExchangeNpc.unregister();
             this.foodRecipeBookLoot.unregister();
             this.getLogger().info("[AeternumSeasons] SeasonFoods DISABLED by config (SeasonFood=false).");
         }
 
         this.compost.register();
+        if (this.seasonalCropService != null) {
+            this.seasonalCropService.start();
+        }
+        if (this.farming != null) {
+            this.farming.start();
+        }
         Bukkit.removeRecipe(new NamespacedKey(this, "season_clock"));
         this.seasonClock.register();
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -701,10 +721,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
             this.seasonalWeather.unregister();
         }
 
-        if (this.cropGrowth != null) {
-            this.cropGrowth.unregister();
-        }
-
         if (this.eventService != null) {
             this.eventService.unregister();
         }
@@ -759,10 +775,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
         if (this.heatWorldGuide != null) {
             this.heatWorldGuide.unregister();
-        }
-
-        if (this.flora != null) {
-            this.flora.unregister();
         }
 
         if (this.fishTraps != null) {
@@ -859,8 +871,14 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
             this.frostMobListener.unregister();
         }
 
-        if (this.foods != null) {
-            this.foods.unregister();
+        if (this.legacyFoodListener != null) {
+            this.legacyFoodListener.unregister();
+        }
+        if (this.legacyExchangeNpc != null) {
+            this.legacyExchangeNpc.unregister();
+        }
+        if (this.foodRecipeBookLoot != null) {
+            this.foodRecipeBookLoot.unregister();
         }
 
         if (this.seasonClock != null) {
@@ -869,6 +887,14 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
         if (this.compost != null) {
             this.compost.unregister();
+        }
+
+        if (this.farming != null) {
+            this.farming.stop();
+        }
+
+        if (this.seasonalCropService != null) {
+            this.seasonalCropService.stop();
         }
 
         if (this.thermo != null) {
@@ -914,10 +940,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
         if (this.seasonalWeather != null) {
             this.seasonalWeather.unregister();
-        }
-
-        if (this.cropGrowth != null) {
-            this.cropGrowth.unregister();
         }
 
         if (this.eventService != null) {
@@ -974,10 +996,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
         if (this.heatWorldGuide != null) {
             this.heatWorldGuide.unregister();
-        }
-
-        if (this.flora != null) {
-            this.flora.unregister();
         }
 
         if (this.fishTraps != null) {
@@ -1069,8 +1087,14 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
             this.frostMobListener.unregister();
         }
 
-        if (this.foods != null) {
-            this.foods.unregister();
+        if (this.legacyFoodListener != null) {
+            this.legacyFoodListener.unregister();
+        }
+        if (this.legacyExchangeNpc != null) {
+            this.legacyExchangeNpc.unregister();
+        }
+        if (this.foodRecipeBookLoot != null) {
+            this.foodRecipeBookLoot.unregister();
         }
 
         if (this.seasonClock != null) {
@@ -1079,6 +1103,17 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
         if (this.compost != null) {
             this.compost.unregister();
+            this.compost = null;
+        }
+
+        if (this.farming != null) {
+            this.farming.stop();
+            this.farming = null;
+        }
+
+        if (this.seasonalCropService != null) {
+            this.seasonalCropService.stop();
+            this.seasonalCropService = null;
         }
 
         this.removeAllPluginRecipes();
@@ -1120,7 +1155,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.biomeSpoof.setEnabled(biomeSpoofEnabled);
         this.biomeSpoofSpawnGuard.setEnabled(this.cfg.climate.getBoolean("biome_spoof.spawn_guard.enabled", true));
         this.seasonalWeather = new SeasonalWeatherService(this, this.seasons);
-        this.cropGrowth = new SeasonalCropGrowthListener(this, this.seasons);
         this.eventService = new SeasonalEventService(this, this.seasons);
         this.autumnSoilPainter = new AutumnSoilPainter(this, this.seasons, this.biomeSpoof);
         this.migration = new AnimalMigrationService(this, this.seasons);
@@ -1138,7 +1172,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.heatVariantListener = new HeatVariantListener(this);
         this.heatNetherPortals = new HeatNetherPortals(this);
         this.vanillaPortalIsolation = new VanillaPortalIsolation(this);
-        this.flora = new SeasonalFloraController(this, this.seasons);
         this.fastLeafDecay = new FastLeafDecayService(this);
         this.villagerTypes = new VillagerTypeOverrides(this, this.lang);
         this.illusionerSpawn = new IllusionerSpawnListener(this);
@@ -1157,10 +1190,13 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.harvestHoe = new HarvestHoe(this);
         this.naturalTreeAxe = new NaturalTreeAxe(this);
         this.golemUpgrades = new GolemUpgrades(this, this.seasons);
-        this.foods = new SeasonFoods(this, this.lang);
+        this.legacyFoods = new LegacyFoodCatalog(this, this.lang);
+        this.legacyFoodListener = new LegacyFoodListener(this, this.legacyFoods);
+        this.legacyExchangeNpc = new LegacyExchangeNpc(this, this.legacyFoods);
         this.foodRecipeBookLoot = new FoodRecipeBookLoot(this, this.lang);
         this.seasonClock = new SeasonClockService(this, this.seasons, this.eventService);
         this.compost = new CompostService(this);
+        this.initFarmingSystem();
         this.seasonCraft = new SeasonCraftCommand(this, this.harvestHoe, this.naturalTreeAxe, this.snowStepBoots, this.springStrideBoots, this.labradorBoots, this.solarTorch, this.lunarLantern, this.springBell, this.advancedComposter, this.golemUpgrades);
         ((PluginCommand) Objects.requireNonNull(this.getCommand("seasoncraft"), "Falta seasoncraft en plugin.yml")).setExecutor(this.seasonCraft);
         Bukkit.getPluginManager().registerEvents(this.seasonCraft, this);
@@ -1193,10 +1229,8 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.migration.register();
         this.autumnSoilPainter.register();
         this.eventService.register();
-        this.cropGrowth.register();
         this.seasonalWeather.register();
         this.canopySnowPainter.register();
-        this.flora.register();
         this.fastLeafDecay.register();
         this.fishTraps.register();
         this.creatureGenerator.register();
@@ -1227,12 +1261,20 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         }
 
         this.compost.register();
+        if (this.seasonalCropService != null) {
+            this.seasonalCropService.start();
+        }
+        if (this.farming != null) {
+            this.farming.start();
+        }
         if (this.isSeasonFoodEnabled()) {
-            this.foods.register();
+            this.legacyFoodListener.register();
+            this.legacyExchangeNpc.register();
             this.foodRecipeBookLoot.register();
             this.getLogger().info("[AeternumSeasons] SeasonFoods ENABLED.");
         } else {
-            this.foods.unregister();
+            this.legacyFoodListener.unregister();
+            this.legacyExchangeNpc.unregister();
             this.foodRecipeBookLoot.unregister();
             this.getLogger().info("[AeternumSeasons] SeasonFoods DISABLED by config (SeasonFood=false).");
         }
@@ -1288,10 +1330,17 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
     }
 
     /**
-     * 获取季节食物系统。
+     * 获取旧版季节食物目录（legacy 兼容层）。
      */
-    public SeasonFoods getSeasonFoods() {
-        return this.foods;
+    public LegacyFoodCatalog getLegacyFoods() {
+        return this.legacyFoods;
+    }
+
+    /**
+     * 获取旧版物品兑换村民服务。
+     */
+    public LegacyExchangeNpc getLegacyExchangeNpc() {
+        return this.legacyExchangeNpc;
     }
 
     /**
@@ -1326,13 +1375,6 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
     }
 
     /**
-     * 获取季节作物生长监听器。
-     */
-    public SeasonalCropGrowthListener getSeasonalCropGrowthListener() {
-        return this.cropGrowth;
-    }
-
-    /**
      * 服务端是否安装了 Worlds 插件。
      */
     public boolean isWorldsPluginPresent() {
@@ -1351,5 +1393,42 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     public ThermoService getThermo() {
         return this.thermo;
+    }
+
+    /**
+     * 获取新农业模块（上游 FarmingModule 移植）。
+     */
+    public FarmingModule getFarming() {
+        return this.farming;
+    }
+
+    /**
+     * 获取新农业模块（同 {@link #getFarming()}）。
+     */
+    public FarmingModule farming() {
+        return this.farming;
+    }
+
+    /**
+     * 构造上游移植的 farming 模块（{@link FarmingModule} + {@link SeasonalCropService}）及其适配器。
+     */
+    private void initFarmingSystem() {
+        try {
+            File cropsFile = new File(this.getDataFolder(), "crops.yml");
+            CropSettings cropSettings = CropSettings.load(cropsFile);
+            SeasonalBoneMealSettings boneMealSettings = SeasonalBoneMealSettings.load(cropsFile);
+            LangAdapter langAdapter = new LangAdapter(this.lang);
+            SchedulerAdapter schedulerAdapter = new SchedulerAdapter(this);
+            PluginSettingsAdapter settingsAdapter = new PluginSettingsAdapter(this.disabledWorlds);
+            CalendarAdapter calendarAdapter = new CalendarAdapter(this.seasons);
+            BiomeAdapter biomeAdapter = new BiomeAdapter(this.biomeSpoof);
+            CompostAdapter compostAdapter = new CompostAdapter(this.compost, this.cfg.crops.getDouble("farming.fertilized_soil.growth_multiplier", 2.0));
+            this.seasonalCropService = new SeasonalCropService(this, schedulerAdapter, settingsAdapter, calendarAdapter, cropSettings, boneMealSettings, biomeAdapter, langAdapter, compostAdapter);
+            this.farming = new FarmingModule(this, langAdapter, new File(this.getDataFolder(), "farming.yml"), settingsAdapter, calendarAdapter, schedulerAdapter, cropSettings, biomeAdapter, compostAdapter);
+        } catch (Exception error) {
+            this.getLogger().log(Level.SEVERE, "[AeternumSeasons] Failed to initialize farming module: " + error.getMessage(), error);
+            this.farming = null;
+            this.seasonalCropService = null;
+        }
     }
 }

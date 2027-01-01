@@ -1,11 +1,11 @@
 bossbar:
-  enabled: true             # Habilita BossBar / Enable BossBar
-  color_by_season: true     # Color según estación / Color by season
-  update_ticks: 40          # Ticks de actualización / Update ticks
-  default_mode: FIXED       # Modo por defecto / Default mode
-  variable_players: [ ]      # Jugadores variables / Variable players
-  off_players: [ ]           # ✅ Nuevo: Jugadores en OFF / Players OFF
+  enabled: true             # Enable BossBar
+  color_by_season: true     # Color by season
+  update_ticks: 40          # Update ticks
+  default_mode: FIXED       # Default mode
+  variable_players: [ ]      # Variable players
+  off_players: [ ]           # Players with the HUD turned off
 
 actionbar:
-  enabled: false            # Habilita ActionBar / Enable ActionBar
-  clear_on_hide: false      # Limpiar al ocultar / Clear on hide
+  enabled: false            # Enable ActionBar
+  clear_on_hide: false      # Clear on hide

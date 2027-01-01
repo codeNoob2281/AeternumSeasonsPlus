@@ -49,8 +49,7 @@ still feeling vanilla-friendly.
 - **Fully configurable**: toggle features, dimensions, weather rules, and more
 - **Plug & Play**: for Paper / Spigot 26.4+
 - **PlaceholderAPI support**: for HUDs, scoreboards, menus, etc.
-- **15 languages included** (`lang/`): en_US, zh_CN, zh_TW, de_DE, es_ES, es_MX, fr_FR, id_ID, it_IT, pl_PL, pt_BR,
-  ru_RU, tr_TR, vi_VN
+- **2 built-in languages** (`lang/`): en_US (English) and zh_CN (Simplified Chinese)
 
 ---
 

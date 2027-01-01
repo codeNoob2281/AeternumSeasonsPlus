@@ -181,30 +181,27 @@ public final class VillagerTypeOverrides implements Listener {
         if (this.enabled) {
             if (e.getEntityType() == EntityType.VILLAGER) {
                 CreatureSpawnEvent.SpawnReason reason = e.getSpawnReason();
-                switch (reason) {
-                    case BREEDING:
-                    case CURED:
-                    case NATURAL:
-                    case JOCKEY:
-                    case COMMAND:
-                    case SPAWNER_EGG:
-                        World world = e.getLocation().getWorld();
-                        if (world != null && (this.worlds.isEmpty() || this.worlds.contains(world.getName()))) {
-                            Villager villager = (Villager) e.getEntity();
-                            if (this.appearanceEnabled && villager.getVillagerLevel() <= 1 && ThreadLocalRandom.current().nextDouble() <= this.overrideChance) {
-                                Villager.Type newType = (Villager.Type) this.allowedTypes.get(ThreadLocalRandom.current().nextInt(this.allowedTypes.size()));
-                                villager.setVillagerType(newType);
-                            }
-
-                            if (this.professionRotationEnabled) {
-                                this.updateVillagerDisplay(villager, (Player) null);
-                            }
-
-                            return;
-                        } else {
-                            return;
+                // 用显式比较代替枚举 switch：javac 会为枚举 switch 生成 $SwitchMap 合成类
+                // （VillagerTypeOverrides$1），该合成类首次执行 switch 时才加载，缺失时会
+                // 抛 NoClassDefFoundError；显式比较不依赖额外的合成类。
+                if (reason == CreatureSpawnEvent.SpawnReason.BREEDING
+                        || reason == CreatureSpawnEvent.SpawnReason.CURED
+                        || reason == CreatureSpawnEvent.SpawnReason.NATURAL
+                        || reason == CreatureSpawnEvent.SpawnReason.JOCKEY
+                        || reason == CreatureSpawnEvent.SpawnReason.COMMAND
+                        || reason == CreatureSpawnEvent.SpawnReason.SPAWNER_EGG) {
+                    World world = e.getLocation().getWorld();
+                    if (world != null && (this.worlds.isEmpty() || this.worlds.contains(world.getName()))) {
+                        Villager villager = (Villager) e.getEntity();
+                        if (this.appearanceEnabled && villager.getVillagerLevel() <= 1 && ThreadLocalRandom.current().nextDouble() <= this.overrideChance) {
+                            Villager.Type newType = (Villager.Type) this.allowedTypes.get(ThreadLocalRandom.current().nextInt(this.allowedTypes.size()));
+                            villager.setVillagerType(newType);
                         }
-                    default:
+
+                        if (this.professionRotationEnabled) {
+                            this.updateVillagerDisplay(villager, (Player) null);
+                        }
+                    }
                 }
             }
         }

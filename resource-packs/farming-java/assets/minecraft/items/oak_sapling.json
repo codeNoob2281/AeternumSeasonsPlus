@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20101,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/apple_sapling"
+        }
+      },
+      {
+        "threshold": 20102,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/oak_sapling"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/oak_sapling"
+    }
+  }
+}

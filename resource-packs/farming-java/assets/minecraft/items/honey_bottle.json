@@ -37,6 +37,20 @@
           "type": "minecraft:model",
           "model": "minecraft:item/honey_bottle"
         }
+      },
+      {
+        "threshold": 20125,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/grape_jam"
+        }
+      },
+      {
+        "threshold": 20126,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/honey_bottle"
+        }
       }
     ],
     "fallback": {

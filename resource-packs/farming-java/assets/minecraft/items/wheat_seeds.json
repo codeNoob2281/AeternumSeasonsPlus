@@ -16,6 +16,34 @@
           "type": "minecraft:model",
           "model": "minecraft:item/wheat_seeds"
         }
+      },
+      {
+        "threshold": 20104,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/tomato_seed"
+        }
+      },
+      {
+        "threshold": 20105,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/rice_seed"
+        }
+      },
+      {
+        "threshold": 20106,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/herb_seed"
+        }
+      },
+      {
+        "threshold": 20107,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/wheat_seeds"
+        }
       }
     ],
     "fallback": {

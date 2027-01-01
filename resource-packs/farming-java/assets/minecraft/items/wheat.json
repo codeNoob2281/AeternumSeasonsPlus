@@ -1,0 +1,33 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20111,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/rice"
+        }
+      },
+      {
+        "threshold": 20112,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/herbs"
+        }
+      },
+      {
+        "threshold": 20113,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/wheat"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/wheat"
+    }
+  }
+}

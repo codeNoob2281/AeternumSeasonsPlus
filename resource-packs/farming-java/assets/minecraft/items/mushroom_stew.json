@@ -16,6 +16,69 @@
           "type": "minecraft:model",
           "model": "minecraft:item/mushroom_stew"
         }
+      },
+      {
+        "threshold": 20116,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/tomato_onion_salad"
+        }
+      },
+      {
+        "threshold": 20117,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/beef_rice_stew"
+        }
+      },
+      {
+        "threshold": 20118,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/chicken_rice_stew"
+        }
+      },
+      {
+        "threshold": 20119,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/fish_rice_stew"
+        }
+      },
+      {
+        "threshold": 20120,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/onion_soup"
+        }
+      },
+      {
+        "threshold": 20121,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/tomato_soup"
+        }
+      },
+      {
+        "threshold": 20122,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/vegetable_rice"
+        }
+      },
+      {
+        "threshold": 20123,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/fruit_salad"
+        }
+      },
+      {
+        "threshold": 20124,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/mushroom_stew"
+        }
       }
     ],
     "fallback": {

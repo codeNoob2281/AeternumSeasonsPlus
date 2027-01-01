@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 20102,
+        "model": {
+          "type": "minecraft:model",
+          "model": "aeternumseasons:item/farming/banana_sapling"
+        }
+      },
+      {
+        "threshold": 20103,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/jungle_sapling"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/jungle_sapling"
+    }
+  }
+}

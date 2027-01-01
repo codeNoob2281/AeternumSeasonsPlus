@@ -80,6 +80,11 @@ public final class YamlDefaults {
                     }
                 }
 
+                if (current.contains("seasonal_flora")) {
+                    current.set("seasonal_flora", (Object) null);
+                    changed = true;
+                }
+
                 String oldAutumn = current.getString("biome_spoof.seasons.AUTUMN", "");
                 if ("WINDSWEPT_SAVANNA".equalsIgnoreCase(oldAutumn)) {
                     current.set("biome_spoof.seasons.AUTUMN", "AUTO");
@@ -89,11 +94,6 @@ public final class YamlDefaults {
                 if (!current.contains("biome_spoof.pre_transition.enabled")) {
                     current.set("biome_spoof.pre_transition.enabled", true);
                     current.set("biome_spoof.pre_transition.affect_oceans", false);
-                    changed = true;
-                }
-
-                if (!current.getBoolean("seasonal_flora.rules.bamboo.enabled", false) && current.getBoolean("seasonal_flora.rules.bamboo.purge_when_disabled", false)) {
-                    current.set("seasonal_flora.rules.bamboo.purge_when_disabled", false);
                     changed = true;
                 }
 

@@ -45,7 +45,7 @@ Aeternum Seasons 为原版 Minecraft 带来温馨的、星露谷物语式的年�
 - **完全可配置**：功能开关、维度、天气规则等均可配置
 - **开箱即用**：支持 Paper / Spigot 26.4+
 - **支持 PlaceholderAPI**：可用于 HUD、计分板、菜单等
-- **内置 15 种语言**（`lang/`）：en_US、zh_CN、zh_TW、de_DE、es_ES、es_MX、fr_FR、id_ID、it_IT、pl_PL、pt_BR、ru_RU、tr_TR、vi_VN
+- **内置 2 种语言**（`lang/`）：en_US（英文）、zh_CN（简体中文）
 
 ---
 

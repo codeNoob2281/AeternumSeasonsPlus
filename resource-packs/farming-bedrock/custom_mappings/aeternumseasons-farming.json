@@ -599,6 +599,38 @@
         },
         "bedrock_identifier": "aeternumseasons:aeternum_herb_apple_infusion_legacy",
         "custom_model_data": 20132
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_coffee"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_coffee",
+        "model": "aeternumseasons:farming/coffee"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_coffee"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_coffee_legacy",
+        "custom_model_data": 20133
+      },
+      {
+        "type": "definition",
+        "bedrock_options": {
+          "icon": "aeternum_hot_chocolate"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_hot_chocolate",
+        "model": "aeternumseasons:farming/hot_chocolate"
+      },
+      {
+        "type": "legacy",
+        "bedrock_options": {
+          "icon": "aeternum_hot_chocolate"
+        },
+        "bedrock_identifier": "aeternumseasons:aeternum_hot_chocolate_legacy",
+        "custom_model_data": 20134
       }
     ],
     "minecraft:paper": [

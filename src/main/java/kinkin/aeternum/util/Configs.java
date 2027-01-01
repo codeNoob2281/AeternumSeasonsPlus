@@ -52,6 +52,14 @@ public final class Configs {
      * 事件配置（events.yml）。
      */
     public FileConfiguration events;
+    /**
+     * 新农业模块配置（farming.yml）。
+     */
+    public FileConfiguration farming;
+    /**
+     * 合成配置（crafting.yml）。
+     */
+    public FileConfiguration crafting;
 
     public Configs(Plugin plugin) {
         super();
@@ -70,6 +78,8 @@ public final class Configs {
         this.fauna = this.load("fauna.yml");
         this.crops = this.load("crops.yml");
         this.events = this.load("events.yml");
+        this.farming = this.load("farming.yml");
+        this.crafting = this.load("crafting.yml");
     }
 
     /**
@@ -132,5 +142,7 @@ public final class Configs {
         this.save("fauna.yml", this.fauna);
         this.save("crops.yml", this.crops);
         this.save("events.yml", this.events);
+        this.save("farming.yml", this.farming);
+        this.save("crafting.yml", this.crafting);
     }
 }

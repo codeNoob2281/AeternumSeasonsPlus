@@ -25,7 +25,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -34,7 +33,7 @@ import java.util.Map;
  * 季节指南命令与首次入服引导。
  *
  * <p>负责 {@code /seasonguide}（及 {@code /guide}）命令：把当前季节、事件、作物、
- * 季节食材、食物、生物迁移、天气、马厩、合成配方、维度搭建等信息动态生成为一本成书（Written Book）
+ * 生物迁移、天气、马厩、合成配方、维度搭建等信息动态生成为一本成书（Written Book）
  * 交给玩家。另监听玩家首次加入，按配置自动发放指南；对霜冻世界还支持发放专用指南。</p>
  *
  * <p>依赖 {@link SeasonService} 读取当前季节、{@link LanguageManager} 做本地化、
@@ -48,7 +47,7 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
      * 目录中章节的展示顺序；同时用于拼装 {@code guide.toc.<key>} 的标签。
      */
     private static final String[] TOC_SECTION_KEYS = new String[]{
-            "events", "crops", "ingredients", "foods", "migration",
+            "events", "crops", "migration",
             "weather", "stables", "crafting", "dimensions"
     };
 
@@ -143,7 +142,7 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
     /**
      * 构建并发放季节指南成书。
      *
-     * <p>逐页拼装第一页的目录与后续各章：事件列表、按季节分类的作物与季节食材、食物配方、
+     * <p>逐页拼装第一页的目录与后续各章：事件列表、按季节分类的作物、
      * 迁移、天气、马厩、合成与维度说明，
      * 再用 {@link BookPaginator} 分页写入成书并交给玩家。{@code fromCommand}
      * 用于区分“命令主动索取”和“首次入服赠送”时不同的提示文案。</p>
@@ -196,30 +195,6 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
                     this.appendCropSeasonLine(sb, player, Season.WINTER);
                     sb.append("§8").append(this.lang.tr(player, "guide.crops_note"));
                 }
-                pages.add(sb.toString());
-            }
-            sb = new StringBuilder();
-            sb.append("§0").append(this.lang.tr(player, "guide.section.ingredients")).append("\n\n");
-            for (String cropId : new String[]{"tomato", "onion", "rice"}) {
-                sb.append("§7• ").append(this.lang.tr(player, "items.food." + cropId + ".name")).append(" §7— §0");
-                EnumSet<Season> cropSeasons = this.plugin.getSeasonFoods() == null ? null : this.plugin.getSeasonFoods().getArtificialCropGrowthSeasons(cropId);
-                String seasonText = "";
-                if (cropSeasons != null) {
-                    List<String> seasonNames = new ArrayList();
-                    for (Season cropSeason : cropSeasons) {
-                        seasonNames.add(this.lang.tr(player, "season." + cropSeason.name()));
-                    }
-                    seasonText = String.join(", ", seasonNames);
-                }
-                sb.append(this.lang.trf(player, "items.food.grows_in", Map.of("seasons", seasonText))).append("\n");
-            }
-            sb.append("\n§7").append(this.lang.tr(player, "guide.ingredients.hint"));
-            sb.append("\n").append(this.lang.tr(player, "guide.ingredients.note"));
-            pages.add(sb.toString());
-            for (int foodPage = 1; foodPage <= 4; foodPage++) {
-                sb = new StringBuilder();
-                sb.append("§0").append(this.lang.tr(player, "guide.section.foods")).append(" §7(").append(foodPage).append("/4)\n\n");
-                sb.append(this.lang.tr(player, "guide.foods.page" + foodPage));
                 pages.add(sb.toString());
             }
             sb = new StringBuilder();
@@ -463,6 +438,9 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
         for (TocEntry entry : entries) {
             sb.append('\n').append(entry.line());
         }
+        if (this.plugin.getFarming() != null && this.plugin.getFarming().enabled()) {
+            sb.append('\n').append(this.lang.tr(player, "guide.toc.farming"));
+        }
         return sb.toString();
     }
 
@@ -482,6 +460,12 @@ public final class CmdSeasonGuide implements CommandExecutor, TabCompleter, List
                                     this.lang.trf(player, "guide.toc.jump", Map.of("page", entry.page())))));
                     break;
                 }
+            }
+            if (normalizeForMatch(line).equals(normalizeForMatch(this.lang.tr(player, "guide.toc.farming")))) {
+                lineComponent = lineComponent
+                        .clickEvent(ClickEvent.runCommand("/season farming guide"))
+                        .hoverEvent(HoverEvent.showText(LegacyComponentSerializer.legacySection().deserialize(
+                                this.lang.tr(player, "guide.garden"))));
             }
             lines.add(lineComponent);
         }
