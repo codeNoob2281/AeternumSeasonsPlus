@@ -52,13 +52,18 @@ Aeternum Seasons 为原版 Minecraft 带来温馨的、星露谷物语式的年�
 ## 🛠 构建本重建版
 
 - **JDK 25**（`--release 25`）、Maven，目标服务器 **Paper/Spigot >= 26.4**（26.x 起最低 Java 25）
+- 完整打包需要 **Python 3**（`mvn package` 用标准库构建双端材质包）
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Zulu\zulu-25'   # 按你的 JDK 25 路径调整
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 mvn clean package
-# 产物: target/AeternumSeasons-<版本号>.jar
+# 运行测试、构建并内嵌双端材质包，产物: target/AeternumSeasons-<版本号>.jar
+# Linux / CI：mvn -B clean package -Dpack.python=python3
 ```
+
+`mvn compile`、`mvn test` 不会执行材质包脚本；`mvn package` 每次都会重建并校验材质包。
+正式发布构建额外传入 `-Dpack.channel=release -Dpack.serverUrl=<url> -Dpack.repository=<owner/repo> -Dpack.tag=v<版本号>-release`，只有正式构建才写入 GitHub Release 地址；本地与 PR 构建保持开发渠道，不会猜测或残留发布地址。
 
 依赖版本：
 
@@ -76,16 +81,24 @@ mvn clean package
 
 ## 🧰 材质包管理
 
-代码和材质包**分开管理、同一个 tag 一起发布**：git 里只保存解包后的材质包源，打包产物生成到 `dist/`（已 gitignore），发 Release 时与插件 jar 一起附上。
+代码和材质包**分开管理、同一次 Maven 打包一起产出**：git 里只保存解包后的材质包源；`mvn package` 生成 Java 包、Geyser 分发包与独立基岩 `.mcpack` 到 `dist/`，并将 Java ZIP、Geyser 资源与只读 `manifest.properties` 内置进插件 JAR。发 Release 时上述四个附件一起发布。
 
 ```bash
-scripts/build-packs.sh   # 等价于 python3 scripts/build-packs.py
+scripts/build-packs.sh   # 可单独构建材质包；等价于 python3 scripts/build-packs.py
 # 产出：dist/AeternumSeasons-Farming.zip、dist/Geyser-Farming-2.0.zip、dist/packs/*.mcpack
 ```
 
+**自动分发**：插件数据目录的 `resourcepack.yml` 控制整个模块。Java 玩家进服后经服务器协议（`addResourcePack`）收到请求：
+
+- `source: github_release`（默认）：使用正式构建 JAR 内嵌的 Release 下载地址；开发构建没有发布地址，会跳过发送并提示切换来源。
+- `source: self_hosted`：插件启动内置 HTTP 服务，从 `bind_address:port` 提供内置 Java ZIP；`public_url` 填玩家电脑可访问的基础地址（同机、局域网、公网端口或 HTTPS 反代），整个过程不访问 GitHub。
+- `source: custom`：使用服主自己的 HTTPS 文件直链与 40 位 SHA-1（`custom.url` / `custom.sha1`）。
+
+启动时若 `install_geyser: true`，插件还会把内置的基岩 `.mcpack` 与映射补装到本机 `Geyser-Spigot` 数据目录；已有内容不同则整组不动并告警，修改后需完整重启 Geyser。`/season reload` 只重读策略，不会重新打包 JAR、不会向在线玩家重发、也不会重装 Geyser 文件；更新贴图需停服替换 JAR 重启。
+
 四本指南书现已拥有专属封面（`CustomModelData` 22001–22004），可用 `/seasonguide`、`/seasonguide food`、`/seasonguide frost`、`/seasonguide heat` 获取。
 
-目录结构、构建方式、安装说明、`CustomModelData` 兼容约定与上游来源见 [resource-packs/README.md](resource-packs/README.md)。
+目录结构、构建方式、安装与自动分发说明、`CustomModelData` 兼容约定与上游来源见 [resource-packs/README.md](resource-packs/README.md)。
 
 ---
 

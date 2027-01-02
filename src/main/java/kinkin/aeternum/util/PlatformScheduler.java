@@ -151,11 +151,23 @@ public final class PlatformScheduler {
      * @param delayTicks 延迟 tick 数，小于 1 按 1 处理
      */
     public static void executeForEntity(Plugin plugin, Entity entity, Runnable run, Runnable retired, long delayTicks) {
+        runForEntityLater(plugin, entity, run, retired, delayTicks);
+    }
+
+    /**
+     * 将任务调度到实体所属区域执行并返回可取消句柄，支持延迟（单位 tick）。
+     *
+     * <p>优先使用 Paper/Folia 的 {@code EntityScheduler.runDelayed}；实体在任务执行前失效时
+     * 触发 {@code retired} 并返回空句柄。服务端不提供该 API 时回退传统 Bukkit 主线程调度，
+     * 取消句柄可阻止尚未执行的任务运行。</p>
+     */
+    public static TaskHandle runForEntityLater(Plugin plugin, Entity entity, Runnable run, Runnable retired,
+                                               long delayTicks) {
         if (entity == null) {
             if (retired != null) {
                 retired.run();
             }
-            return;
+            return NOOP_TASK;
         }
         long delay = Math.max(1L, delayTicks);
         try {
@@ -165,10 +177,13 @@ public final class PlatformScheduler {
                 Method runDelayed = schedulerApi.getMethod("runDelayed", Plugin.class, Consumer.class, Runnable.class, Long.TYPE);
                 Consumer<Object> callback = (ignored) -> run.run();
                 Object task = runDelayed.invoke(scheduler, plugin, callback, retired, delay);
-                if (task == null && retired != null) {
-                    retired.run();
+                if (task == null) {
+                    if (retired != null) {
+                        retired.run();
+                    }
+                    return NOOP_TASK;
                 }
-                return;
+                return new ReflectTaskHandle(task);
             }
         } catch (Throwable failure) {
         }
@@ -181,11 +196,20 @@ public final class PlatformScheduler {
             }
         };
         if (delay <= 1L) {
-            Bukkit.getScheduler().runTask(plugin, task);
+            return new BukkitTaskHandle(Bukkit.getScheduler().runTask(plugin, task));
         } else {
-            Bukkit.getScheduler().runTaskLater(plugin, task, delay);
+            return new BukkitTaskHandle(Bukkit.getScheduler().runTaskLater(plugin, task, delay));
         }
     }
+
+    /**
+     * 空任务句柄，用于实体已失效或调度器拒绝任务的场景。
+     */
+    private static final TaskHandle NOOP_TASK = new TaskHandle() {
+        @Override
+        public void cancel() {
+        }
+    };
 
     /**
      * 基于 {@link BukkitTask} 的任务句柄。
@@ -228,9 +252,14 @@ public final class PlatformScheduler {
         public void cancel() {
             if (this.task != null) {
                 try {
-                    Method m = this.task.getClass().getMethod("cancel");
-                    m.invoke(this.task);
-                } catch (Throwable failure) {
+                    Class<?> api = Class.forName("io.papermc.paper.threadedregions.scheduler.ScheduledTask");
+                    api.getMethod("cancel").invoke(this.task);
+                } catch (Throwable interfaceFailure) {
+                    try {
+                        Method m = this.task.getClass().getMethod("cancel");
+                        m.invoke(this.task);
+                    } catch (Throwable failure) {
+                    }
                 }
 
             }

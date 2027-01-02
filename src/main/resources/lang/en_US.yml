@@ -1931,3 +1931,15 @@ legacy:
     all_none: '&7Nothing in your inventory can be exchanged.'
     all_done: '&aExchanged &f{count}&a legacy items for new items.'
     plant_disabled: '&eLegacy seeds can no longer be planted. Visit the legacy exchange NPC to convert them.'
+
+resourcepack:
+  prompt: "&6Aeternum Seasons resource pack\n&7Choose Yes to see custom items and textures."
+  status:
+    successfully_loaded: "Resource pack loaded successfully for {player}."
+    declined: "{player} declined the resource pack."
+    failed_download: "Resource pack download failed for {player}."
+    invalid_url: "Resource pack URL was rejected as invalid for {player}."
+    failed_reload: "Resource pack failed to reload for {player}."
+    discarded: "{player} discarded the resource pack."
+    accepted: "{player} accepted the resource pack download."
+    downloaded: "{player} downloaded the resource pack (load not confirmed yet)."

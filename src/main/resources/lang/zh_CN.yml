@@ -2013,3 +2013,15 @@ legacy:
     all_none: '&7背包里没有可兑换的旧版物品。'
     all_done: '&a已兑换 &f{count}&a 个旧版物品。'
     plant_disabled: '&e旧版种子已禁止种植，请前往旧物兑换村民处兑换新版。'
+
+resourcepack:
+  prompt: "&6Aeternum Seasons 材质包\n&7选择“是”以显示自定义物品与贴图。"
+  status:
+    successfully_loaded: "已为 {player} 成功加载材质包。"
+    declined: "{player} 拒绝了材质包。"
+    failed_download: "{player} 的材质包下载失败。"
+    invalid_url: "{player} 收到的材质包链接无效。"
+    failed_reload: "{player} 的材质包重新加载失败。"
+    discarded: "{player} 丢弃了材质包。"
+    accepted: "{player} 已接受材质包下载。"
+    downloaded: "{player} 已下载材质包（尚未确认加载成功）。"

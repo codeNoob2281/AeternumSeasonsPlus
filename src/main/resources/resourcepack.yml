@@ -1,0 +1,40 @@
+# Resource pack distribution settings.
+# Java players receive a resource pack request; Bedrock files are installed into Geyser-Spigot on startup.
+resource_pack:
+  # Master switch for the whole resource pack module (does not delete installed files).
+  enabled: true
+  # Java download source: github_release | self_hosted | custom
+  # github_release needs a release build with a GitHub Release URL; self_hosted and custom work in development builds.
+  source: github_release
+  # Send the Java resource pack request automatically when a player joins.
+  auto_send: true
+  # Mark the Java request as required (only sent with a valid request; clients handle acceptance).
+  required: true
+  # Write matching client status messages (accepted/rejected/loaded/...) to the server log.
+  notify_admins: true
+  # Delay before sending on join, in ticks (1-1200; 20 ticks is about 1 second).
+  delay_ticks: 20
+  # Install/update the bundled Bedrock pack in the local Geyser-Spigot plugin on startup.
+  install_geyser: true
+
+  # Settings used only when source is self_hosted.
+  self_hosted:
+    # Local bind address for the built-in HTTP server.
+    bind_address: "127.0.0.1"
+    # Local listening port (1-65535; must not reuse the Minecraft server port).
+    port: 8765
+    # Base URL reachable from players; scheme, host and optional port only, no path/query/credentials.
+    public_url: "http://127.0.0.1:8765"
+    # Core worker threads (at least 1, at most max_concurrent_downloads).
+    worker_threads: 4
+    # Maximum concurrent download workers (at least worker_threads).
+    max_concurrent_downloads: 16
+    # Maximum queued download requests before fast rejection with HTTP 503 (at least 1).
+    max_pending_requests: 64
+
+  # Settings used only when source is custom.
+  custom:
+    # Player-reachable HTTPS direct link to the final Java ZIP (must not contain credentials).
+    url: ""
+    # 40-character hexadecimal SHA-1 of the file at custom.url.
+    sha1: ""
