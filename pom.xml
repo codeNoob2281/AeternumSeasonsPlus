@@ -18,6 +18,13 @@
         <java.version>25</java.version>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Python interpreter used by the resource pack build (override with -Dpack.python=python3 on Linux CI). -->
+        <pack.python>python</pack.python>
+        <!-- Build channel: development by default; release requires all release coordinates below. -->
+        <pack.channel>development</pack.channel>
+        <pack.serverUrl></pack.serverUrl>
+        <pack.repository></pack.repository>
+        <pack.tag></pack.tag>
     </properties>
 
     <repositories>
@@ -91,10 +98,41 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.14.0</version>
             </plugin>
+            <!-- Build the resource packs once and stage them into target/classes/resourcepacks before packaging. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>prepare-resourcepack-resources</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>${pack.python}</executable>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <arguments>
+                                <argument>${project.basedir}/scripts/prepare-pack-resources.py</argument>
+                                <argument>--output-dir=${project.build.outputDirectory}/resourcepacks</argument>
+                                <argument>--channel=${pack.channel}</argument>
+                                <argument>--server-url=${pack.serverUrl}</argument>
+                                <argument>--repository=${pack.repository}</argument>
+                                <argument>--tag=${pack.tag}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.4.2</version>
+                <configuration>
+                    <!-- Always rebuild the JAR so staged resource pack files can never be stale. -->
+                    <forceCreation>true</forceCreation>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

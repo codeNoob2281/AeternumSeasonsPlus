@@ -42,7 +42,16 @@ class LanguageFilesTest {
                     "cmd.season.hud.set.off",
                     "guide.book_welcome",
                     "cmd.seasonfood.migrate.confirm",
-                    "legacy.exchange.item_unavailable"}) {
+                    "legacy.exchange.item_unavailable",
+                    "resourcepack.prompt",
+                    "resourcepack.status.successfully_loaded",
+                    "resourcepack.status.declined",
+                    "resourcepack.status.failed_download",
+                    "resourcepack.status.invalid_url",
+                    "resourcepack.status.failed_reload",
+                    "resourcepack.status.discarded",
+                    "resourcepack.status.accepted",
+                    "resourcepack.status.downloaded"}) {
                 assertTrue(yaml.isString(key) && !yaml.getString(key, "").isBlank(), locale + " missing key: " + key);
             }
         }

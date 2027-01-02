@@ -32,6 +32,7 @@ import kinkin.aeternum.lang.LanguageManager;
 import kinkin.aeternum.portal.FrostOverworldPortals;
 import kinkin.aeternum.portal.HeatNetherPortals;
 import kinkin.aeternum.portal.VanillaPortalIsolation;
+import kinkin.aeternum.resourcepack.ResourcePackModule;
 import kinkin.aeternum.temperature.ThermoService;
 import kinkin.aeternum.util.Configs;
 import kinkin.aeternum.util.YamlDefaults;
@@ -257,6 +258,10 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     private FarmingModule farming;
     /**
+     * 材质包自动分发模块（Java 请求、自托管 HTTP 与 Geyser 文件安装），独立于农业模块启停。
+     */
+    private ResourcePackModule resourcePacks;
+    /**
      * 新原版作物季节服务（上游 SeasonalCropService 移植）。
      */
     private SeasonalCropService seasonalCropService;
@@ -321,6 +326,15 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
     public AeternumSeasonsPlugin() {
         super();
+    }
+
+    /**
+     * 插件加载早期：初始化材质包分发模块，仅解析总开关与基岩安装开关并按需安装 Geyser 文件。
+     */
+    @Override
+    public void onLoad() {
+        this.resourcePacks = new ResourcePackModule(this);
+        this.resourcePacks.onLoad();
     }
 
     /**
@@ -480,6 +494,9 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
         this.lang = new LanguageManager(this);
         this.lang.register();
         this.cfg.loadAll();
+        if (this.resourcePacks != null) {
+            this.resourcePacks.onEnable();
+        }
         this.loadWorldExclusionList();
         WinterWorldGuardHelper.init(this);
         boolean frostEnabled = this.getConfig().getBoolean("features.portals.frost.enabled", true);
@@ -688,6 +705,9 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
      */
     @Override
     public void onDisable() {
+        if (this.resourcePacks != null) {
+            this.resourcePacks.onDisable();
+        }
         if (this.hud != null) {
             this.hud.unregister();
         }
@@ -1129,6 +1149,9 @@ public final class AeternumSeasonsPlugin extends JavaPlugin {
 
         this.lang = new LanguageManager(this);
         this.lang.register();
+        if (this.resourcePacks != null) {
+            this.resourcePacks.onReload(this.lang);
+        }
         this.seasons = new SeasonService(this);
         this.registerCustomCropsHookListener();
         this.hookCustomCrops();

@@ -1,16 +1,17 @@
-# 主线分支 CI：构建 + 手动 tag 发版 + 版本降级检测 + PR 门禁
+# 主线分支 CI：统一打包 + 手动 tag 发版 + 版本降级检测 + PR 门禁
 #
 # 触发：
-#   - push 到 master（含合并 PR）：只构建、不上传 Release。
-#   - pull_request 到 master：构建 + 单元测试门禁（不发布）。
-#   - 手动 push tag `v{版本号}-release`（如 `git push origin v4.7.1-release`）：
+#   - push 到 master（含合并 PR）：构建、校验，不上传 Release。
+#   - pull_request 到 master：构建、校验门禁（不发布）。
+#   - 手动 push tag `v{版本号}-release`（如 `git push origin v5.0.0-release`）：
 #     构建并创建对应的 Release，Release 正文列出「上一个 tag .. 当前 tag」之间的所有提交。
 #
 # 行为：
-#   1. build 作业：Maven + JDK 25 构建插件，Python 重建材质包，产物分别上传为 workflow artifact。
-#   2. release 作业（仅 tag push）：下载产物，生成两个 tag 之间的提交清单，创建 Release 并附 jar + 材质包。
+#   1. build 作业：Maven 一次打包双端材质资源进 JAR，并交叉校验 JAR 与 dist 产物；
+#      上传 jar 与三个材质包附件为两个 workflow artifact，不再单独二次构建材质包。
+#   2. release 作业（仅 tag push）：下载、复核并发布四个附件；已存在 Release 时只核对
+#      已发布附件是否完整且相互匹配，不覆盖、不盲目跳过；发布后无鉴权下载验证公开 Java ZIP。
 #   3. 版本降级检测（仅 master 分支 push）：pom 版本低于远端最新的 *-release tag 时构建失败。
-#      （GitHub.com 不支持 pre-receive hook，无法在 push 时真正拒绝降级提交，只能在 CI 阶段拦截。）
 name: Build & Release
 
 on:
@@ -21,7 +22,7 @@ on:
     branches: [ master ]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -30,6 +31,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -73,30 +76,79 @@ jobs:
           fi
           echo "Version OK: $VERSION >= $latest"
 
-      - name: Build
-        run: mvn -B clean package
+      - name: Validate release tag matches project version
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          EXPECTED="v${VERSION}-release"
+          if [ "$GITHUB_REF_NAME" != "$EXPECTED" ]; then
+            echo "::error::Release tag '$GITHUB_REF_NAME' must equal '$EXPECTED'."
+            exit 1
+          fi
+
+      - name: Build plugin with bundled resource packs
+        env:
+          RELEASE_BUILD: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          set -euo pipefail
+          if [ "$RELEASE_BUILD" = "true" ]; then
+            mvn -B clean package -Dpack.python=python3 \
+              -Dpack.channel=release \
+              "-Dpack.serverUrl=${GITHUB_SERVER_URL}" \
+              "-Dpack.repository=${GITHUB_REPOSITORY}" \
+              "-Dpack.tag=${GITHUB_REF_NAME}"
+          else
+            mvn -B clean package -Dpack.python=python3
+          fi
+
+      - name: Verify JAR and resource pack artifacts
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_BUILD: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          set -euo pipefail
+          JAR="target/AeternumSeasons-${VERSION}.jar"
+          COMMON=(
+            --jar "$JAR"
+            --java-zip dist/AeternumSeasons-Farming.zip
+            --geyser-zip dist/Geyser-Farming-2.0.zip
+            --mcpack dist/packs/AeternumSeasons-Farming.mcpack
+            --version "$VERSION"
+          )
+          if [ "$RELEASE_BUILD" = "true" ]; then
+            python3 scripts/verify-jar.py "${COMMON[@]}" \
+              --channel release \
+              --tag "$GITHUB_REF_NAME" \
+              --repository "$GITHUB_REPOSITORY" \
+              --server-url "$GITHUB_SERVER_URL"
+          else
+            python3 scripts/verify-jar.py "${COMMON[@]}" --channel development
+          fi
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: aeternum-seasons-jar
-          path: target/AeternumSeasons-*.jar
+          path: target/AeternumSeasons-${{ steps.version.outputs.version }}.jar
           if-no-files-found: error
-
-      - name: Build resource packs
-        run: python3 scripts/build-packs.py
 
       - name: Upload resource packs
         uses: actions/upload-artifact@v4
         with:
           name: aeternum-seasons-packs
-          path: dist/
+          path: |
+            dist/AeternumSeasons-Farming.zip
+            dist/Geyser-Farming-2.0.zip
+            dist/packs/AeternumSeasons-Farming.mcpack
           if-no-files-found: error
 
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -107,12 +159,29 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: aeternum-seasons-jar
+          path: target
 
       - name: Download resource packs
         uses: actions/download-artifact@v4
         with:
           name: aeternum-seasons-packs
           path: dist
+
+      - name: Verify downloaded artifacts
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-jar.py \
+            --jar "target/AeternumSeasons-${VERSION}.jar" \
+            --java-zip dist/AeternumSeasons-Farming.zip \
+            --geyser-zip dist/Geyser-Farming-2.0.zip \
+            --mcpack dist/packs/AeternumSeasons-Farming.mcpack \
+            --channel release \
+            --version "$VERSION" \
+            --tag "$GITHUB_REF_NAME" \
+            --repository "$GITHUB_REPOSITORY" \
+            --server-url "$GITHUB_SERVER_URL"
 
       - name: Generate release notes (commits between last two tags)
         env:
@@ -137,20 +206,60 @@ jobs:
           echo "----- release-notes.md -----"
           cat release-notes.md
 
-      - name: Create release
+      - name: Publish release or verify existing release assets
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
           TAG: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
+          JAR="target/AeternumSeasons-${VERSION}.jar"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "Release $TAG already exists; skipping."
-            exit 0
+            echo "Release $TAG already exists; verifying published assets without overwriting."
+            ASSETS="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+            for EXPECTED in "AeternumSeasons-${VERSION}.jar" "AeternumSeasons-Farming.zip" "Geyser-Farming-2.0.zip" "AeternumSeasons-Farming.mcpack"; do
+              if ! printf '%s\n' "$ASSETS" | grep -Fxq "$EXPECTED"; then
+                echo "::error::Existing release $TAG is missing asset $EXPECTED."
+                exit 1
+              fi
+            done
+            rm -rf release-assets
+            mkdir -p release-assets
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release-assets \
+              --pattern "AeternumSeasons-${VERSION}.jar" \
+              --pattern "AeternumSeasons-Farming.zip" \
+              --pattern "Geyser-Farming-2.0.zip" \
+              --pattern "AeternumSeasons-Farming.mcpack"
+            python3 scripts/verify-jar.py \
+              --jar "release-assets/AeternumSeasons-${VERSION}.jar" \
+              --java-zip release-assets/AeternumSeasons-Farming.zip \
+              --geyser-zip release-assets/Geyser-Farming-2.0.zip \
+              --mcpack release-assets/AeternumSeasons-Farming.mcpack \
+              --channel release \
+              --version "$VERSION" \
+              --tag "$TAG" \
+              --repository "$GITHUB_REPOSITORY" \
+              --server-url "$GITHUB_SERVER_URL"
+            echo "Existing release $TAG assets are complete and mutually consistent."
+          else
+            gh release create "$TAG" \
+              "$JAR" \
+              dist/AeternumSeasons-Farming.zip \
+              dist/Geyser-Farming-2.0.zip \
+              dist/packs/AeternumSeasons-Farming.mcpack \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "AeternumSeasons ${TAG}" \
+              --notes-file release-notes.md
+            echo "Created release $TAG"
           fi
-          gh release create "$TAG" \
-            AeternumSeasons-*.jar \
-            dist/*.zip \
-            dist/packs/*.mcpack \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "AeternumSeasons ${TAG}" \
-            --notes-file release-notes.md
-          echo "Created release $TAG"
+
+      - name: Verify anonymous public download of Java pack
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-public-download.py \
+            --url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}/AeternumSeasons-Farming.zip" \
+            --expected-zip dist/AeternumSeasons-Farming.zip \
+            --retries 5 \
+            --delay 3

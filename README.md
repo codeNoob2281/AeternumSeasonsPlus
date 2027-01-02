@@ -56,13 +56,18 @@ still feeling vanilla-friendly.
 ## 🛠 Building this rebuild
 
 - **JDK 25** (`--release 25`), Maven, target server **Paper/Spigot >= 26.4** (every 26.x needs Java 25)
+- **Python 3** is required by `mvn package` to build the bundled resource packs (standard library only)
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Zulu\zulu-25'   # adapt to your JDK 25
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 mvn clean package
-# output: target/AeternumSeasons-<version>.jar
+# runs tests, builds both packs, embeds them and writes target/AeternumSeasons-<version>.jar
+# Linux / CI: mvn -B clean package -Dpack.python=python3
 ```
+
+`mvn compile` and `mvn test` do not run the pack build; `mvn package` always rebuilds and validates the packs.
+Release builds additionally pass `-Dpack.channel=release -Dpack.serverUrl=<url> -Dpack.repository=<owner/repo> -Dpack.tag=v<version>-release`; only those builds embed a GitHub Release URL. Local and PR builds stay on the development channel and never guess or retain a Release address.
 
 Dependency versions:
 
@@ -80,20 +85,36 @@ Dependency versions:
 
 ## 🧰 Resource packs (材质包)
 
-Code and resource packs are managed separately but **released together under the same tag**.
-Only the unpacked pack sources are tracked in git; the distributable zips are generated into
-`dist/` and attached to each GitHub Release alongside the plugin jar.
+Code and resource packs are managed separately but **built and released together**.
+Only the unpacked pack sources are tracked in git; `mvn package` builds the Java pack, Geyser
+distribution zip and standalone Bedrock `.mcpack` into `dist/`, then embeds the Java ZIP and
+Geyser resources (plus a read-only `manifest.properties`) inside the plugin JAR. The same four
+artifacts are attached to each `v*-release` release.
 
 ```bash
-scripts/build-packs.sh   # or: python3 scripts/build-packs.py
+scripts/build-packs.sh   # optional standalone pack-only build; or: python3 scripts/build-packs.py
 # -> dist/AeternumSeasons-Farming.zip, dist/Geyser-Farming-2.0.zip, dist/packs/*.mcpack
 ```
+
+**Automatic distribution.** `resourcepack.yml` in the plugin data folder controls the module.
+Java players receive the pack through the server protocol (`addResourcePack`) after joining:
+
+- `source: github_release` (default): uses the Release URL embedded in a release build; development builds have no Release URL and skip sending with a hint.
+- `source: self_hosted`: the plugin serves the bundled Java ZIP from its own HTTP server on `bind_address:port`; `public_url` is the address players can reach (same machine, LAN, public port, or an HTTPS reverse proxy). No GitHub access is needed.
+- `source: custom`: use your own HTTPS direct link and 40-character SHA-1 (`custom.url` / `custom.sha1`).
+
+On startup the plugin also installs the bundled Bedrock `.mcpack` and mapping into a local
+`Geyser-Spigot` data folder when `install_geyser: true` (existing differing files are left untouched
+with a warning; restart Geyser after changes). `/season reload` only reloads the policy — it does not
+repackage the JAR, resend to online players or reinstall Geyser files; stop and replace the JAR to
+ship new textures.
 
 The four in-game guide books now have custom covers (`CustomModelData` 22001–22004).
 Get them with `/seasonguide`, `/seasonguide food`, `/seasonguide frost`, `/seasonguide heat`.
 
 See [resource-packs/README.md](resource-packs/README.md) for the directory layout, build details,
-installation, the `CustomModelData` compatibility contract, and upstream provenance.
+installation, automatic distribution details, the `CustomModelData` compatibility contract, and
+upstream provenance.
 
 ---
 
